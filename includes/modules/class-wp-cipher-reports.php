@@ -149,34 +149,219 @@ class WP_Cipher_Reports {
 	 * @return string Raw PDF contents.
 	 */
 	public static function generate_pdf( array $report ): string {
-		$lines = array(
-			'WP Cipher Security Report',
-			'Site: ' . (string) ( $report['site_name'] ?? get_bloginfo( 'name' ) ),
-			'URL: ' . (string) ( $report['site_url'] ?? get_site_url() ),
-			'Generated: ' . (string) ( $report['generated_at'] ?? current_time( 'mysql' ) ),
-			'',
-			'Security score: ' . (int) ( $report['health']['score'] ?? 0 ) . ' / 100',
-			'Grade: ' . (string) ( $report['health']['grade'] ?? 'F' ),
-			'Active threats: ' . (int) ( $report['malware']['total_active'] ?? 0 ),
-			'WAF blocks (30d): ' . (int) ( $report['waf']['total_month'] ?? 0 ),
-			'Open vulnerabilities: ' . (int) ( $report['vulnerabilities']['total_open'] ?? 0 ),
+		$checks = array_slice(
+			is_array( $report['health']['checks'] ?? null ) ? $report['health']['checks'] : array(),
+			0,
+			10
+		);
+		$activity = array_slice(
+			is_array( $report['activity'] ?? null ) ? $report['activity'] : array(),
+			0,
+			12
+		);
+		$history = array_slice( self::get_history(), 0, 10 );
+
+		$line_specs   = array();
+		$line_specs[] = array(
+			'style' => 'title',
+			'text'  => 'WP Cipher Security Report',
+		);
+		$line_specs[] = array(
+			'style' => 'meta',
+			'text'  => 'Generated: ' . self::truncate_pdf_text(
+				(string) ( $report['generated_at'] ?? current_time( 'mysql' ) ),
+				40
+			),
+		);
+		$line_specs[] = array(
+			'style' => 'meta',
+			'text'  => 'Site: ' . self::truncate_pdf_text(
+				(string) ( $report['site_name'] ?? get_bloginfo( 'name' ) ),
+				70
+			),
+		);
+		$line_specs[] = array(
+			'style' => 'meta',
+			'text'  => 'URL: ' . self::truncate_pdf_text(
+				(string) ( $report['site_url'] ?? get_site_url() ),
+				90
+			),
+		);
+		$line_specs[] = array(
+			'style' => 'spacer',
+			'text'  => '',
 		);
 
-		$pdf_stream = "BT\n/F1 16 Tf\n50 770 Td\n";
-		foreach ( $lines as $index => $line ) {
+		$line_specs[] = array(
+			'style' => 'section',
+			'text'  => 'Executive Summary',
+		);
+		$line_specs[] = array(
+			'style' => 'body',
+			'text'  => sprintf(
+				'Security Score: %d/100 (Grade %s)',
+				(int) ( $report['health']['score'] ?? 0 ),
+				self::truncate_pdf_text( (string) ( $report['health']['grade'] ?? 'F' ), 3 )
+			),
+		);
+		$line_specs[] = array(
+			'style' => 'body',
+			'text'  => sprintf(
+				'Active Threats: %d | WAF Blocks (30d): %d | Open Vulnerabilities: %d',
+				(int) ( $report['malware']['total_active'] ?? 0 ),
+				(int) ( $report['waf']['total_month'] ?? 0 ),
+				(int) ( $report['vulnerabilities']['total_open'] ?? 0 )
+			),
+		);
+		$line_specs[] = array(
+			'style' => 'spacer',
+			'text'  => '',
+		);
+
+		$line_specs[] = array(
+			'style' => 'section',
+			'text'  => 'Health Checks',
+		);
+		if ( empty( $checks ) ) {
+			$line_specs[] = array(
+				'style' => 'body',
+				'text'  => '- No health checks available.',
+			);
+		} else {
+			foreach ( $checks as $check ) {
+				$status = self::normalize_status_label( (string) ( $check['status'] ?? 'skipped' ) );
+				$name   = self::truncate_pdf_text( (string) ( $check['name'] ?? 'Unnamed check' ), 70 );
+				$msg    = self::truncate_pdf_text( (string) ( $check['message'] ?? '' ), 80 );
+
+				$line_specs[] = array(
+					'style' => 'body',
+					'text'  => '' !== $msg
+						? sprintf( '- [%s] %s - %s', $status, $name, $msg )
+						: sprintf( '- [%s] %s', $status, $name ),
+				);
+			}
+		}
+		$line_specs[] = array(
+			'style' => 'spacer',
+			'text'  => '',
+		);
+
+		$line_specs[] = array(
+			'style' => 'section',
+			'text'  => 'Recent Activity (max 12)',
+		);
+		if ( empty( $activity ) ) {
+			$line_specs[] = array(
+				'style' => 'body',
+				'text'  => '- No activity records found.',
+			);
+		} else {
+			foreach ( $activity as $entry ) {
+				$date        = self::truncate_pdf_text( (string) ( $entry['created_at'] ?? '' ), 19 );
+				$severity    = self::normalize_status_label( (string) ( $entry['severity'] ?? 'info' ) );
+				$event_type  = self::truncate_pdf_text( (string) ( $entry['event_type'] ?? 'event' ), 40 );
+				$description = self::truncate_pdf_text( (string) ( $entry['description'] ?? '' ), 70 );
+
+				$line_specs[] = array(
+					'style' => 'body',
+					'text'  => '' !== $description
+						? sprintf( '- %s | %s | %s | %s', $date, $severity, $event_type, $description )
+						: sprintf( '- %s | %s | %s', $date, $severity, $event_type ),
+				);
+			}
+		}
+		$line_specs[] = array(
+			'style' => 'spacer',
+			'text'  => '',
+		);
+
+		$line_specs[] = array(
+			'style' => 'section',
+			'text'  => 'Report History',
+		);
+		if ( empty( $history ) ) {
+			$line_specs[] = array(
+				'style' => 'body',
+				'text'  => '- No previous reports available.',
+			);
+		} else {
+			foreach ( $history as $item ) {
+				$line_specs[] = array(
+					'style' => 'body',
+					'text'  => sprintf(
+						'- %s | Score %d | Threats %d | WAF %d | Open Vulns %d',
+						self::truncate_pdf_text( (string) ( $item['generated_at'] ?? '' ), 19 ),
+						(int) ( $item['score'] ?? 0 ),
+						(int) ( $item['threats'] ?? 0 ),
+						(int) ( $item['waf_blocks'] ?? 0 ),
+						(int) ( $item['open_vulns'] ?? 0 )
+					),
+				);
+			}
+		}
+
+		$render_lines = array();
+		foreach ( $line_specs as $spec ) {
+			$style = (string) ( $spec['style'] ?? 'body' );
+			$text  = (string) ( $spec['text'] ?? '' );
+
+			if ( 'spacer' === $style ) {
+				$render_lines[] = array(
+					'style' => 'spacer',
+					'text'  => '',
+				);
+				continue;
+			}
+
+			$max_width = in_array( $style, array( 'title', 'section' ), true ) ? 72 : 96;
+			$wrapped   = self::wrap_pdf_text( $text, $max_width );
+
+			foreach ( $wrapped as $wrapped_line ) {
+				$render_lines[] = array(
+					'style' => $style,
+					'text'  => $wrapped_line,
+				);
+			}
+		}
+
+		$max_render_lines = 58;
+		if ( count( $render_lines ) > $max_render_lines ) {
+			$render_lines   = array_slice( $render_lines, 0, $max_render_lines - 1 );
+			$render_lines[] = array(
+				'style' => 'detail',
+				'text'  => '... Output truncated to keep the PDF on a single page.',
+			);
+		}
+
+		$pdf_stream    = "BT\n/F1 11 Tf\n14 TL\n50 770 Td\n";
+		$current_style = '';
+
+		foreach ( $render_lines as $index => $line ) {
 			if ( $index > 0 ) {
 				$pdf_stream .= "T*\n";
 			}
-			$pdf_stream .= '(' . self::escape_pdf_text( $line ) . ") Tj\n";
+
+			$style = (string) ( $line['style'] ?? 'body' );
+			if ( $style !== $current_style ) {
+				$pdf_stream    .= self::pdf_font_command( $style );
+				$current_style = $style;
+			}
+
+			if ( 'spacer' === $style ) {
+				continue;
+			}
+
+			$pdf_stream .= '(' . self::escape_pdf_text( (string) $line['text'] ) . ") Tj\n";
 		}
 		$pdf_stream .= 'ET';
 
 		$objects   = array();
 		$objects[] = '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj';
 		$objects[] = '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj';
-		$objects[] = '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj';
+		$objects[] = '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj';
 		$objects[] = '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj';
-		$objects[] = '5 0 obj << /Length ' . strlen( $pdf_stream ) . " >> stream\n" . $pdf_stream . "\nendstream endobj";
+		$objects[] = '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj';
+		$objects[] = '6 0 obj << /Length ' . strlen( $pdf_stream ) . " >> stream\n" . $pdf_stream . "\nendstream endobj";
 
 		$pdf_content = "%PDF-1.4\n";
 		$offsets     = array( 0 );
@@ -519,6 +704,89 @@ class WP_Cipher_Reports {
 		<?php
 		// phpcs:enable Generic.WhiteSpace.DisallowSpaceIndent,Universal.WhiteSpace.PrecisionAlignment
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Build a PDF font/color command based on line style.
+	 *
+	 * @param string $style Line style.
+	 * @return string PDF command sequence.
+	 */
+	private static function pdf_font_command( string $style ): string {
+		switch ( $style ) {
+			case 'title':
+				return "/F2 17 Tf\n0 0 0 rg\n";
+			case 'section':
+				return "/F2 12 Tf\n0.12 0.24 0.48 rg\n";
+			case 'meta':
+				return "/F1 10 Tf\n0.25 0.25 0.25 rg\n";
+			case 'detail':
+				return "/F1 10 Tf\n0.15 0.15 0.15 rg\n";
+			default:
+				return "/F1 11 Tf\n0 0 0 rg\n";
+		}
+	}
+
+	/**
+	 * Truncate text safely for PDF output.
+	 *
+	 * @param string $text Input text.
+	 * @param int    $max_length Maximum output length.
+	 * @return string Normalized and truncated text.
+	 */
+	private static function truncate_pdf_text( string $text, int $max_length ): string {
+		$normalized = trim( (string) ( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $text ) ) ?? '' ) );
+		if ( strlen( $normalized ) <= $max_length ) {
+			return $normalized;
+		}
+
+		return substr( $normalized, 0, max( 0, $max_length - 3 ) ) . '...';
+	}
+
+	/**
+	 * Wrap text into multiple lines for fixed-width PDF layout.
+	 *
+	 * @param string $text Input text.
+	 * @param int    $max_width Approximate characters per line.
+	 * @return array<int, string> Wrapped lines.
+	 */
+	private static function wrap_pdf_text( string $text, int $max_width ): array {
+		$text = trim( $text );
+		if ( '' === $text ) {
+			return array( '' );
+		}
+
+		$wrapped = wordwrap( $text, max( 20, $max_width ), "\n", true );
+		$lines   = array_map( 'trim', explode( "\n", $wrapped ) );
+		$lines   = array_filter(
+			$lines,
+			static function ( $line ) {
+				return '' !== $line;
+			}
+		);
+
+		return array_values( $lines );
+	}
+
+	/**
+	 * Normalize status labels for compact report rendering.
+	 *
+	 * @param string $status Status string.
+	 * @return string Normalized label.
+	 */
+	private static function normalize_status_label( string $status ): string {
+		$status = strtoupper( self::truncate_pdf_text( $status, 12 ) );
+		$map    = array(
+			'PASS'     => 'PASS',
+			'WARNING'  => 'WARN',
+			'WARN'     => 'WARN',
+			'FAIL'     => 'FAIL',
+			'CRITICAL' => 'CRIT',
+			'INFO'     => 'INFO',
+			'SKIPPED'  => 'SKIP',
+		);
+
+		return $map[ $status ] ?? $status;
 	}
 
 	/**
