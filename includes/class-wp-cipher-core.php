@@ -116,17 +116,19 @@ class WP_Cipher_Core {
 		// Add a 'weekly' recurrence if WordPress doesn't already provide one.
 		add_filter( 'cron_schedules', array( $this, 'add_weekly_schedule' ) );
 
-		// Log cleanup — daily.
+		// Log cleanup.
 		add_action( 'wpcipher_log_cleanup', array( $this, 'cleanup_logs' ) );
 		if ( ! wp_next_scheduled( 'wpcipher_log_cleanup' ) ) {
-			wp_schedule_event( time(), 'daily', 'wpcipher_log_cleanup' );
+			$settings   = $this->get_settings();
+			$recurrence = self::sanitize_recurrence( (string) ( $settings['log_cleanup_schedule'] ?? 'daily' ), 'daily' );
+			wp_schedule_event( time(), $recurrence, 'wpcipher_log_cleanup' );
 		}
 
-		// File integrity check — schedule follows the plugin setting.
+		// File integrity check.
 		add_action( 'wpcipher_file_integrity_check', array( $this, 'run_file_integrity_check' ) );
 		if ( ! wp_next_scheduled( 'wpcipher_file_integrity_check' ) ) {
 			$settings   = $this->get_settings();
-			$recurrence = $settings['file_check_schedule'] ?? 'daily';
+			$recurrence = self::sanitize_recurrence( (string) ( $settings['file_check_schedule'] ?? 'daily' ), 'daily' );
 			wp_schedule_event( time(), $recurrence, 'wpcipher_file_integrity_check' );
 		}
 
@@ -136,14 +138,59 @@ class WP_Cipher_Core {
 			array( 'WP_Cipher\Modules\WP_Cipher_Malware_Scanner', 'run_scan_chunk' )
 		);
 
+		// Scheduled malware scan.
+		add_action( 'wpcipher_scheduled_malware_scan', array( $this, 'run_scheduled_malware_scan' ) );
+		if ( ! wp_next_scheduled( 'wpcipher_scheduled_malware_scan' ) ) {
+			$settings = $this->get_settings();
+			if ( ! empty( $settings['malware_scan_enabled'] ) ) {
+				$recurrence = self::sanitize_recurrence( (string) ( $settings['malware_scan_schedule'] ?? 'daily' ), 'daily' );
+				wp_schedule_event( time(), $recurrence, 'wpcipher_scheduled_malware_scan' );
+			}
+		}
+
 		// Scheduled security reports.
 		if ( ! wp_next_scheduled( \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK ) ) {
 			$settings   = $this->get_settings();
-			$recurrence = $settings['reports_schedule'] ?? 'weekly';
+			$recurrence = self::sanitize_recurrence( (string) ( $settings['reports_schedule'] ?? 'weekly' ), 'weekly' );
 			if ( ! empty( $settings['reports_enabled'] ) ) {
 				wp_schedule_event( time(), $recurrence, \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK );
 			}
 		}
+	}
+
+	/**
+	 * Synchronize all recurring WP Cipher cron schedules from settings.
+	 *
+	 * @param array<string, mixed> $settings Current plugin settings.
+	 * @return void
+	 */
+	public static function sync_cron_schedules( array $settings ): void {
+		self::sync_log_cleanup_schedule( $settings );
+		self::sync_file_integrity_schedule( $settings );
+		self::sync_malware_scan_schedule( $settings );
+		self::sync_report_schedule( $settings );
+	}
+
+	/**
+	 * Synchronize the log cleanup cron schedule from settings.
+	 *
+	 * @param array<string, mixed> $settings Current plugin settings.
+	 * @return void
+	 */
+	public static function sync_log_cleanup_schedule( array $settings ): void {
+		$recurrence = self::sanitize_recurrence( (string) ( $settings['log_cleanup_schedule'] ?? 'daily' ), 'daily' );
+		self::sync_event( 'wpcipher_log_cleanup', $recurrence, true );
+	}
+
+	/**
+	 * Synchronize the file integrity cron schedule from settings.
+	 *
+	 * @param array<string, mixed> $settings Current plugin settings.
+	 * @return void
+	 */
+	public static function sync_file_integrity_schedule( array $settings ): void {
+		$recurrence = self::sanitize_recurrence( (string) ( $settings['file_check_schedule'] ?? 'daily' ), 'daily' );
+		self::sync_event( 'wpcipher_file_integrity_check', $recurrence, true );
 	}
 
 	/**
@@ -154,6 +201,30 @@ class WP_Cipher_Core {
 	 */
 	public static function sync_report_schedule( array $settings ): void {
 		$hook      = \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK;
+		$recurrence = self::sanitize_recurrence( (string) ( $settings['reports_schedule'] ?? 'weekly' ), 'weekly' );
+		self::sync_event( $hook, $recurrence, ! empty( $settings['reports_enabled'] ) );
+	}
+
+	/**
+	 * Synchronize the scheduled malware scan recurrence from settings.
+	 *
+	 * @param array<string, mixed> $settings Current plugin settings.
+	 * @return void
+	 */
+	public static function sync_malware_scan_schedule( array $settings ): void {
+		$recurrence = self::sanitize_recurrence( (string) ( $settings['malware_scan_schedule'] ?? 'daily' ), 'daily' );
+		self::sync_event( 'wpcipher_scheduled_malware_scan', $recurrence, ! empty( $settings['malware_scan_enabled'] ) );
+	}
+
+	/**
+	 * Remove and recreate a recurring cron event.
+	 *
+	 * @param string $hook       Event hook name.
+	 * @param string $recurrence Recurrence slug.
+	 * @param bool   $enabled    Whether this event should be scheduled.
+	 * @return void
+	 */
+	private static function sync_event( string $hook, string $recurrence, bool $enabled ): void {
 		$timestamp = wp_next_scheduled( $hook );
 
 		while ( false !== $timestamp ) {
@@ -161,16 +232,24 @@ class WP_Cipher_Core {
 			$timestamp = wp_next_scheduled( $hook );
 		}
 
-		if ( empty( $settings['reports_enabled'] ) ) {
+		if ( ! $enabled ) {
 			return;
 		}
 
-		$recurrence = (string) ( $settings['reports_schedule'] ?? 'weekly' );
-		if ( ! in_array( $recurrence, array( 'daily', 'weekly' ), true ) ) {
-			$recurrence = 'weekly';
-		}
-
 		wp_schedule_event( time(), $recurrence, $hook );
+	}
+
+	/**
+	 * Ensure a recurrence value maps to a known, supported schedule.
+	 *
+	 * @param string $recurrence Raw recurrence slug.
+	 * @param string $fallback   Fallback recurrence slug.
+	 * @return string Sanitized recurrence.
+	 */
+	private static function sanitize_recurrence( string $recurrence, string $fallback ): string {
+		return in_array( $recurrence, array( 'hourly', 'daily', 'weekly' ), true )
+			? $recurrence
+			: $fallback;
 	}
 
 	/**
@@ -213,6 +292,26 @@ class WP_Cipher_Core {
 	public function run_file_integrity_check(): void {
 		$module = new \WP_Cipher\Modules\WP_Cipher_File_Integrity();
 		$module->run_check();
+	}
+
+	/**
+	 * Run the scheduled malware scan event.
+	 *
+	 * @return void
+	 */
+	public function run_scheduled_malware_scan(): void {
+		$license_manager = new WP_Cipher_License_Manager();
+		if ( ! $license_manager->has_feature( 'malware_scanner' ) ) {
+			return;
+		}
+
+		$settings = $this->get_settings();
+		if ( empty( $settings['malware_scan_enabled'] ) ) {
+			return;
+		}
+
+		$scan_id = md5( wp_generate_uuid4() );
+		\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::start_scan( $scan_id, 'quick' );
 	}
 
 	/**

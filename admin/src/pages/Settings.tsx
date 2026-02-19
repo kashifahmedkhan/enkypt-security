@@ -3,6 +3,7 @@ import {
 	Settings as SettingsIcon,
 	Key,
 	Wrench,
+	Palette,
 	Shield,
 	CheckCircle,
 	AlertCircle,
@@ -27,6 +28,8 @@ import {
 	getLicenseStatus,
 } from '@/api/client';
 import type { PluginSettings } from '@/api/types';
+import { WhiteLabelSettings } from '@/pages/Settings/WhiteLabelSettings';
+import { AdvancedSettings } from '@/pages/Settings/AdvancedSettings';
 
 // ---------------------------------------------------------------------------
 // Tabs config
@@ -39,6 +42,11 @@ const settingsTabs = [
 		icon: <SettingsIcon className="h-4 w-4" />,
 	},
 	{ id: 'license', label: 'License', icon: <Key className="h-4 w-4" /> },
+	{
+		id: 'white-label',
+		label: 'White Label',
+		icon: <Palette className="h-4 w-4" />,
+	},
 	{ id: 'advanced', label: 'Advanced', icon: <Wrench className="h-4 w-4" /> },
 ];
 
@@ -580,119 +588,6 @@ const LicenseSettings: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Advanced settings tab
-// ---------------------------------------------------------------------------
-
-interface AdvancedSettingsProps {
-	settings: Partial<PluginSettings>;
-	onChange: <K extends keyof PluginSettings>(
-		key: K,
-		value: PluginSettings[K],
-	) => void;
-	onSave: () => void;
-	onClearLogs: () => void;
-	saveStatus: SaveStatusProps['status'];
-}
-
-const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
-	settings,
-	onChange,
-	onSave,
-	onClearLogs,
-	saveStatus,
-}) => (
-	<div className="space-y-6">
-		<Card title="Scan Settings" description="Configure scan behaviour">
-			<div className="space-y-4">
-				<Select
-					label="Malware Scan Schedule"
-					options={[
-						{ value: 'daily', label: 'Daily' },
-						{ value: 'weekly', label: 'Weekly' },
-						{ value: 'monthly', label: 'Monthly' },
-					]}
-					value={settings.malware_scan_schedule ?? 'daily'}
-					onChange={(e) =>
-						onChange('malware_scan_schedule', e.target.value)
-					}
-				/>
-				<Select
-					label="File Integrity Check Schedule"
-					options={[
-						{ value: 'hourly', label: 'Hourly' },
-						{ value: 'daily', label: 'Daily' },
-						{ value: 'weekly', label: 'Weekly' },
-					]}
-					value={settings.file_check_schedule ?? 'daily'}
-					onChange={(e) =>
-						onChange('file_check_schedule', e.target.value)
-					}
-				/>
-			</div>
-		</Card>
-
-		<Card title="Data Management" description="Manage plugin data and logs">
-			<div className="space-y-4">
-				<Select
-					label="Activity Log Retention"
-					options={[
-						{ value: '7', label: '7 days' },
-						{ value: '14', label: '14 days' },
-						{ value: '30', label: '30 days' },
-						{ value: '60', label: '60 days' },
-						{ value: '90', label: '90 days' },
-					]}
-					value={String(settings.activity_log_retention ?? 30)}
-					onChange={(e) =>
-						onChange(
-							'activity_log_retention',
-							Number(e.target.value),
-						)
-					}
-				/>
-				<div className="flex gap-3 pt-2">
-					<Button
-						variant="danger"
-						size="sm"
-						onClick={onClearLogs}
-					>
-						Clear Activity Logs
-					</Button>
-				</div>
-			</div>
-		</Card>
-
-		<Card title="Debug" description="Debugging tools for troubleshooting">
-			<div className="rounded-lg bg-slate-900/50 p-4">
-				<div className="grid grid-cols-2 gap-y-2 text-sm">
-					<span className="text-slate-500">Plugin Version</span>
-					<span className="text-slate-300">
-						{window.wpcipherData?.version ?? '2.0.0'}
-					</span>
-					<span className="text-slate-500">Current Tier</span>
-					<span className="text-slate-300 capitalize">
-						{window.wpcipherData?.licenseTier ?? 'starter'}
-					</span>
-					<span className="text-slate-500">Database Tables</span>
-					<span className="text-slate-300">5 tables</span>
-				</div>
-			</div>
-		</Card>
-
-		<div className="flex items-center justify-end gap-4">
-			<SaveStatus status={saveStatus} />
-			<Button
-				variant="primary"
-				onClick={onSave}
-				disabled={saveStatus === 'saving'}
-			>
-				Save Settings
-			</Button>
-		</div>
-	</div>
-);
-
-// ---------------------------------------------------------------------------
 // Main Settings page
 // ---------------------------------------------------------------------------
 
@@ -701,6 +596,7 @@ export const Settings: React.FC = () => {
 	const [saveStatus, setSaveStatus] =
 		useState<SaveStatusProps['status']>('idle');
 	const settingsScope = window.wpcipherData?.isNetwork ? 'network' : 'site';
+	const licenseTier = useUserStore((state) => state.licenseTier);
 
 	const { settings, setSettings, updateSetting, isLoading, setLoading } =
 		useSettingsStore();
@@ -761,6 +657,12 @@ export const Settings: React.FC = () => {
 		await clearLogs();
 	};
 
+	const handleImportedSettings = (imported: PluginSettings) => {
+		setSettings(imported);
+		setSaveStatus('saved');
+		setTimeout(() => setSaveStatus('idle'), 3000);
+	};
+
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center py-24">
@@ -795,13 +697,24 @@ export const Settings: React.FC = () => {
 				/>
 			)}
 			{activeTab === 'license' && <LicenseSettings />}
+			{activeTab === 'white-label' && (
+				<WhiteLabelSettings
+					settings={settings}
+					onChange={handleChange}
+					onSave={handleSave}
+					saveStatus={saveStatus}
+					isUnlocked={licenseTier === 'scale'}
+				/>
+			)}
 			{activeTab === 'advanced' && (
 				<AdvancedSettings
 					settings={settings}
 					onChange={handleChange}
 					onSave={handleSave}
 					onClearLogs={handleClearLogs}
+					onImportedSettings={handleImportedSettings}
 					saveStatus={saveStatus}
+					settingsScope={settingsScope}
 				/>
 			)}
 		</div>

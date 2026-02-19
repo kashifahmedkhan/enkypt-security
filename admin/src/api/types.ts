@@ -125,11 +125,14 @@ export interface PluginSettings {
 	file_check_schedule: string;
 	activity_log_enabled: boolean;
 	activity_log_retention: number;
+	log_cleanup_schedule: string;
+	debug_mode: boolean;
 	reports_enabled: boolean;
 	reports_schedule: string;
 	reports_email: string;
 	white_label_enabled: boolean;
 	white_label_plugin_name: string;
+	white_label_logo_url: string;
 	white_label_support_email: string;
 }
 
@@ -339,6 +342,13 @@ export interface MultisiteBulkScanResult {
 	total_sites: number;
 }
 
+export interface SettingsExportPayload {
+	version: string;
+	scope: 'site' | 'network';
+	exported_at: string;
+	settings: PluginSettings;
+}
+
 export interface WPCipherData {
 	restRoot: string;
 	apiUrl: string;
@@ -349,6 +359,12 @@ export interface WPCipherData {
 	licenseTier: string;
 	isMultisite: boolean;
 	isNetwork: boolean;
+	branding: {
+		enabled: boolean;
+		pluginName: string;
+		logoUrl: string;
+		supportEmail: string;
+	};
 	currentPage: string;
 	user: {
 		id: number;

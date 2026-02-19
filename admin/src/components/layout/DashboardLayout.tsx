@@ -78,6 +78,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 	const { theme, toggleTheme } = useThemeStore();
 	const { displayName, licenseTier } = useUserStore();
 	const adminUrl = window.wpcipherData?.adminUrl ?? '';
+	const branding = window.wpcipherData?.branding;
+	const pluginName = branding?.pluginName || 'WP Cipher';
+	const logoUrl = branding?.logoUrl || '';
 	const showMultisite =
 		window.wpcipherData?.isMultisite &&
 		window.wpcipherData?.isNetwork &&
@@ -99,9 +102,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 				<div className="flex items-center justify-between px-6 py-3">
 					<div className="flex items-center gap-3">
 						<div className="flex items-center gap-2">
-							<Shield className="h-6 w-6 text-blue-500" />
+							{logoUrl ? (
+								<img
+									src={logoUrl}
+									alt={pluginName}
+									className="h-6 w-6 rounded object-contain"
+								/>
+							) : (
+								<Shield className="h-6 w-6 text-blue-500" />
+							)}
 							<span className="text-lg font-bold text-white">
-								WP Cipher
+								{pluginName}
 							</span>
 						</div>
 						<Badge variant="neutral" size="sm">

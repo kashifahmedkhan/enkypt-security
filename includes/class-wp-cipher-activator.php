@@ -257,6 +257,10 @@ class WP_Cipher_Activator {
 			// Activity Log.
 			'activity_log_enabled'      => true,
 			'activity_log_retention'    => 30,
+			'log_cleanup_schedule'      => 'daily',
+
+			// Debug.
+			'debug_mode'                => false,
 
 			// Reports.
 			'reports_enabled'           => false,
@@ -266,6 +270,7 @@ class WP_Cipher_Activator {
 			// White-Label (Scale tier only).
 			'white_label_enabled'       => false,
 			'white_label_plugin_name'   => 'WP Cipher',
+			'white_label_logo_url'      => '',
 			'white_label_support_email' => '',
 		);
 	}

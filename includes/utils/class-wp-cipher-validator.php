@@ -105,6 +105,7 @@ class WP_Cipher_Validator {
 			'activity_log_enabled',
 			'reports_enabled',
 			'white_label_enabled',
+			'debug_mode',
 		);
 
 		$integer_keys = array(
@@ -133,6 +134,18 @@ class WP_Cipher_Validator {
 
 		if ( in_array( $key, $email_keys, true ) ) {
 			return sanitize_email( (string) $value );
+		}
+
+		if ( 'white_label_logo_url' === $key ) {
+			return esc_url_raw( (string) $value );
+		}
+
+		if ( in_array( $key, array( 'malware_scan_schedule', 'file_check_schedule', 'reports_schedule', 'log_cleanup_schedule' ), true ) ) {
+			$schedule = sanitize_key( (string) $value );
+			if ( in_array( $schedule, array( 'hourly', 'daily', 'weekly' ), true ) ) {
+				return $schedule;
+			}
+			return 'reports_schedule' === $key ? 'weekly' : 'daily';
 		}
 
 		if ( in_array( $key, $array_keys, true ) ) {

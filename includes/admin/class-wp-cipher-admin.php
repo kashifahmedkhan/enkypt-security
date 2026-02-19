@@ -95,10 +95,12 @@ class WP_Cipher_Admin {
 	private function register_plugin_menu( string $capability ): void {
 		$is_network_context = is_network_admin();
 		$license_tier       = ( new WP_Cipher_License_Manager() )->get_tier();
+		$branding           = $this->get_branding_data();
+		$plugin_name        = $branding['plugin_name'];
 
 		add_menu_page(
-			__( 'WP Cipher', 'wp-cipher' ),
-			__( 'WP Cipher', 'wp-cipher' ),
+			$plugin_name,
+			$plugin_name,
 			$capability,
 			'wp-cipher',
 			array( $this->dashboard, 'render' ),
@@ -225,7 +227,17 @@ class WP_Cipher_Admin {
 			'wp-cipher_page_wp-cipher-upgrade',
 		);
 
-		return in_array( $hook_suffix, $plugin_pages, true );
+		if ( in_array( $hook_suffix, $plugin_pages, true ) ) {
+			return true;
+		}
+
+		if ( 0 === strpos( $hook_suffix, 'toplevel_page_wp-cipher' ) || false !== strpos( $hook_suffix, 'wp-cipher_page_wp-cipher-' ) ) {
+			return true;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page slug check for asset enqueue.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		return 0 === strpos( $page, 'wp-cipher' );
 	}
 
 	/**
@@ -237,6 +249,7 @@ class WP_Cipher_Admin {
 		$current_user = wp_get_current_user();
 		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
 		$admin_url    = is_network_admin() ? network_admin_url() : admin_url();
+		$branding     = $this->get_branding_data();
 
 		return array(
 			'restRoot'    => rest_url(),
@@ -248,6 +261,12 @@ class WP_Cipher_Admin {
 			'licenseTier' => $license_tier,
 			'isMultisite' => is_multisite(),
 			'isNetwork'   => is_network_admin(),
+			'branding'    => array(
+				'enabled'      => $branding['enabled'],
+				'pluginName'   => $branding['plugin_name'],
+				'logoUrl'      => $branding['logo_url'],
+				'supportEmail' => $branding['support_email'],
+			),
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading menu slug for page routing only, no form data processed.
 			'currentPage' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'wp-cipher',
 			'user'        => array(
@@ -265,6 +284,36 @@ class WP_Cipher_Admin {
 				'saving'        => __( 'Saving...', 'wp-cipher' ),
 				'saved'         => __( 'Settings saved', 'wp-cipher' ),
 			),
+		);
+	}
+
+	/**
+	 * Resolve branding data for the current admin context.
+	 *
+	 * @return array{enabled: bool, plugin_name: string, logo_url: string, support_email: string}
+	 */
+	private function get_branding_data(): array {
+		$scope           = is_network_admin() ? 'network' : 'site';
+		$settings        = $this->settings->get_all( $scope );
+		$license_manager = new WP_Cipher_License_Manager();
+		$can_white_label = $license_manager->has_feature( 'white_label' );
+		$enabled         = ! empty( $settings['white_label_enabled'] ) && $can_white_label;
+		$plugin_name     = 'WP Cipher';
+		$logo_url        = '';
+		$support_email   = '';
+
+		if ( $enabled ) {
+			$configured_name = sanitize_text_field( (string) ( $settings['white_label_plugin_name'] ?? '' ) );
+			$plugin_name     = '' !== $configured_name ? $configured_name : $plugin_name;
+			$logo_url        = esc_url_raw( (string) ( $settings['white_label_logo_url'] ?? '' ) );
+			$support_email   = sanitize_email( (string) ( $settings['white_label_support_email'] ?? '' ) );
+		}
+
+		return array(
+			'enabled'       => $enabled,
+			'plugin_name'   => $plugin_name,
+			'logo_url'      => $logo_url,
+			'support_email' => $support_email,
 		);
 	}
 }
