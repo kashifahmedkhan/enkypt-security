@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Admin\WP_Cipher_Settings;
 use WP_Cipher\WP_Cipher_Core;
+use WP_Cipher\WP_Cipher_License_Manager;
 
 /**
  * Class Settings_Endpoint
@@ -78,6 +79,40 @@ class Settings_Endpoint {
 				),
 			)
 		);
+
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/settings/export',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'export_settings' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'scope' => array(
+						'type'    => 'string',
+						'default' => 'site',
+						'enum'    => array( 'site', 'network' ),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/settings/import',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'import_settings' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'scope' => array(
+						'type'    => 'string',
+						'default' => 'site',
+						'enum'    => array( 'site', 'network' ),
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -122,9 +157,9 @@ class Settings_Endpoint {
 		$this->settings->update_many( $sanitized, $scope );
 		$updated_settings = $this->settings->get_all( $scope );
 
-		// Keep the reports cron schedule synchronized after settings changes.
+		// Keep cron schedules synchronized after settings changes.
 		if ( 'site' === $scope ) {
-			WP_Cipher_Core::sync_report_schedule( $updated_settings );
+			WP_Cipher_Core::sync_cron_schedules( $updated_settings );
 		}
 
 		return new \WP_REST_Response(
@@ -132,6 +167,89 @@ class Settings_Endpoint {
 				'success' => true,
 				'data'    => $updated_settings,
 				'scope'   => $scope,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Export settings for the requested scope.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Export payload response.
+	 */
+	public function export_settings( \WP_REST_Request $request ): \WP_REST_Response {
+		$scope = $this->resolve_scope( $request );
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'version'     => WPCIPHER_VERSION,
+					'scope'       => $scope,
+					'exported_at' => current_time( 'mysql' ),
+					'settings'    => $this->settings->get_all( $scope ),
+				),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Import settings for the requested scope.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Import result response.
+	 */
+	public function import_settings( \WP_REST_Request $request ): \WP_REST_Response {
+		$scope = $this->resolve_scope( $request );
+		$params = $request->get_json_params();
+
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+
+		$incoming = array();
+		if ( isset( $params['settings'] ) && is_array( $params['settings'] ) ) {
+			$incoming = $params['settings'];
+		} elseif ( ! empty( $params ) ) {
+			$incoming = $params;
+		}
+
+		if ( empty( $incoming ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No settings found in import payload.', 'wp-cipher' ),
+				),
+				400
+			);
+		}
+
+		$sanitized = $this->sanitize_settings( $incoming );
+		if ( empty( $sanitized ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No valid settings could be imported.', 'wp-cipher' ),
+				),
+				400
+			);
+		}
+
+		$this->settings->update_many( $sanitized, $scope );
+		$updated_settings = $this->settings->get_all( $scope );
+
+		if ( 'site' === $scope ) {
+			WP_Cipher_Core::sync_cron_schedules( $updated_settings );
+		}
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => $updated_settings,
+				'scope'   => $scope,
+				'message' => __( 'Settings imported successfully.', 'wp-cipher' ),
 			),
 			200
 		);
@@ -146,9 +264,15 @@ class Settings_Endpoint {
 	private function sanitize_settings( array $params ): array {
 		$sanitized = array();
 		$defaults  = $this->settings->get_defaults();
+		$license   = new WP_Cipher_License_Manager();
+		$can_white_label = $license->has_feature( 'white_label' );
 
 		foreach ( $params as $key => $value ) {
 			if ( ! array_key_exists( $key, $defaults ) ) {
+				continue;
+			}
+
+			if ( in_array( $key, array( 'white_label_enabled', 'white_label_plugin_name', 'white_label_logo_url', 'white_label_support_email' ), true ) && ! $can_white_label ) {
 				continue;
 			}
 
@@ -160,6 +284,17 @@ class Settings_Endpoint {
 				$sanitized[ $key ] = is_array( $value )
 					? array_map( 'sanitize_text_field', $value )
 					: array();
+			} elseif ( in_array( $key, array( 'reports_email', 'white_label_support_email' ), true ) ) {
+				$sanitized[ $key ] = sanitize_email( (string) $value );
+			} elseif ( 'white_label_logo_url' === $key ) {
+				$sanitized[ $key ] = esc_url_raw( (string) $value );
+			} elseif ( in_array( $key, array( 'malware_scan_schedule', 'file_check_schedule', 'reports_schedule', 'log_cleanup_schedule' ), true ) ) {
+				$schedule = sanitize_key( (string) $value );
+				if ( in_array( $schedule, array( 'hourly', 'daily', 'weekly' ), true ) ) {
+					$sanitized[ $key ] = $schedule;
+				} else {
+					$sanitized[ $key ] = 'reports_schedule' === $key ? 'weekly' : 'daily';
+				}
 			} else {
 				$sanitized[ $key ] = sanitize_text_field( (string) $value );
 			}

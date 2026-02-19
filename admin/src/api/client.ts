@@ -23,6 +23,7 @@ import type {
 	ReportSummary,
 	MultisiteOverview,
 	MultisiteBulkScanResult,
+	SettingsExportPayload,
 } from './types';
 
 const BASE_PATH = '/wp-cipher/v1';
@@ -143,6 +144,26 @@ export async function updateSettings(
 		path: `${BASE_PATH}/settings?scope=${scope}`,
 		method: 'POST',
 		data: settings,
+	});
+}
+
+export async function exportSettings(
+	scope: SettingsScope = 'site',
+): Promise<ApiResponse<SettingsExportPayload>> {
+	return apiFetch<ApiResponse<SettingsExportPayload>>({
+		path: `${BASE_PATH}/settings/export?scope=${scope}`,
+		method: 'GET',
+	});
+}
+
+export async function importSettings(
+	settings: Partial<PluginSettings>,
+	scope: SettingsScope = 'site',
+): Promise<ApiResponse<PluginSettings>> {
+	return apiFetch<ApiResponse<PluginSettings>>({
+		path: `${BASE_PATH}/settings/import?scope=${scope}`,
+		method: 'POST',
+		data: { settings },
 	});
 }
 

@@ -1,7 +1,7 @@
 # WP Cipher — Implementation Plan (16 Weeks)
 
 **Created:** February 2026
-**Status:** In Progress — Week 11 complete (2026-02-19)
+**Status:** In Progress — Week 12 complete (2026-02-19)
 
 ## Bug Fixes Log
 
@@ -223,7 +223,7 @@
 - Completed 11.5: Added `admin/src/pages/MultiSite.tsx`, wired route/nav/menu integration, and added multisite API client/types in the React app.
 - Completed 11.6: Added subsite tier limits in `includes/class-wp-cipher-license-manager.php` (Growth: 5, Scale: unlimited), enabled Growth multisite dashboard access, and enforced limit-aware bulk scan behavior.
 - Verification: repeated milestone-by-milestone checks all pass: `php -l` on changed PHP files, `npm run type-check`, `npm run build`.
-- Test gap: `npm test -- --passWithNoTests` fails because `jest` is not installed in the current dev dependencies.
+- Follow-up resolved: Jest tooling was installed and `npm test` now exits cleanly with `--passWithNoTests`.
 
 > **✅ Milestone:** Network admins see all subsites' security status, can bulk-scan.
 
@@ -233,12 +233,21 @@
 
 | # | Task | Dependencies | Est. Hours | Status |
 |---|------|-------------|-----------|--------|
-| 12.1 | White-label settings (custom name, logo, support email) | 6.3 | 4h | ⬜ |
-| 12.2 | Dynamic branding throughout admin UI | 12.1 | 3h | ⬜ |
-| 12.3 | React `WhiteLabelSettings.tsx` — branding customization | 12.1 | 3h | ⬜ |
-| 12.4 | Advanced settings page (debug mode, custom cron schedules) | 2.3 | 3h | ⬜ |
-| 12.5 | Import/export settings | 2.3 | 2h | ⬜ |
-| 12.6 | React `AdvancedSettings.tsx` | 12.4 | 3h | ⬜ |
+| 12.1 | White-label settings (custom name, logo, support email) | 6.3 | 4h | ✅ |
+| 12.2 | Dynamic branding throughout admin UI | 12.1 | 3h | ✅ |
+| 12.3 | React `WhiteLabelSettings.tsx` — branding customization | 12.1 | 3h | ✅ |
+| 12.4 | Advanced settings page (debug mode, custom cron schedules) | 2.3 | 3h | ✅ |
+| 12.5 | Import/export settings | 2.3 | 2h | ✅ |
+| 12.6 | React `AdvancedSettings.tsx` | 12.4 | 3h | ✅ |
+
+**Progress Log (2026-02-19):**
+- Completed 12.1: Added white-label settings keys (`white_label_logo_url`) and advanced keys (`debug_mode`, `log_cleanup_schedule`) in defaults and API type contracts.
+- Completed 12.2: Implemented dynamic branding in admin menu labels + localized payload and React shell header/logo rendering.
+- Completed 12.3: Added `/admin/src/pages/Settings/WhiteLabelSettings.tsx` and integrated as a dedicated tab in the settings page.
+- Completed 12.4: Added safe cron schedule synchronization for malware scan, file integrity, log cleanup, and reports in `WP_Cipher_Core`, with hourly/daily/weekly validation.
+- Completed 12.5: Added REST endpoints for settings export/import (`/settings/export`, `/settings/import`) and frontend client helpers.
+- Completed 12.6: Added `/admin/src/pages/Settings/AdvancedSettings.tsx` and integrated schedule controls, debug toggle, and import/export actions.
+- Verification: `php -l` on changed PHP files, `npm test`, `npm run type-check`, `npm run lint`, and `npm run build` all pass.
 
 > **✅ Milestone:** Agencies can fully rebrand the plugin. Settings can be exported/imported.
 
