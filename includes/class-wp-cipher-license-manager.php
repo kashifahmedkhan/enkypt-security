@@ -71,6 +71,7 @@ class WP_Cipher_License_Manager {
 			'country_blocking',
 			'2fa',
 			'reports',
+			'multisite_dashboard',
 		),
 		'scale'   => array(
 			'health_score',
@@ -87,6 +88,17 @@ class WP_Cipher_License_Manager {
 			'multisite_dashboard',
 			'priority_support',
 		),
+	);
+
+	/**
+	 * Supported multisite subsite limits per tier.
+	 *
+	 * @var array<string, int>
+	 */
+	private const MULTISITE_LIMITS = array(
+		'starter' => 0,
+		'growth'  => 5,
+		'scale'   => PHP_INT_MAX,
 	);
 
 	// =========================================================================
@@ -356,6 +368,64 @@ class WP_Cipher_License_Manager {
 		}
 
 		return $tier;
+	}
+
+	/**
+	 * Get the maximum number of subsites supported for the current tier.
+	 *
+	 * @return int Limit value. `PHP_INT_MAX` means unlimited.
+	 */
+	public function get_multisite_limit(): int {
+		$tier = $this->get_tier();
+		return self::MULTISITE_LIMITS[ $tier ] ?? 0;
+	}
+
+	/**
+	 * Validate whether the current network is within the license subsite limit.
+	 *
+	 * @return true|\WP_Error True when allowed, WP_Error when the limit is exceeded.
+	 */
+	public function check_multisite_limit() {
+		if ( ! is_multisite() ) {
+			return true;
+		}
+
+		$tier  = $this->get_tier();
+		$limit = $this->get_multisite_limit();
+
+		if ( $limit <= 0 ) {
+			return new \WP_Error(
+				'wpcipher_multisite_not_available',
+				__( 'Multi-site management requires a Growth or Scale plan.', 'wp-cipher' )
+			);
+		}
+
+		$subsite_count = count(
+			get_sites(
+				array(
+					'fields' => 'ids',
+					'number' => 0,
+				)
+			)
+		);
+
+		if ( $subsite_count > $limit ) {
+			return new \WP_Error(
+				'wpcipher_multisite_limit_exceeded',
+				sprintf(
+					/* translators: 1: plan name, 2: site limit, 3: current subsite count */
+					__(
+						'Your %1$s plan supports up to %2$d subsites. You currently have %3$d subsites.',
+						'wp-cipher'
+					),
+					ucfirst( $tier ),
+					$limit,
+					$subsite_count
+				)
+			);
+		}
+
+		return true;
 	}
 
 	// =========================================================================

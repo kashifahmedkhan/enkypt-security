@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import {
 	LayoutDashboard,
+	Network,
 	Shield,
 	FileText,
 	Settings,
@@ -58,6 +59,13 @@ const upgradeItem: NavItem = {
 	isUpgrade: true,
 };
 
+const multisiteItem: NavItem = {
+	id: 'multisite',
+	label: 'Multi-Site',
+	icon: <Network className="h-5 w-5" />,
+	page: ROUTES.MULTISITE,
+};
+
 interface DashboardLayoutProps {
 	currentPage: string;
 	children: React.ReactNode;
@@ -70,11 +78,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 	const { theme, toggleTheme } = useThemeStore();
 	const { displayName, licenseTier } = useUserStore();
 	const adminUrl = window.wpcipherData?.adminUrl ?? '';
+	const showMultisite =
+		window.wpcipherData?.isMultisite &&
+		window.wpcipherData?.isNetwork &&
+		licenseTier !== 'starter';
+
+	const navWithMultisite = showMultisite
+		? [...navItems, multisiteItem]
+		: navItems;
 
 	const allNavItems =
 		licenseTier === 'starter'
-			? [...navItems, upgradeItem]
-			: navItems;
+			? [...navWithMultisite, upgradeItem]
+			: navWithMultisite;
 
 	return (
 		<div className="min-h-screen bg-bg-primary text-text-primary -ml-5 -mt-2">

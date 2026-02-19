@@ -4,6 +4,7 @@ import { Dashboard } from '@/pages/Dashboard';
 import { Protection } from '@/pages/Protection';
 import { Reports } from '@/pages/Reports';
 import { Settings } from '@/pages/Settings';
+import { MultiSite } from '@/pages/MultiSite';
 import { Upgrade } from '@/pages/Upgrade';
 import { useUserStore } from '@/stores/userStore';
 import { useThemeStore } from '@/stores/themeStore';
@@ -14,6 +15,7 @@ const pageComponents: Record<string, React.FC> = {
 	[ROUTES.PROTECTION]: Protection,
 	[ROUTES.REPORTS]: Reports,
 	[ROUTES.SETTINGS]: Settings,
+	[ROUTES.MULTISITE]: MultiSite,
 	[ROUTES.UPGRADE]: Upgrade,
 };
 

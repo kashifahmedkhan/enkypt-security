@@ -56,6 +56,7 @@ class WP_Cipher_Admin {
 	 */
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'network_admin_menu', array( $this, 'register_network_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), 100 );
 	}
 
@@ -65,10 +66,40 @@ class WP_Cipher_Admin {
 	 * @return void
 	 */
 	public function register_menu(): void {
+		if ( is_network_admin() ) {
+			return;
+		}
+
+		$this->register_plugin_menu( 'manage_options' );
+	}
+
+	/**
+	 * Register network admin menu pages.
+	 *
+	 * @return void
+	 */
+	public function register_network_menu(): void {
+		if ( ! is_multisite() ) {
+			return;
+		}
+
+		$this->register_plugin_menu( 'manage_network_options' );
+	}
+
+	/**
+	 * Register plugin menu pages.
+	 *
+	 * @param string $capability Required capability.
+	 * @return void
+	 */
+	private function register_plugin_menu( string $capability ): void {
+		$is_network_context = is_network_admin();
+		$license_tier       = ( new WP_Cipher_License_Manager() )->get_tier();
+
 		add_menu_page(
 			__( 'WP Cipher', 'wp-cipher' ),
 			__( 'WP Cipher', 'wp-cipher' ),
-			'manage_options',
+			$capability,
 			'wp-cipher',
 			array( $this->dashboard, 'render' ),
 			'dashicons-shield',
@@ -79,7 +110,7 @@ class WP_Cipher_Admin {
 			'wp-cipher',
 			__( 'Dashboard', 'wp-cipher' ),
 			__( 'Dashboard', 'wp-cipher' ),
-			'manage_options',
+			$capability,
 			'wp-cipher',
 			array( $this->dashboard, 'render' )
 		);
@@ -88,7 +119,7 @@ class WP_Cipher_Admin {
 			'wp-cipher',
 			__( 'Protection', 'wp-cipher' ),
 			__( 'Protection', 'wp-cipher' ),
-			'manage_options',
+			$capability,
 			'wp-cipher-protection',
 			array( $this->dashboard, 'render' )
 		);
@@ -97,7 +128,7 @@ class WP_Cipher_Admin {
 			'wp-cipher',
 			__( 'Reports', 'wp-cipher' ),
 			__( 'Reports', 'wp-cipher' ),
-			'manage_options',
+			$capability,
 			'wp-cipher-reports',
 			array( $this->dashboard, 'render' )
 		);
@@ -106,18 +137,28 @@ class WP_Cipher_Admin {
 			'wp-cipher',
 			__( 'Settings', 'wp-cipher' ),
 			__( 'Settings', 'wp-cipher' ),
-			'manage_options',
+			$capability,
 			'wp-cipher-settings',
 			array( $this->dashboard, 'render' )
 		);
 
-		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
+		if ( is_multisite() && $is_network_context && 'starter' !== $license_tier ) {
+			add_submenu_page(
+				'wp-cipher',
+				__( 'Multi-Site', 'wp-cipher' ),
+				__( 'Multi-Site', 'wp-cipher' ),
+				$capability,
+				'wp-cipher-multisite',
+				array( $this->dashboard, 'render' )
+			);
+		}
+
 		if ( 'starter' === $license_tier ) {
 			add_submenu_page(
 				'wp-cipher',
 				__( 'Upgrade', 'wp-cipher' ),
 				'<span style="color:#00d1b2">' . esc_html__( 'Upgrade', 'wp-cipher' ) . '</span>',
-				'manage_options',
+				$capability,
 				'wp-cipher-upgrade',
 				array( $this->dashboard, 'render' )
 			);
@@ -180,6 +221,7 @@ class WP_Cipher_Admin {
 			'wp-cipher_page_wp-cipher-protection',
 			'wp-cipher_page_wp-cipher-reports',
 			'wp-cipher_page_wp-cipher-settings',
+			'wp-cipher_page_wp-cipher-multisite',
 			'wp-cipher_page_wp-cipher-upgrade',
 		);
 
@@ -194,6 +236,7 @@ class WP_Cipher_Admin {
 	private function get_localized_data(): array {
 		$current_user = wp_get_current_user();
 		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
+		$admin_url    = is_network_admin() ? network_admin_url() : admin_url();
 
 		return array(
 			'restRoot'    => rest_url(),
@@ -201,8 +244,10 @@ class WP_Cipher_Admin {
 			'nonce'       => wp_create_nonce( 'wp_rest' ),
 			'pluginUrl'   => WPCIPHER_PLUGIN_URL,
 			'version'     => WPCIPHER_VERSION,
-			'adminUrl'    => admin_url(),
+			'adminUrl'    => $admin_url,
 			'licenseTier' => $license_tier,
+			'isMultisite' => is_multisite(),
+			'isNetwork'   => is_network_admin(),
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading menu slug for page routing only, no form data processed.
 			'currentPage' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'wp-cipher',
 			'user'        => array(

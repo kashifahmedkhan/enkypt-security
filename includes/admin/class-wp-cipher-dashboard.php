@@ -30,7 +30,10 @@ class WP_Cipher_Dashboard {
 	 * @return void
 	 */
 	public function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		$can_manage_site    = current_user_can( 'manage_options' );
+		$can_manage_network = is_multisite() && current_user_can( 'manage_network_options' );
+
+		if ( ! $can_manage_site && ! $can_manage_network ) {
 			wp_die(
 				esc_html__( 'You do not have sufficient permissions to access this page.', 'wp-cipher' )
 			);

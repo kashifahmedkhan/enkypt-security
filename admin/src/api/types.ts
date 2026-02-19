@@ -296,6 +296,49 @@ export interface ReportSummary {
 	open_vulns: number;
 }
 
+export interface MultisiteSiteOverview {
+	blog_id: number;
+	name: string;
+	url: string;
+	health_score: number;
+	health_grade: string;
+	open_threats: number;
+	open_vulnerabilities: number;
+	waf_blocked_today: number;
+	last_scan_status: string;
+	last_scanned_at: string;
+}
+
+export interface MultisiteOverview {
+	generated_at: string;
+	license: {
+		tier: 'starter' | 'growth' | 'scale';
+		site_limit: number;
+		within_limit: boolean;
+		message: string;
+	};
+	totals: {
+		sites: number;
+		average_health_score: number;
+		open_threats: number;
+		open_vulnerabilities: number;
+		waf_blocked_today: number;
+	};
+	sites: MultisiteSiteOverview[];
+}
+
+export interface MultisiteScanStart {
+	blog_id: number;
+	scan_id: string;
+	status: string;
+	progress: number;
+}
+
+export interface MultisiteBulkScanResult {
+	started: MultisiteScanStart[];
+	total_sites: number;
+}
+
 export interface WPCipherData {
 	restRoot: string;
 	apiUrl: string;
@@ -304,6 +347,8 @@ export interface WPCipherData {
 	version: string;
 	adminUrl: string;
 	licenseTier: string;
+	isMultisite: boolean;
+	isNetwork: boolean;
 	currentPage: string;
 	user: {
 		id: number;

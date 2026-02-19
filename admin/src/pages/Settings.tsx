@@ -356,7 +356,10 @@ const LicenseSettings: React.FC = () => {
 		{ name: 'Country Blocking', included: licenseTier !== 'starter' },
 		{ name: 'Security Reports', included: licenseTier !== 'starter' },
 		{ name: 'White-Label', included: licenseTier === 'scale' },
-		{ name: 'Multi-Site Dashboard', included: licenseTier === 'scale' },
+		{
+			name: 'Multi-Site Dashboard',
+			included: licenseTier === 'growth' || licenseTier === 'scale',
+		},
 	];
 
 	if (isLoadingStatus) {
@@ -697,6 +700,7 @@ export const Settings: React.FC = () => {
 	const [activeTab, setActiveTab] = useState('general');
 	const [saveStatus, setSaveStatus] =
 		useState<SaveStatusProps['status']>('idle');
+	const settingsScope = window.wpcipherData?.isNetwork ? 'network' : 'site';
 
 	const { settings, setSettings, updateSetting, isLoading, setLoading } =
 		useSettingsStore();
@@ -705,7 +709,7 @@ export const Settings: React.FC = () => {
 	const fetchSettings = useCallback(async () => {
 		setLoading(true);
 		try {
-			const res = await getSettings();
+			const res = await getSettings(settingsScope);
 			if (res.success) {
 				setSettings(res.data);
 			}
@@ -714,7 +718,7 @@ export const Settings: React.FC = () => {
 		} finally {
 			setLoading(false);
 		}
-	}, [setSettings, setLoading]);
+	}, [setSettings, setLoading, settingsScope]);
 
 	useEffect(() => {
 		fetchSettings();
@@ -730,7 +734,10 @@ export const Settings: React.FC = () => {
 	const handleSave = async () => {
 		setSaveStatus('saving');
 		try {
-			const res = await updateSettings(settings as Partial<PluginSettings>);
+			const res = await updateSettings(
+				settings as Partial<PluginSettings>,
+				settingsScope,
+			);
 			if (res.success) {
 				setSettings(res.data);
 				setSaveStatus('saved');
@@ -767,7 +774,9 @@ export const Settings: React.FC = () => {
 			<div>
 				<h1 className="text-2xl font-bold text-white">Settings</h1>
 				<p className="text-slate-400 mt-1">
-					Configure your security preferences
+					{settingsScope === 'network'
+						? 'Configure network-wide security defaults for all subsites'
+						: 'Configure security preferences for this site'}
 				</p>
 			</div>
 

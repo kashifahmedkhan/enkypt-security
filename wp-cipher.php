@@ -146,25 +146,90 @@ if ( file_exists( WPCIPHER_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
 /**
  * Run activation tasks.
  *
+ * @param bool $network_wide Whether the plugin is being activated network-wide.
  * @return void
  */
-function wpcipher_activate(): void {
+function wpcipher_activate( bool $network_wide ): void {
 	require_once WPCIPHER_PLUGIN_DIR . 'includes/class-wp-cipher-activator.php';
+
+	if ( is_multisite() && $network_wide ) {
+		$site_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			\WP_Cipher\WP_Cipher_Activator::activate();
+			restore_current_blog();
+		}
+
+		return;
+	}
+
 	\WP_Cipher\WP_Cipher_Activator::activate();
 }
 
 /**
  * Run deactivation tasks.
  *
+ * @param bool $network_wide Whether the plugin is being deactivated network-wide.
  * @return void
  */
-function wpcipher_deactivate(): void {
+function wpcipher_deactivate( bool $network_wide ): void {
 	require_once WPCIPHER_PLUGIN_DIR . 'includes/class-wp-cipher-deactivator.php';
+
+	if ( is_multisite() && $network_wide ) {
+		$site_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			\WP_Cipher\WP_Cipher_Deactivator::deactivate();
+			restore_current_blog();
+		}
+
+		return;
+	}
+
 	\WP_Cipher\WP_Cipher_Deactivator::deactivate();
 }
 
 register_activation_hook( __FILE__, 'wpcipher_activate' );
 register_deactivation_hook( __FILE__, 'wpcipher_deactivate' );
+
+/**
+ * Set up WP Cipher for a newly created site in a multisite network.
+ *
+ * @param int $blog_id New site ID.
+ * @return void
+ */
+function wpcipher_activate_new_site( int $blog_id ): void {
+	if ( ! is_multisite() ) {
+		return;
+	}
+
+	if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+
+	if ( ! is_plugin_active_for_network( WPCIPHER_PLUGIN_BASENAME ) ) {
+		return;
+	}
+
+	require_once WPCIPHER_PLUGIN_DIR . 'includes/class-wp-cipher-activator.php';
+
+	switch_to_blog( $blog_id );
+	\WP_Cipher\WP_Cipher_Activator::activate();
+	restore_current_blog();
+}
+add_action( 'wpmu_new_blog', 'wpcipher_activate_new_site', 10, 1 );
 
 /**
  * Initialize the plugin.
