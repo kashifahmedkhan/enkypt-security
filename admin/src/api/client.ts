@@ -21,9 +21,12 @@ import type {
 	CountryBlockingConfig,
 	SecurityReport,
 	ReportSummary,
+	MultisiteOverview,
+	MultisiteBulkScanResult,
 } from './types';
 
 const BASE_PATH = '/wp-cipher/v1';
+type SettingsScope = 'site' | 'network';
 
 export async function getHealthScore(): Promise<ApiResponse<HealthScore>> {
 	return apiFetch<ApiResponse<HealthScore>>({
@@ -123,18 +126,21 @@ export async function whitelistFile(
 	});
 }
 
-export async function getSettings(): Promise<ApiResponse<PluginSettings>> {
+export async function getSettings(
+	scope: SettingsScope = 'site',
+): Promise<ApiResponse<PluginSettings>> {
 	return apiFetch<ApiResponse<PluginSettings>>({
-		path: `${BASE_PATH}/settings`,
+		path: `${BASE_PATH}/settings?scope=${scope}`,
 		method: 'GET',
 	});
 }
 
 export async function updateSettings(
 	settings: Partial<PluginSettings>,
+	scope: SettingsScope = 'site',
 ): Promise<ApiResponse<PluginSettings>> {
 	return apiFetch<ApiResponse<PluginSettings>>({
-		path: `${BASE_PATH}/settings`,
+		path: `${BASE_PATH}/settings?scope=${scope}`,
 		method: 'POST',
 		data: settings,
 	});
@@ -476,4 +482,25 @@ export async function downloadLatestReportPdf(): Promise<Blob> {
 	}
 
 	return new Blob([bytes], { type: 'application/pdf' });
+}
+
+// ─── Multisite ───────────────────────────────────────────────────────────────
+
+export async function getMultisiteOverview(): Promise<
+	ApiResponse<MultisiteOverview>
+> {
+	return apiFetch<ApiResponse<MultisiteOverview>>({
+		path: `${BASE_PATH}/multisite/overview`,
+		method: 'GET',
+	});
+}
+
+export async function bulkScanMultisite(
+	siteIds: number[],
+): Promise<ApiResponse<MultisiteBulkScanResult>> {
+	return apiFetch<ApiResponse<MultisiteBulkScanResult>>({
+		path: `${BASE_PATH}/multisite/bulk-scan`,
+		method: 'POST',
+		data: { site_ids: siteIds },
+	});
 }

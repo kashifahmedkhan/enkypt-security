@@ -3,6 +3,7 @@ export const ROUTES = {
 	PROTECTION: 'wp-cipher-protection',
 	REPORTS: 'wp-cipher-reports',
 	SETTINGS: 'wp-cipher-settings',
+	MULTISITE: 'wp-cipher-multisite',
 	UPGRADE: 'wp-cipher-upgrade',
 } as const;
 
@@ -55,11 +56,11 @@ export const GROWTH_FEATURES = [
 	'country_blocking',
 	'2fa',
 	'reports',
+	'multisite_dashboard',
 ] as const;
 
 export const SCALE_FEATURES = [
 	...GROWTH_FEATURES,
 	'white_label',
-	'multisite_dashboard',
 	'priority_support',
 ] as const;

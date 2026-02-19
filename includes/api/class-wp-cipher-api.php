@@ -27,6 +27,10 @@ use WP_Cipher\API\Endpoints\TwoFA_Endpoint;
 use WP_Cipher\API\Endpoints\Country_Blocking_Endpoint;
 use WP_Cipher\API\Endpoints\Reports_Endpoint;
 use WP_Cipher\Modules\WP_Cipher_Health_Score;
+use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
+use WP_Cipher\Modules\WP_Cipher_Vulnerability_Scanner;
+use WP_Cipher\Modules\WP_Cipher_WAF;
+use WP_Cipher\WP_Cipher_License_Manager;
 use WP_Cipher\Utils\WP_Cipher_Logger;
 
 /**
@@ -94,6 +98,32 @@ class WP_Cipher_API {
 				'permission_callback' => array( $this, 'check_permissions' ),
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/multisite/overview',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_multisite_overview' ),
+				'permission_callback' => array( $this, 'check_network_permissions' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/multisite/bulk-scan',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'bulk_scan_multisite' ),
+				'permission_callback' => array( $this, 'check_network_permissions' ),
+				'args'                => array(
+					'site_ids' => array(
+						'type'    => 'array',
+						'default' => array(),
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -102,7 +132,16 @@ class WP_Cipher_API {
 	 * @return bool True if user has manage_options capability.
 	 */
 	public function check_permissions(): bool {
-		return current_user_can( 'manage_options' );
+		return current_user_can( 'manage_options' ) || current_user_can( 'manage_network_options' );
+	}
+
+	/**
+	 * Check if the current user can manage multisite network data.
+	 *
+	 * @return bool True when user can manage network options.
+	 */
+	public function check_network_permissions(): bool {
+		return is_multisite() && current_user_can( 'manage_network_options' );
 	}
 
 	/**
@@ -132,5 +171,234 @@ class WP_Cipher_API {
 			),
 			200
 		);
+	}
+
+	/**
+	 * Get aggregate security stats across multisite subsites.
+	 *
+	 * @return \WP_REST_Response Multisite overview response.
+	 */
+	public function get_multisite_overview(): \WP_REST_Response {
+		if ( ! is_multisite() ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Multisite is not enabled.', 'wp-cipher' ),
+				),
+				400
+			);
+		}
+
+		$site_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+		$site_ids = array_map( 'intval', $site_ids );
+
+		$license_manager = new WP_Cipher_License_Manager();
+		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'wp-cipher' ),
+				),
+				403
+			);
+		}
+
+		$tier            = $license_manager->get_tier();
+		$site_limit      = $license_manager->get_multisite_limit();
+		$limit_check     = $license_manager->check_multisite_limit();
+
+		$overview = array(
+			'generated_at' => current_time( 'mysql' ),
+			'license'      => array(
+				'tier'        => $tier,
+				'site_limit'  => $site_limit >= PHP_INT_MAX ? 0 : $site_limit,
+				'within_limit' => ! is_wp_error( $limit_check ),
+				'message'     => is_wp_error( $limit_check ) ? $limit_check->get_error_message() : '',
+			),
+			'totals'       => array(
+				'sites'                => 0,
+				'average_health_score' => 0,
+				'open_threats'         => 0,
+				'open_vulnerabilities' => 0,
+				'waf_blocked_today'    => 0,
+			),
+			'sites'        => array(),
+		);
+
+		$health_score_total = 0;
+
+		foreach ( $site_ids as $site_id ) {
+			$details = get_blog_details( $site_id );
+			if ( ! $details ) {
+				continue;
+			}
+
+			switch_to_blog( $site_id );
+			try {
+				$health         = ( new WP_Cipher_Health_Score() )->calculate_score();
+				$latest_scan    = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
+				$threats        = WP_Cipher_Malware_Scanner::get_threats( 1, 0, 'all' );
+				$vulnerabilities = WP_Cipher_Vulnerability_Scanner::get_scan_status();
+				$waf_stats      = WP_Cipher_WAF::get_stats();
+
+				$site_data = array(
+					'blog_id'              => $site_id,
+					'name'                 => $details->blogname,
+					'url'                  => $details->siteurl,
+					'health_score'         => (int) ( $health['score'] ?? 0 ),
+					'health_grade'         => (string) ( $health['grade'] ?? 'F' ),
+					'open_threats'         => (int) ( $threats['total'] ?? 0 ),
+					'open_vulnerabilities' => (int) ( $vulnerabilities['total_open'] ?? 0 ),
+					'waf_blocked_today'    => (int) ( $waf_stats['total_today'] ?? 0 ),
+					'last_scan_status'     => (string) ( $latest_scan['status'] ?? 'not_run' ),
+					'last_scanned_at'      => (string) ( $latest_scan['scanned_at'] ?? '' ),
+				);
+			} finally {
+				restore_current_blog();
+			}
+
+			$health_score_total += $site_data['health_score'];
+			$overview['totals']['open_threats'] += $site_data['open_threats'];
+			$overview['totals']['open_vulnerabilities'] += $site_data['open_vulnerabilities'];
+			$overview['totals']['waf_blocked_today'] += $site_data['waf_blocked_today'];
+			$overview['sites'][] = $site_data;
+		}
+
+		$site_count = count( $overview['sites'] );
+		$overview['totals']['sites'] = $site_count;
+		$overview['totals']['average_health_score'] = $site_count > 0
+			? (int) round( $health_score_total / $site_count )
+			: 0;
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => $overview,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Trigger scans across multiple subsites.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Bulk scan response.
+	 */
+	public function bulk_scan_multisite( \WP_REST_Request $request ): \WP_REST_Response {
+		if ( ! is_multisite() ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Multisite is not enabled.', 'wp-cipher' ),
+				),
+				400
+			);
+		}
+
+		$license_manager = new WP_Cipher_License_Manager();
+		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'wp-cipher' ),
+				),
+				403
+			);
+		}
+
+		$requested_site_ids = $this->sanitize_site_ids( $request->get_param( 'site_ids' ) );
+		$all_site_ids       = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+		$all_site_ids       = array_map( 'intval', $all_site_ids );
+
+		$target_site_ids = empty( $requested_site_ids )
+			? $all_site_ids
+			: array_values( array_intersect( $all_site_ids, $requested_site_ids ) );
+
+		$site_limit = $license_manager->get_multisite_limit();
+		if ( $site_limit > 0 && count( $target_site_ids ) > $site_limit ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => sprintf(
+						/* translators: %d: subsite limit */
+						__( 'Your plan supports bulk scans for up to %d subsites at a time.', 'wp-cipher' ),
+						$site_limit
+					),
+				),
+				403
+			);
+		}
+
+		if ( empty( $target_site_ids ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No eligible subsites found for bulk scan.', 'wp-cipher' ),
+				),
+				400
+			);
+		}
+
+		$started = array();
+
+		foreach ( $target_site_ids as $site_id ) {
+			switch_to_blog( $site_id );
+			try {
+				$scan_id   = md5( wp_generate_uuid4() );
+				$scan_data = WP_Cipher_Malware_Scanner::start_scan( $scan_id, 'quick' );
+				$started[] = array(
+					'blog_id'  => $site_id,
+					'scan_id'  => $scan_id,
+					'status'   => (string) ( $scan_data['status'] ?? 'running' ),
+					'progress' => (int) ( $scan_data['progress'] ?? 0 ),
+				);
+			} finally {
+				restore_current_blog();
+			}
+		}
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'started'     => $started,
+					'total_sites' => count( $started ),
+				),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Sanitize a list of incoming site IDs.
+	 *
+	 * @param mixed $raw Raw request value.
+	 * @return int[] Sanitized unique IDs.
+	 */
+	private function sanitize_site_ids( $raw ): array {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+
+		$ids = array_map( 'absint', $raw );
+		$ids = array_filter(
+			$ids,
+			static function ( int $id ): bool {
+				return $id > 0;
+			}
+		);
+
+		return array_values( array_unique( $ids ) );
 	}
 }

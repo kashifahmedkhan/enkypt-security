@@ -56,11 +56,25 @@ class Settings_Endpoint {
 					'methods'             => 'GET',
 					'callback'            => array( $this, 'get_settings' ),
 					'permission_callback' => array( $this, 'check_permissions' ),
+					'args'                => array(
+						'scope' => array(
+							'type'    => 'string',
+							'default' => 'site',
+							'enum'    => array( 'site', 'network' ),
+						),
+					),
 				),
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'update_settings' ),
 					'permission_callback' => array( $this, 'check_permissions' ),
+					'args'                => array(
+						'scope' => array(
+							'type'    => 'string',
+							'default' => 'site',
+							'enum'    => array( 'site', 'network' ),
+						),
+					),
 				),
 			)
 		);
@@ -71,11 +85,14 @@ class Settings_Endpoint {
 	 *
 	 * @return \WP_REST_Response Settings response.
 	 */
-	public function get_settings(): \WP_REST_Response {
+	public function get_settings( \WP_REST_Request $request ): \WP_REST_Response {
+		$scope = $this->resolve_scope( $request );
+
 		return new \WP_REST_Response(
 			array(
 				'success' => true,
-				'data'    => $this->settings->get_all(),
+				'data'    => $this->settings->get_all( $scope ),
+				'scope'   => $scope,
 			),
 			200
 		);
@@ -100,17 +117,21 @@ class Settings_Endpoint {
 			);
 		}
 
+		$scope    = $this->resolve_scope( $request );
 		$sanitized = $this->sanitize_settings( $params );
-		$this->settings->update_many( $sanitized );
-		$updated_settings = $this->settings->get_all();
+		$this->settings->update_many( $sanitized, $scope );
+		$updated_settings = $this->settings->get_all( $scope );
 
 		// Keep the reports cron schedule synchronized after settings changes.
-		WP_Cipher_Core::sync_report_schedule( $updated_settings );
+		if ( 'site' === $scope ) {
+			WP_Cipher_Core::sync_report_schedule( $updated_settings );
+		}
 
 		return new \WP_REST_Response(
 			array(
 				'success' => true,
 				'data'    => $updated_settings,
+				'scope'   => $scope,
 			),
 			200
 		);
@@ -153,6 +174,23 @@ class Settings_Endpoint {
 	 * @return bool True if user has permission.
 	 */
 	public function check_permissions(): bool {
-		return current_user_can( 'manage_options' );
+		return current_user_can( 'manage_options' ) || current_user_can( 'manage_network_options' );
+	}
+
+	/**
+	 * Resolve effective settings scope from request and user capabilities.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return string 'site' or 'network'.
+	 */
+	private function resolve_scope( \WP_REST_Request $request ): string {
+		$scope = (string) $request->get_param( 'scope' );
+		$scope = $this->settings->normalize_scope( $scope );
+
+		if ( 'network' === $scope && ! current_user_can( 'manage_network_options' ) ) {
+			return 'site';
+		}
+
+		return $scope;
 	}
 }
