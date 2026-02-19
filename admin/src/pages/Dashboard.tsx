@@ -14,7 +14,12 @@ import { SecurityScoreCard } from '@/components/SecurityScoreCard';
 import { HealthCheckList } from '@/components/HealthCheckList';
 import { ActivityLogTable } from '@/components/ActivityLogTable';
 import { useSecurityStore } from '@/stores/securityStore';
-import { getHealthScore } from '@/api/client';
+import {
+	getHealthScore,
+	getThreats,
+	getWafStats,
+	getLatestScanSummary,
+} from '@/api/client';
 
 interface StatCardProps {
 	title: string;
@@ -50,31 +55,52 @@ export const Dashboard: React.FC = () => {
 		grade,
 		healthChecks,
 		isLoadingHealthScore,
-		threats,
 		lastScanDate,
 		setHealthScore,
 		setHealthChecks,
 		setLoadingHealthScore,
+		setLastScanDate,
 	} = useSecurityStore();
 
 	const [error, setError] = useState<string | null>(null);
+	const [activeThreatsCount, setActiveThreatsCount] = useState(0);
+	const [blockedAttacksCount, setBlockedAttacksCount] = useState(0);
 	const adminUrl = window.wpcipherData?.adminUrl ?? '';
 
 	const fetchHealthScore = useCallback(async () => {
 		setLoadingHealthScore(true);
 		setError(null);
 		try {
-			const response = await getHealthScore();
-			if (response.success) {
-				setHealthScore(response.data.score, response.data.grade);
-				setHealthChecks(response.data.checks);
+			const [healthRes, threatsRes, wafRes, latestScanRes] =
+				await Promise.all([
+					getHealthScore(),
+					getThreats({ limit: 1, offset: 0, status: 'infected' }),
+					getWafStats(),
+					getLatestScanSummary(),
+				]);
+
+			if (healthRes.success) {
+				setHealthScore(healthRes.data.score, healthRes.data.grade);
+				setHealthChecks(healthRes.data.checks);
+			}
+
+			if (threatsRes.success) {
+				setActiveThreatsCount(threatsRes.data.total);
+			}
+
+			if (wafRes.success) {
+				setBlockedAttacksCount(wafRes.data.total_month ?? 0);
+			}
+
+			if (latestScanRes.success) {
+				setLastScanDate(latestScanRes.data.scanned_at || null);
 			}
 		} catch {
 			setError('Health check failed. Please try again.');
 		} finally {
 			setLoadingHealthScore(false);
 		}
-	}, [setHealthScore, setHealthChecks, setLoadingHealthScore]);
+	}, [setHealthScore, setHealthChecks, setLoadingHealthScore, setLastScanDate]);
 
 	useEffect(() => {
 		fetchHealthScore();
@@ -124,12 +150,12 @@ export const Dashboard: React.FC = () => {
 				/>
 				<StatCard
 					title="Active Threats"
-					value={String(threats.length)}
+					value={String(activeThreatsCount)}
 					icon={<Bug className="h-5 w-5 text-red-400" />}
 				/>
 				<StatCard
 					title="Blocked Attacks"
-					value="0"
+					value={blockedAttacksCount.toLocaleString()}
 					icon={<AlertTriangle className="h-5 w-5 text-yellow-400" />}
 				/>
 				<StatCard

@@ -63,6 +63,16 @@ class Scan_Endpoint {
 				'permission_callback' => array( $this, 'check_permissions' ),
 			)
 		);
+
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/scan/latest',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_latest_scan' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 	}
 
 	/**
@@ -109,6 +119,32 @@ class Scan_Endpoint {
 			array(
 				'success' => true,
 				'data'    => $state,
+			)
+		);
+	}
+
+	/**
+	 * Get metadata for the latest malware scan.
+	 *
+	 * @return \WP_REST_Response Latest scan metadata.
+	 */
+	public function get_latest_scan(): \WP_REST_Response {
+		$latest = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
+		if ( ! is_array( $latest ) ) {
+			$latest = array();
+		}
+
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'scan_id'       => (string) ( $latest['scan_id'] ?? '' ),
+					'status'        => (string) ( $latest['status'] ?? '' ),
+					'scanned_at'    => (string) ( $latest['scanned_at'] ?? '' ),
+					'scanned_files' => (int) ( $latest['scanned_files'] ?? 0 ),
+					'threats_found' => (int) ( $latest['threats_found'] ?? 0 ),
+					'scan_type'     => (string) ( $latest['scan_type'] ?? '' ),
+				),
 			)
 		);
 	}
