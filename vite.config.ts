@@ -12,6 +12,8 @@ export default defineConfig({
 				dashboard: path.resolve(__dirname, 'admin/src/main.tsx'),
 			},
 			output: {
+				format: 'iife',
+				name: 'WPCipherDashboard',
 				entryFileNames: '[name].js',
 				chunkFileNames: 'chunks/[name]-[hash].js',
 				assetFileNames: 'assets/[name]-[hash][extname]',
