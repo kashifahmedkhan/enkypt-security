@@ -58,6 +58,15 @@ export interface ThreatsResponse {
 	offset: number;
 }
 
+export interface LatestScanSummary {
+	scan_id: string;
+	status: string;
+	scanned_at: string;
+	scanned_files: number;
+	threats_found: number;
+	scan_type: string;
+}
+
 export interface LogEntry {
 	id: number;
 	event_type: string;

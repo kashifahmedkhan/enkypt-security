@@ -50,6 +50,11 @@ class Threats_Endpoint {
 						'type'    => 'integer',
 						'default' => 0,
 					),
+					'status' => array(
+						'type'    => 'string',
+						'default' => 'all',
+						'enum'    => array( 'all', 'infected', 'quarantined', 'whitelisted' ),
+					),
 				),
 			)
 		);
@@ -124,8 +129,9 @@ class Threats_Endpoint {
 	public function get_threats( \WP_REST_Request $request ): \WP_REST_Response {
 		$limit  = (int) $request->get_param( 'limit' );
 		$offset = (int) $request->get_param( 'offset' );
+		$status = (string) $request->get_param( 'status' );
 
-		$result = WP_Cipher_Malware_Scanner::get_threats( $limit, $offset );
+		$result = WP_Cipher_Malware_Scanner::get_threats( $limit, $offset, $status );
 		$threats = array_map(
 			static function ( array $row ): array {
 				return array(

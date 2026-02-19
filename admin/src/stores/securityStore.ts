@@ -23,6 +23,7 @@ interface SecurityState {
 	addThreat: (threat: Threat) => void;
 	removeThreat: (id: string) => void;
 	updateScanStatus: (status: Partial<ScanStatus>) => void;
+	setLastScanDate: (date: string | null) => void;
 	startScan: () => void;
 	completeScan: (results: {
 		score: number;
@@ -66,6 +67,8 @@ export const useSecurityStore = create<SecurityState>((set) => ({
 		set((state) => ({
 			scanStatus: { ...state.scanStatus, ...status },
 		})),
+
+	setLastScanDate: (date) => set({ lastScanDate: date }),
 
 	startScan: () =>
 		set({

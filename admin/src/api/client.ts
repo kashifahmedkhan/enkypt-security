@@ -2,6 +2,7 @@ import apiFetch from '@wordpress/api-fetch';
 import type {
 	ApiResponse,
 	HealthScore,
+	LatestScanSummary,
 	ScanState,
 	ThreatsResponse,
 	PluginSettings,
@@ -54,14 +55,27 @@ export async function getScanProgress(
 	});
 }
 
+export async function getLatestScanSummary(): Promise<
+	ApiResponse<LatestScanSummary>
+> {
+	return apiFetch<ApiResponse<LatestScanSummary>>({
+		path: `${BASE_PATH}/scan/latest`,
+		method: 'GET',
+	});
+}
+
 export async function getThreats(params: {
 	limit: number;
 	offset: number;
+	status?: 'all' | 'infected' | 'quarantined' | 'whitelisted';
 }): Promise<ApiResponse<ThreatsResponse>> {
 	const query = new URLSearchParams({
 		limit: params.limit.toString(),
 		offset: params.offset.toString(),
 	});
+	if (params.status) {
+		query.append('status', params.status);
+	}
 
 	return apiFetch<ApiResponse<ThreatsResponse>>({
 		path: `${BASE_PATH}/threats?${query.toString()}`,
