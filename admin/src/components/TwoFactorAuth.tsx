@@ -7,6 +7,7 @@ import {
 	Copy,
 	Check,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -33,6 +34,9 @@ export const TwoFactorAuth: React.FC = () => {
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
+	const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
+	const [qrGenerating, setQrGenerating] = useState(false);
+	const [qrError, setQrError] = useState<string | null>(null);
 
 	const fetchStatus = useCallback(async () => {
 		const res = await getTwoFactorStatus();
@@ -43,6 +47,49 @@ export const TwoFactorAuth: React.FC = () => {
 		fetchStatus().finally(() => setLoading(false));
 	}, [fetchStatus]);
 
+	useEffect(() => {
+		let mounted = true;
+
+		if (!setup?.provisioning_uri) {
+			setQrCodeDataUrl(null);
+			setQrError(null);
+			return () => {
+				mounted = false;
+			};
+		}
+
+		setQrGenerating(true);
+		setQrError(null);
+
+		QRCode.toDataURL(setup.provisioning_uri, {
+			width: 220,
+			margin: 1,
+			errorCorrectionLevel: 'M',
+		})
+			.then((url) => {
+				if (mounted) {
+					setQrCodeDataUrl(url);
+				}
+			})
+			.catch(() => {
+				if (mounted) {
+					setQrCodeDataUrl(null);
+					setQrError(
+						'Could not render QR code in browser. Use the manual key below.',
+					);
+				}
+			})
+			.finally(() => {
+				if (mounted) {
+					setQrGenerating(false);
+				}
+			});
+
+		return () => {
+			mounted = false;
+		};
+	}, [setup?.provisioning_uri]);
+
 	const handleStartSetup = async () => {
 		setSubmitting(true);
 		setError(null);
@@ -50,6 +97,8 @@ export const TwoFactorAuth: React.FC = () => {
 			const res = await setupTwoFactor();
 			if (res.success) {
 				setSetup(res.data);
+				setQrCodeDataUrl(null);
+				setQrError(null);
 				setStep('setup');
 			} else {
 				setError(res.message ?? 'Failed to start setup.');
@@ -133,10 +182,6 @@ export const TwoFactorAuth: React.FC = () => {
 			</div>
 		);
 	}
-
-	const qrUrl = setup
-		? `https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=${encodeURIComponent(setup.provisioning_uri)}&choe=UTF-8`
-		: null;
 
 	return (
 		<div className="space-y-6">
@@ -241,16 +286,23 @@ export const TwoFactorAuth: React.FC = () => {
 					description="Open your authenticator app and scan this QR code, then enter the 6-digit code below to confirm."
 				>
 					<div className="flex flex-col items-center gap-6">
-						{qrUrl && (
-							<div className="p-3 bg-white rounded-xl">
+						<div className="p-3 bg-white rounded-xl min-h-[226px] min-w-[226px] flex items-center justify-center">
+							{qrGenerating ? (
+								<LoadingSpinner />
+							) : qrCodeDataUrl ? (
 								<img
-									src={qrUrl}
+									src={qrCodeDataUrl}
 									alt="Two-factor authentication QR code"
 									width={200}
 									height={200}
 								/>
-							</div>
-						)}
+							) : (
+								<p className="text-xs text-slate-700 text-center px-2">
+									QR unavailable
+								</p>
+							)}
+						</div>
+						{qrError && <p className="text-xs text-yellow-400">{qrError}</p>}
 
 						<div className="text-center">
 							<p className="text-xs text-slate-400 mb-1">
