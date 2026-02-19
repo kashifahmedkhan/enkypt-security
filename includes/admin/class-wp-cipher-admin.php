@@ -141,25 +141,27 @@ class WP_Cipher_Admin {
 
 		$asset_dir = WPCIPHER_PLUGIN_DIR . 'admin/dist/';
 		$asset_url = WPCIPHER_PLUGIN_URL . 'admin/dist/';
+		$script    = $asset_dir . 'dashboard.js';
 
-		if ( file_exists( $asset_dir . 'dashboard.js' ) ) {
+		if ( file_exists( $script ) ) {
 			wp_enqueue_script(
 				'wpcipher-dashboard',
 				$asset_url . 'dashboard.js',
 				array(),
-				WPCIPHER_VERSION,
+				(string) filemtime( $script ),
 				true
 			);
 		}
 
 		$css_files = glob( $asset_dir . 'assets/*.css' );
 		if ( ! empty( $css_files ) ) {
-			$css_file = basename( $css_files[0] );
+			$css_path = $css_files[0];
+			$css_file = basename( $css_path );
 			wp_enqueue_style(
 				'wpcipher-dashboard-styles',
 				$asset_url . 'assets/' . $css_file,
 				array(),
-				WPCIPHER_VERSION
+				(string) filemtime( $css_path )
 			);
 		}
 
