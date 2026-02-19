@@ -240,6 +240,7 @@ class WP_Cipher_Activator {
 			'malware_scan_schedule'     => 'daily',
 			'waf_enabled'               => true,
 			'waf_mode'                  => 'block',
+			'wpscan_api_key'            => '',
 			'country_blocking_enabled'  => false,
 			'blocked_countries'         => array(),
 			'allowed_countries'         => array(),
