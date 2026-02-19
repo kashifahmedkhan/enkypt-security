@@ -444,11 +444,22 @@ export async function emailReport(
 }
 
 export async function downloadLatestReportPdf(): Promise<Blob> {
-	const response = await apiFetch<Response>({
+	const res = await apiFetch<
+		ApiResponse<{ filename: string; pdf_base64: string }>
+	>({
 		path: `${BASE_PATH}/reports/download`,
 		method: 'GET',
-		parse: false,
 	});
 
-	return response.blob();
+	if (!res.success || !res.data?.pdf_base64) {
+		throw new Error('Invalid PDF response');
+	}
+
+	const binary = window.atob(res.data.pdf_base64);
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i += 1) {
+		bytes[i] = binary.charCodeAt(i);
+	}
+
+	return new Blob([bytes], { type: 'application/pdf' });
 }

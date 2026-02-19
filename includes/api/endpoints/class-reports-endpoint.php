@@ -181,7 +181,7 @@ class Reports_Endpoint {
 	/**
 	 * Download the latest report as a PDF document.
 	 *
-	 * @return \WP_REST_Response PDF response.
+	 * @return \WP_REST_Response JSON response with base64-encoded PDF data.
 	 */
 	public function download(): \WP_REST_Response {
 		$report = WP_Cipher_Reports::get_latest();
@@ -190,11 +190,17 @@ class Reports_Endpoint {
 		}
 
 		$pdf      = WP_Cipher_Reports::generate_pdf( $report );
-		$response = new \WP_REST_Response( $pdf, 200 );
-		$response->header( 'Content-Type', 'application/pdf' );
-		$response->header( 'Content-Disposition', 'attachment; filename="wp-cipher-security-report-' . gmdate( 'Y-m-d' ) . '.pdf"' );
+		$filename = 'wp-cipher-security-report-' . gmdate( 'Y-m-d' ) . '.pdf';
 
-		return $response;
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'filename'   => $filename,
+					'pdf_base64' => base64_encode( $pdf ),
+				),
+			)
+		);
 	}
 
 	/**
