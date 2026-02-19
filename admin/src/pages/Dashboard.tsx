@@ -58,6 +58,7 @@ export const Dashboard: React.FC = () => {
 	} = useSecurityStore();
 
 	const [error, setError] = useState<string | null>(null);
+	const adminUrl = window.wpcipherData?.adminUrl ?? '';
 
 	const fetchHealthScore = useCallback(async () => {
 		setLoadingHealthScore(true);
@@ -80,6 +81,20 @@ export const Dashboard: React.FC = () => {
 	}, [fetchHealthScore]);
 
 	const hasScore = grade !== 'F' || healthScore > 0;
+
+	const handleViewActivityLog = useCallback(() => {
+		const section = document.getElementById('wpcipher-recent-activity');
+		if (section) {
+			section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			return;
+		}
+
+		window.location.href = `${adminUrl}admin.php?page=wp-cipher#wpcipher-recent-activity`;
+	}, [adminUrl]);
+
+	const handleCheckVulnerabilities = useCallback(() => {
+		window.location.href = `${adminUrl}admin.php?page=wp-cipher-protection&wpc_tab=vulnerabilities`;
+	}, [adminUrl]);
 
 	return (
 		<div className="space-y-6">
@@ -147,11 +162,19 @@ export const Dashboard: React.FC = () => {
 							<Shield className="h-4 w-4" />
 							Run Health Check
 						</Button>
-						<Button variant="secondary" className="w-full justify-start">
+						<Button
+							variant="secondary"
+							className="w-full justify-start"
+							onClick={handleViewActivityLog}
+						>
 							<Activity className="h-4 w-4" />
 							View Activity Log
 						</Button>
-						<Button variant="secondary" className="w-full justify-start">
+						<Button
+							variant="secondary"
+							className="w-full justify-start"
+							onClick={handleCheckVulnerabilities}
+						>
 							<Bug className="h-4 w-4" />
 							Check Vulnerabilities
 						</Button>
@@ -166,17 +189,19 @@ export const Dashboard: React.FC = () => {
 			/>
 
 			{/* Recent Activity */}
-			<Card
-				title="Recent Activity"
-				description="Latest security events and actions"
-			>
-				<ActivityLogTable
-					limit={5}
-					showFilters={false}
-					showPagination={false}
-					showClearButton={false}
-				/>
-			</Card>
+			<div id="wpcipher-recent-activity">
+				<Card
+					title="Recent Activity"
+					description="Latest security events and actions"
+				>
+					<ActivityLogTable
+						limit={5}
+						showFilters={false}
+						showPagination={false}
+						showClearButton={false}
+					/>
+				</Card>
+			</div>
 		</div>
 	);
 };

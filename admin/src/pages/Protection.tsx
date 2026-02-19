@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
 	Bug,
 	Shield,
@@ -93,9 +93,36 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 };
 
 export const Protection: React.FC = () => {
-	const [activeTab, setActiveTab] = useState('file-integrity');
+	const allowedTabs = useMemo(
+		() => protectionTabs.map((tab) => tab.id),
+		[],
+	);
+
+	const getInitialTab = () => {
+		const params = new URLSearchParams(window.location.search);
+		const queryTab = params.get('wpc_tab');
+		const hashTab = window.location.hash.replace('#', '').trim();
+
+		if (queryTab && allowedTabs.includes(queryTab)) {
+			return queryTab;
+		}
+
+		if (hashTab && allowedTabs.includes(hashTab)) {
+			return hashTab;
+		}
+
+		return 'file-integrity';
+	};
+
+	const [activeTab, setActiveTab] = useState(getInitialTab);
 	const { licenseTier } = useUserStore();
 	const isFreeTier = licenseTier === 'starter';
+
+	useEffect(() => {
+		const url = new URL(window.location.href);
+		url.searchParams.set('wpc_tab', activeTab);
+		window.history.replaceState(null, '', url.toString());
+	}, [activeTab]);
 
 	return (
 		<div className="space-y-6">
