@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\Endpoints\Scan_Endpoint;
 use WP_Cipher\API\Endpoints\Threats_Endpoint;
 use WP_Cipher\API\Endpoints\Settings_Endpoint;
@@ -20,6 +24,8 @@ use WP_Cipher\API\Endpoints\File_Integrity_Endpoint;
 use WP_Cipher\API\Endpoints\WAF_Endpoint;
 use WP_Cipher\API\Endpoints\Vulnerabilities_Endpoint;
 use WP_Cipher\API\Endpoints\TwoFA_Endpoint;
+use WP_Cipher\API\Endpoints\Country_Blocking_Endpoint;
+use WP_Cipher\API\Endpoints\Reports_Endpoint;
 use WP_Cipher\Modules\WP_Cipher_Health_Score;
 use WP_Cipher\Utils\WP_Cipher_Logger;
 
@@ -71,6 +77,8 @@ class WP_Cipher_API {
 			new WAF_Endpoint(),
 			new Vulnerabilities_Endpoint(),
 			new TwoFA_Endpoint(),
+			new Country_Blocking_Endpoint(),
+			new Reports_Endpoint(),
 		);
 
 		foreach ( $this->endpoints as $endpoint ) {

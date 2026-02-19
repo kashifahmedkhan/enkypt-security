@@ -9,7 +9,7 @@ module.exports = {
 		'plugin:@typescript-eslint/recommended',
 		'plugin:react-hooks/recommended',
 	],
-	ignorePatterns: ['admin/dist', '.eslintrc.js', 'vite.config.ts'],
+	ignorePatterns: ['admin/dist', 'config/eslintrc.js', 'vite.config.ts'],
 	parser: '@typescript-eslint/parser',
 	parserOptions: {
 		ecmaVersion: 'latest',

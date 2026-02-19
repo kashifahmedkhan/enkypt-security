@@ -11,6 +11,12 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Admin;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use WP_Cipher\WP_Cipher_License_Manager;
+
 /**
  * Class WP_Cipher_Admin
  *
@@ -50,7 +56,7 @@ class WP_Cipher_Admin {
 	 */
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), 100 );
 	}
 
 	/**
@@ -105,7 +111,7 @@ class WP_Cipher_Admin {
 			array( $this->dashboard, 'render' )
 		);
 
-		$license_tier = get_option( 'wpcipher_license_tier', 'starter' );
+		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
 		if ( 'starter' === $license_tier ) {
 			add_submenu_page(
 				'wp-cipher',
@@ -129,6 +135,10 @@ class WP_Cipher_Admin {
 			return;
 		}
 
+		// Work around a WordPress core svg-painter runtime error seen on some admin pages.
+		wp_dequeue_script( 'svg-painter' );
+		wp_deregister_script( 'svg-painter' );
+
 		$asset_dir = WPCIPHER_PLUGIN_DIR . 'admin/dist/';
 		$asset_url = WPCIPHER_PLUGIN_URL . 'admin/dist/';
 
@@ -136,7 +146,7 @@ class WP_Cipher_Admin {
 			wp_enqueue_script(
 				'wpcipher-dashboard',
 				$asset_url . 'dashboard.js',
-				array( 'wp-api-fetch' ),
+				array(),
 				WPCIPHER_VERSION,
 				true
 			);
@@ -185,6 +195,7 @@ class WP_Cipher_Admin {
 	 */
 	private function get_localized_data(): array {
 		$current_user = wp_get_current_user();
+		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
 
 		return array(
 			'restRoot'    => rest_url(),
@@ -193,7 +204,7 @@ class WP_Cipher_Admin {
 			'pluginUrl'   => WPCIPHER_PLUGIN_URL,
 			'version'     => WPCIPHER_VERSION,
 			'adminUrl'    => admin_url(),
-			'licenseTier' => get_option( 'wpcipher_license_tier', 'starter' ),
+			'licenseTier' => $license_tier,
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading menu slug for page routing only, no form data processed.
 			'currentPage' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'wp-cipher',
 			'user'        => array(

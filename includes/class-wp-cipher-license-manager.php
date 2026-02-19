@@ -6,7 +6,6 @@
  * - Activation / deactivation / validation
  * - 24-hour transient caching (Task 6.2)
  * - Feature gating per tier via has_feature() (Task 6.3)
- * - Dev-mode bypass via WPCIPHER_DEV_LICENSE constant
  *
  * @package WP_Cipher
  */
@@ -220,15 +219,10 @@ class WP_Cipher_License_Manager {
 	 * Validate the currently stored license against LemonSqueezy.
 	 *
 	 * Results are cached for 24 hours (Task 6.2).
-	 * Falls back to dev-mode bypass if WPCIPHER_DEV_LICENSE is defined.
 	 *
 	 * @return array{valid: bool, tier: string, status: string, expires_at: string|null}
 	 */
 	public function validate(): array {
-		if ( defined( 'WPCIPHER_DEV_LICENSE' ) ) {
-			return $this->dev_mode_status();
-		}
-
 		$license_key = (string) get_option( 'wpcipher_license_key', '' );
 		$instance_id = (string) get_option( 'wpcipher_license_instance_id', '' );
 
@@ -300,21 +294,8 @@ class WP_Cipher_License_Manager {
 	 * }
 	 */
 	public function get_status(): array {
-		if ( defined( 'WPCIPHER_DEV_LICENSE' ) ) {
-			$dev_tier = $this->dev_mode_status()['tier'];
-			return array(
-				'has_license'      => true,
-				'tier'             => $dev_tier,
-				'status'           => 'active',
-				'key_masked'       => 'DEV-****-****-****',
-				'expires_at'       => null,
-				'activations'      => 1,
-				'activation_limit' => 1,
-			);
-		}
-
 		$license_key      = (string) get_option( 'wpcipher_license_key', '' );
-		$tier             = (string) get_option( 'wpcipher_license_tier', 'starter' );
+		$tier             = $this->get_tier();
 		$status           = (string) get_option( 'wpcipher_license_status', 'inactive' );
 		$expires_at       = get_option( 'wpcipher_license_expires', null );
 		$activations      = (int) get_option( 'wpcipher_license_activations', 0 );
@@ -324,7 +305,7 @@ class WP_Cipher_License_Manager {
 
 		return array(
 			'has_license'      => $has_license,
-			'tier'             => in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ? $tier : 'starter',
+			'tier'             => $tier,
 			'status'           => $status,
 			'key_masked'       => $has_license ? $this->mask_key( $license_key ) : '',
 			'expires_at'       => ! empty( $expires_at ) ? $expires_at : null,
@@ -335,8 +316,6 @@ class WP_Cipher_License_Manager {
 
 	/**
 	 * Check whether the current license tier includes a specific feature.
-	 *
-	 * Supports WPCIPHER_DEV_LICENSE bypass for local development.
 	 *
 	 * @param string $feature Feature slug (e.g. 'malware_scanner', 'waf', '2fa').
 	 * @return bool
@@ -354,13 +333,25 @@ class WP_Cipher_License_Manager {
 	 * @return string 'starter' | 'growth' | 'scale'
 	 */
 	public function get_tier(): string {
-		if ( defined( 'WPCIPHER_DEV_LICENSE' ) ) {
-			$dev = (string) WPCIPHER_DEV_LICENSE;
-			return in_array( $dev, array( 'growth', 'scale' ), true ) ? $dev : 'starter';
+		$tier = (string) get_option( 'wpcipher_license_tier', 'starter' );
+		if ( ! in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ) {
+			return 'starter';
 		}
 
-		$tier = (string) get_option( 'wpcipher_license_tier', 'starter' );
-		return in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ? $tier : 'starter';
+		// Starter tier always remains available.
+		if ( 'starter' === $tier ) {
+			return 'starter';
+		}
+
+		$status      = (string) get_option( 'wpcipher_license_status', 'inactive' );
+		$license_key = (string) get_option( 'wpcipher_license_key', '' );
+
+		// Harden against option-only tier tampering: paid tiers require active status + key.
+		if ( 'active' !== $status || '' === $license_key ) {
+			return 'starter';
+		}
+
+		return $tier;
 	}
 
 	// =========================================================================
@@ -491,23 +482,6 @@ class WP_Cipher_License_Manager {
 			$core_settings['license_expires'] = null;
 			update_option( 'wpcipher_settings', $core_settings );
 		}
-	}
-
-	/**
-	 * Return dev-mode status based on WPCIPHER_DEV_LICENSE constant.
-	 *
-	 * @return array{valid: bool, tier: string, status: string, expires_at: null}
-	 */
-	private function dev_mode_status(): array {
-		$dev  = defined( 'WPCIPHER_DEV_LICENSE' ) ? (string) WPCIPHER_DEV_LICENSE : '';
-		$tier = in_array( $dev, array( 'growth', 'scale' ), true ) ? $dev : 'starter';
-
-		return array(
-			'valid'      => true,
-			'tier'       => $tier,
-			'status'     => 'active',
-			'expires_at' => null,
-		);
 	}
 
 	/**

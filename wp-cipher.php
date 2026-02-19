@@ -80,19 +80,6 @@ define( 'WPCIPHER_MIN_WP_VERSION', '6.0' );
 define( 'WPCIPHER_DB_PREFIX', 'wpcipher_security_' );
 
 /**
- * Developer test-license tier.
- *
- * When defined in wp-config.php this bypasses the LemonSqueezy API and
- * activates the specified tier locally. Useful for testing Growth / Scale
- * features on localhost or dev sites without a real license key.
- *
- * Usage (add to wp-config.php only — never commit to version control):
- *   define( 'WPCIPHER_DEV_LICENSE', 'growth' ); // or 'scale'
- *
- * @var string|null  'growth' | 'scale' | not defined (= normal mode)
- */
-
-/**
  * Check minimum PHP version.
  *
  * @return bool True if PHP version meets requirement.
@@ -178,20 +165,6 @@ function wpcipher_deactivate(): void {
 
 register_activation_hook( __FILE__, 'wpcipher_activate' );
 register_deactivation_hook( __FILE__, 'wpcipher_deactivate' );
-
-/**
- * Load plugin text domain for translations.
- *
- * @return void
- */
-function wpcipher_load_textdomain(): void {
-	load_plugin_textdomain(
-		'wp-cipher',
-		false,
-		dirname( WPCIPHER_PLUGIN_BASENAME ) . '/languages'
-	);
-}
-add_action( 'init', 'wpcipher_load_textdomain' );
 
 /**
  * Initialize the plugin.

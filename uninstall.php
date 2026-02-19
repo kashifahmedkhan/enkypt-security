@@ -58,9 +58,19 @@ if ( is_dir( $quarantine_dir ) ) {
 	if ( is_array( $files ) ) {
 		foreach ( $files as $file ) {
 			if ( is_file( $file ) ) {
-				unlink( $file );
+				wp_delete_file( $file );
 			}
 		}
 	}
-	rmdir( $quarantine_dir );
+
+	if ( ! function_exists( 'WP_Filesystem' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+	}
+
+	WP_Filesystem();
+	global $wp_filesystem;
+
+	if ( $wp_filesystem ) {
+		$wp_filesystem->rmdir( $quarantine_dir, false );
+	}
 }

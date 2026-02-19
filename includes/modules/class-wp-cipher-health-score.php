@@ -11,6 +11,7 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Modules;
 
+use WP_Cipher\WP_Cipher_License_Manager;
 use WP_Cipher\Utils\WP_Cipher_File_Handler;
 
 /**
@@ -397,8 +398,7 @@ class WP_Cipher_Health_Score {
 	 * @return array Check result.
 	 */
 	private function check_malware_status(): array {
-		$settings     = get_option( 'wpcipher_settings', array() );
-		$license_tier = $settings['license_tier'] ?? 'starter';
+		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
 
 		if ( 'starter' === $license_tier ) {
 			return array(

@@ -10,6 +10,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_Core
  *
@@ -62,7 +66,7 @@ class WP_Cipher_Core {
 		$this->load_modules();
 		$this->load_admin();
 		$this->load_api();
-		$this->register_cron();
+		add_action( 'init', array( $this, 'register_cron' ) );
 	}
 
 	/**
@@ -93,6 +97,14 @@ class WP_Cipher_Core {
 
 		// Vulnerability Scanner — Growth tier feature (no hooks, API-driven).
 		new \WP_Cipher\Modules\WP_Cipher_Vulnerability_Scanner();
+
+		// Country Blocker — Growth tier feature.
+		$country_blocker = new \WP_Cipher\Modules\WP_Cipher_Country_Blocker();
+		$country_blocker->init();
+
+		// Security Reports — Growth tier feature; registers cron hook.
+		$reports = new \WP_Cipher\Modules\WP_Cipher_Reports();
+		$reports->init();
 	}
 
 	/**
@@ -100,7 +112,7 @@ class WP_Cipher_Core {
 	 *
 	 * @return void
 	 */
-	private function register_cron(): void {
+	public function register_cron(): void {
 		// Add a 'weekly' recurrence if WordPress doesn't already provide one.
 		add_filter( 'cron_schedules', array( $this, 'add_weekly_schedule' ) );
 
@@ -123,6 +135,15 @@ class WP_Cipher_Core {
 			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::CRON_HOOK,
 			array( 'WP_Cipher\Modules\WP_Cipher_Malware_Scanner', 'run_scan_chunk' )
 		);
+
+		// Scheduled security reports.
+		if ( ! wp_next_scheduled( \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK ) ) {
+			$settings   = $this->get_settings();
+			$recurrence = $settings['reports_schedule'] ?? 'weekly';
+			if ( ! empty( $settings['reports_enabled'] ) ) {
+				wp_schedule_event( time(), $recurrence, \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK );
+			}
+		}
 	}
 
 	/**

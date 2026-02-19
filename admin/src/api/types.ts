@@ -105,6 +105,7 @@ export interface PluginSettings {
 	waf_enabled: boolean;
 	waf_mode: string;
 	country_blocking_enabled: boolean;
+	country_blocking_mode: 'block' | 'allow';
 	blocked_countries: string[];
 	allowed_countries: string[];
 	'2fa_enforcement': string;
@@ -210,6 +211,79 @@ export interface TwoFactorStatus {
 
 export interface BackupCodes {
 	backup_codes: string[];
+}
+
+export interface Country {
+	code: string;
+	name: string;
+}
+
+export interface CountryBlockingConfig {
+	enabled: boolean;
+	mode: 'block' | 'allow';
+	blocked_countries: string[];
+	allowed_countries: string[];
+	has_database: boolean;
+	stats: {
+		total: number;
+		by_country: Record<string, number>;
+	};
+	countries: Country[];
+}
+
+export interface ReportHealthCheck {
+	name: string;
+	status: string;
+	message: string;
+}
+
+export interface SecurityReport {
+	generated_at: string;
+	site_url: string;
+	site_name: string;
+	wp_version: string;
+	health: {
+		score: number;
+		grade: string;
+		checks: ReportHealthCheck[];
+	};
+	malware: {
+		total_active: number;
+		quarantined: number;
+		by_severity: Record<string, number>;
+	};
+	waf: {
+		total_today: number;
+		total_week: number;
+		total_month: number;
+		top_types: Record<string, number>;
+	};
+	vulnerabilities: {
+		total_open: number;
+		critical: number;
+		high: number;
+		recent: Array<{
+			plugin_slug: string;
+			severity: string;
+			description: string;
+			fixed_in: string;
+		}>;
+	};
+	activity: Array<{
+		event_type: string;
+		ip_address: string;
+		description: string;
+		severity: string;
+		created_at: string;
+	}>;
+}
+
+export interface ReportSummary {
+	generated_at: string;
+	score: number;
+	threats: number;
+	waf_blocks: number;
+	open_vulns: number;
 }
 
 export interface WPCipherData {

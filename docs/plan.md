@@ -1,7 +1,7 @@
 # WP Cipher — Implementation Plan (16 Weeks)
 
 **Created:** February 2026
-**Status:** In Progress — Week 9 complete (2026-02-19)
+**Status:** In Progress — Week 10 complete (2026-02-19)
 
 ## Bug Fixes Log
 
@@ -188,12 +188,12 @@
 
 | # | Task | Dependencies | Est. Hours | Status |
 |---|------|-------------|-----------|--------|
-| 10.1 | `class-wp-cipher-country-blocker.php` — GeoIP2 integration | 6.3 | 4h | ⬜ |
-| 10.2 | `data/countries.json` — country list with codes | None | 1h | ⬜ |
-| 10.3 | React `CountryBlocking.tsx` — country selector, allow/block lists | 10.1 | 4h | ⬜ |
-| 10.4 | Security report generation (HTML → PDF via server-side rendering) | 3.4, 7.2 | 5h | ⬜ |
-| 10.5 | Scheduled reports via wp_cron (weekly/daily) | 10.4 | 2h | ⬜ |
-| 10.6 | React `Reports.tsx` — report viewer, download, email settings | 10.4 | 4h | ⬜ |
+| 10.1 | `class-wp-cipher-country-blocker.php` — GeoIP2 integration | 6.3 | 4h | ✅ |
+| 10.2 | `data/countries.json` — country list with codes | None | 1h | ✅ |
+| 10.3 | React `CountryBlocking.tsx` — country selector, allow/block lists | 10.1 | 4h | ✅ |
+| 10.4 | Security report generation (HTML → PDF via server-side rendering) | 3.4, 7.2 | 5h | ✅ |
+| 10.5 | Scheduled reports via wp_cron (weekly/daily) | 10.4 | 2h | ✅ |
+| 10.6 | React `Reports.tsx` — report viewer, download, email settings | 10.4 | 4h | ✅ |
 
 > **✅ Milestone:** Country blocking active, weekly PDF reports sent via email.
 

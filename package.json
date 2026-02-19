@@ -7,10 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint admin/src --ext .ts,.tsx",
-    "lint:fix": "eslint admin/src --ext .ts,.tsx --fix",
+    "lint": "eslint --config config/eslintrc.js admin/src --ext .ts,.tsx",
+    "lint:fix": "eslint --config config/eslintrc.js admin/src --ext .ts,.tsx --fix",
     "type-check": "tsc --noEmit",
-    "format": "prettier --write \"admin/src/**/*.{ts,tsx,css}\"",
+    "format": "prettier --config config/prettierrc.json --write \"admin/src/**/*.{ts,tsx,css}\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"

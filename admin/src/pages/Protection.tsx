@@ -5,7 +5,6 @@ import {
 	Globe,
 	KeyRound,
 	Lock,
-	MapPin,
 	ShieldCheck,
 	ShieldAlert,
 	Rocket,
@@ -19,15 +18,36 @@ import { MalwareScanner } from '@/components/MalwareScanner';
 import { Firewall } from '@/components/Firewall';
 import { VulnerabilityScanner } from '@/components/VulnerabilityScanner';
 import { TwoFactorAuth } from '@/components/TwoFactorAuth';
+import { CountryBlocking } from '@/components/CountryBlocking';
 import { useUserStore } from '@/stores/userStore';
 
 const protectionTabs = [
-	{ id: 'file-integrity', label: 'File Integrity', icon: <ShieldCheck className="h-4 w-4" /> },
-	{ id: 'malware-scanner', label: 'Malware Scanner', icon: <Bug className="h-4 w-4" /> },
+	{
+		id: 'file-integrity',
+		label: 'File Integrity',
+		icon: <ShieldCheck className="h-4 w-4" />,
+	},
+	{
+		id: 'malware-scanner',
+		label: 'Malware Scanner',
+		icon: <Bug className="h-4 w-4" />,
+	},
 	{ id: 'firewall', label: 'Firewall', icon: <Shield className="h-4 w-4" /> },
-	{ id: 'vulnerabilities', label: 'Vulnerabilities', icon: <ShieldAlert className="h-4 w-4" /> },
-	{ id: 'country-blocking', label: 'Country Blocking', icon: <Globe className="h-4 w-4" /> },
-	{ id: 'two-factor-auth', label: 'Two-Factor Auth', icon: <KeyRound className="h-4 w-4" /> },
+	{
+		id: 'vulnerabilities',
+		label: 'Vulnerabilities',
+		icon: <ShieldAlert className="h-4 w-4" />,
+	},
+	{
+		id: 'country-blocking',
+		label: 'Country Blocking',
+		icon: <Globe className="h-4 w-4" />,
+	},
+	{
+		id: 'two-factor-auth',
+		label: 'Two-Factor Auth',
+		icon: <KeyRound className="h-4 w-4" />,
+	},
 ];
 
 interface FeaturePlaceholderProps {
@@ -48,22 +68,14 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 	return (
 		<Card>
 			<div className="flex flex-col items-center justify-center py-12 text-center">
-				<div className="p-4 rounded-2xl bg-slate-700/30 mb-4">
-					{icon}
-				</div>
-				<h3 className="text-lg font-semibold text-white mb-2">
-					{title}
-				</h3>
-				<p className="text-sm text-slate-400 max-w-md mb-4">
-					{description}
-				</p>
+				<div className="p-4 rounded-2xl bg-slate-700/30 mb-4">{icon}</div>
+				<h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
+				<p className="text-sm text-slate-400 max-w-md mb-4">{description}</p>
 				{isLocked ? (
 					<div className="flex flex-col items-center gap-3">
 						<div className="flex items-center gap-2">
 							<Lock className="h-4 w-4 text-yellow-400" />
-							<Badge variant="warning">
-								Growth Tier Required
-							</Badge>
+							<Badge variant="warning">Growth Tier Required</Badge>
 						</div>
 						<a href={upgradeUrl}>
 							<Button variant="primary" size="sm">
@@ -109,30 +121,65 @@ export const Protection: React.FC = () => {
 				</Card>
 			)}
 
-			{activeTab === 'malware-scanner' && (
-				<MalwareScanner />
-			)}
+			{activeTab === 'malware-scanner' &&
+				(isFreeTier ? (
+					<FeaturePlaceholder
+						icon={<Bug className="h-8 w-8 text-slate-400" />}
+						title="Malware Scanner"
+						description="Scan your WordPress files for malicious code, backdoors, and known malware signatures."
+						isLocked={true}
+					/>
+				) : (
+					<MalwareScanner />
+				))}
 
-			{activeTab === 'firewall' && (
-				<Firewall />
-			)}
+			{activeTab === 'firewall' &&
+				(isFreeTier ? (
+					<FeaturePlaceholder
+						icon={<Shield className="h-8 w-8 text-slate-400" />}
+						title="Web Application Firewall"
+						description="Block malicious requests before they reach your site with intelligent rule-based filtering."
+						isLocked={true}
+					/>
+				) : (
+					<Firewall />
+				))}
 
-			{activeTab === 'vulnerabilities' && (
-				<VulnerabilityScanner />
-			)}
+			{activeTab === 'vulnerabilities' &&
+				(isFreeTier ? (
+					<FeaturePlaceholder
+						icon={<ShieldAlert className="h-8 w-8 text-slate-400" />}
+						title="Vulnerability Scanner"
+						description="Detect known vulnerabilities in your WordPress core, plugins, and themes."
+						isLocked={true}
+					/>
+				) : (
+					<VulnerabilityScanner />
+				))}
 
-			{activeTab === 'country-blocking' && (
-				<FeaturePlaceholder
-					icon={<MapPin className="h-10 w-10 text-orange-400" />}
-					title="Country Blocking"
-					description="Block or allow traffic from specific countries using GeoIP detection. Prevent unauthorized access from high-risk geographic regions."
-					isLocked={isFreeTier}
-				/>
-			)}
+			{activeTab === 'country-blocking' &&
+				(isFreeTier ? (
+					<FeaturePlaceholder
+						icon={<Globe className="h-8 w-8 text-slate-400" />}
+						title="Country Blocking"
+						description="Block or restrict traffic based on visitor geographic location using GeoIP detection."
+						isLocked={true}
+					/>
+				) : (
+					<CountryBlocking />
+				))}
 
-			{activeTab === 'two-factor-auth' && (
-				<TwoFactorAuth />
-			)}
+			{activeTab === 'two-factor-auth' &&
+				(isFreeTier ? (
+					<FeaturePlaceholder
+						icon={<KeyRound className="h-8 w-8 text-slate-400" />}
+						title="Two-Factor Authentication"
+						description="Add an extra layer of login security by requiring a second verification step."
+						isLocked={true}
+					/>
+				) : (
+					<TwoFactorAuth />
+				))}
 		</div>
 	);
 };

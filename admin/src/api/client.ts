@@ -18,6 +18,9 @@ import type {
 	TwoFactorSetup,
 	TwoFactorStatus,
 	BackupCodes,
+	CountryBlockingConfig,
+	SecurityReport,
+	ReportSummary,
 } from './types';
 
 const BASE_PATH = '/wp-cipher/v1';
@@ -140,9 +143,7 @@ export async function getLogs(params: {
 	});
 }
 
-export async function clearLogs(): Promise<
-	ApiResponse<{ cleared: boolean }>
-> {
+export async function clearLogs(): Promise<ApiResponse<{ cleared: boolean }>> {
 	return apiFetch({
 		path: `${BASE_PATH}/logs/clear`,
 		method: 'DELETE',
@@ -195,9 +196,7 @@ export async function deactivateLicense(): Promise<
 	});
 }
 
-export async function getLicenseStatus(): Promise<
-	ApiResponse<LicenseStatus>
-> {
+export async function getLicenseStatus(): Promise<ApiResponse<LicenseStatus>> {
 	return apiFetch<ApiResponse<LicenseStatus>>({
 		path: `${BASE_PATH}/license/status`,
 		method: 'GET',
@@ -369,5 +368,69 @@ export async function regenerateBackupCodes(): Promise<
 	return apiFetch<ApiResponse<BackupCodes>>({
 		path: `${BASE_PATH}/2fa/backup-codes`,
 		method: 'POST',
+	});
+}
+
+// ─── Country Blocking ─────────────────────────────────────────────────────────
+
+export async function getCountryBlockingConfig(): Promise<
+	ApiResponse<CountryBlockingConfig>
+> {
+	return apiFetch<ApiResponse<CountryBlockingConfig>>({
+		path: `${BASE_PATH}/country-blocking`,
+		method: 'GET',
+	});
+}
+
+export async function updateCountryBlockingConfig(params: {
+	enabled?: boolean;
+	mode?: 'block' | 'allow';
+	countries?: string[];
+}): Promise<
+	ApiResponse<
+		Omit<CountryBlockingConfig, 'has_database' | 'stats' | 'countries'>
+	>
+> {
+	return apiFetch({
+		path: `${BASE_PATH}/country-blocking`,
+		method: 'POST',
+		data: params,
+	});
+}
+
+// ─── Reports ──────────────────────────────────────────────────────────────────
+
+export async function getLatestReport(): Promise<
+	ApiResponse<SecurityReport | null>
+> {
+	return apiFetch<ApiResponse<SecurityReport | null>>({
+		path: `${BASE_PATH}/reports/latest`,
+		method: 'GET',
+	});
+}
+
+export async function getReportHistory(): Promise<
+	ApiResponse<ReportSummary[]>
+> {
+	return apiFetch<ApiResponse<ReportSummary[]>>({
+		path: `${BASE_PATH}/reports/history`,
+		method: 'GET',
+	});
+}
+
+export async function generateReport(): Promise<ApiResponse<SecurityReport>> {
+	return apiFetch<ApiResponse<SecurityReport>>({
+		path: `${BASE_PATH}/reports/generate`,
+		method: 'POST',
+	});
+}
+
+export async function emailReport(
+	to?: string,
+): Promise<ApiResponse<{ sent: boolean }>> {
+	return apiFetch({
+		path: `${BASE_PATH}/reports/email`,
+		method: 'POST',
+		data: to ? { to } : {},
 	});
 }
