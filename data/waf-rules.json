@@ -1,0 +1,271 @@
+{
+	"version": "2.1.0",
+	"updated": "2026-02-19T10:00:00Z",
+	"rules": [
+		{
+			"id": "sql_injection_001",
+			"name": "SQL Injection - UNION SELECT",
+			"type": "sql_injection",
+			"pattern": "UNION[\\s\\+]+(?:ALL[\\s\\+]+)?SELECT",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "sql_injection_002",
+			"name": "SQL Injection - Comment bypass",
+			"type": "sql_injection",
+			"pattern": "(\\/\\*|\\-\\-\\s|#\\s+).*(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "sql_injection_003",
+			"name": "SQL Injection - Stacked queries",
+			"type": "sql_injection",
+			"pattern": ";\\s*(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "sql_injection_004",
+			"name": "SQL Injection - Boolean blind",
+			"type": "sql_injection",
+			"pattern": "(?:1=1|1='1'|'1'='1'|a'='a|AND\\s+1=1|AND\\s+1=2)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "sql_injection_005",
+			"name": "SQL Injection - SLEEP/BENCHMARK (time-based)",
+			"type": "sql_injection",
+			"pattern": "(?:SLEEP\\s*\\(|BENCHMARK\\s*\\(|WAITFOR\\s+DELAY)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "sql_injection_006",
+			"name": "SQL Injection - Database probing",
+			"type": "sql_injection",
+			"pattern": "(?:information_schema|@@version|@@datadir|sys\\.databases|SHOW\\s+TABLES)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "sql_injection_007",
+			"name": "SQL Injection - LOAD_FILE / INTO OUTFILE",
+			"type": "sql_injection",
+			"pattern": "(?:LOAD_FILE|INTO\\s+OUTFILE|INTO\\s+DUMPFILE)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "xss_001",
+			"name": "XSS - Script tags",
+			"type": "xss",
+			"pattern": "<script[^>]*>",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "xss_002",
+			"name": "XSS - Event handlers",
+			"type": "xss",
+			"pattern": "\\bon(?:error|load|click|mouseover|focus|blur|keyup|keydown|submit)\\s*=",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "xss_003",
+			"name": "XSS - JavaScript protocol",
+			"type": "xss",
+			"pattern": "javascript\\s*:",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "xss_004",
+			"name": "XSS - VBScript protocol",
+			"type": "xss",
+			"pattern": "vbscript\\s*:",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "xss_005",
+			"name": "XSS - DOM-based eval injection",
+			"type": "xss",
+			"pattern": "(?:document\\.cookie|document\\.write\\s*\\(|window\\.location\\s*=)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "xss_006",
+			"name": "XSS - Data URI script execution",
+			"type": "xss",
+			"pattern": "data\\s*:\\s*text\\/(?:html|javascript)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "lfi_001",
+			"name": "LFI - Directory traversal",
+			"type": "lfi",
+			"pattern": "(?:\\.\\.\\/|\\.\\.\\\\ |%2e%2e%2f|%2e%2e%5c)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "lfi_002",
+			"name": "LFI - Sensitive system files",
+			"type": "lfi",
+			"pattern": "(?:etc\\/passwd|etc\\/shadow|etc\\/hosts|boot\\.ini|win\\.ini|system32)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "lfi_003",
+			"name": "LFI - PHP wrappers",
+			"type": "lfi",
+			"pattern": "(?:php:\\/\\/(?:input|filter|data)|zip:\\/\\/|phar:\\/\\/|expect:\\/\\/)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "lfi_004",
+			"name": "LFI - Null byte injection",
+			"type": "lfi",
+			"pattern": "%00|\\\\0|\\x00",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "rfi_001",
+			"name": "RFI - Remote file include via HTTP",
+			"type": "rfi",
+			"pattern": "(?:https?|ftp):\\/\\/[^\\s\"']{5,}\\.(php|asp|jsp|cgi|pl|py)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "rfi_002",
+			"name": "RFI - Remote file include via double slash",
+			"type": "rfi",
+			"pattern": "\\/\\/[a-zA-Z0-9.\\-]+\\/.*\\.(php|asp|jsp)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "cmd_injection_001",
+			"name": "Command Injection - Shell commands",
+			"type": "cmd_injection",
+			"pattern": ";\\s*(?:ls|cat|wget|curl|bash|sh|nc|netcat|python|perl|ruby)(?:\\s|$)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "cmd_injection_002",
+			"name": "Command Injection - Pipe to shell",
+			"type": "cmd_injection",
+			"pattern": "\\|\\s*(?:bash|sh|cmd|powershell)(?:\\s|$)",
+			"severity": "critical",
+			"action": "block"
+		},
+		{
+			"id": "cmd_injection_003",
+			"name": "Command Injection - Backtick execution",
+			"type": "cmd_injection",
+			"pattern": "`[^`]{3,}`",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "cmd_injection_004",
+			"name": "Command Injection - $() subshell",
+			"type": "cmd_injection",
+			"pattern": "\\$\\([^)]{3,}\\)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "bad_bot_001",
+			"name": "Scanner - Vulnerability scanners",
+			"type": "bad_bot",
+			"pattern": "(?:sqlmap|nikto|acunetix|nessus|masscan|zgrab|gobuster|dirbuster)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "bad_bot_002",
+			"name": "Scanner - Web exploitation tools",
+			"type": "bad_bot",
+			"pattern": "(?:havij|pangolin|jsql|w3af|skipfish|arachni|burpsuite|owasp\\+zap)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "bad_bot_003",
+			"name": "Scanner - Network scanners",
+			"type": "bad_bot",
+			"pattern": "(?:nmap|openvas|metasploit|hydra|medusa|wfuzz|dirb)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "bad_bot_004",
+			"name": "Scanner - Empty user agent (automated probe)",
+			"type": "bad_bot",
+			"pattern": "^$",
+			"severity": "medium",
+			"action": "monitor",
+			"inspect": "user_agent"
+		},
+		{
+			"id": "wp_specific_001",
+			"name": "WordPress - xmlrpc bruteforce",
+			"type": "wp_specific",
+			"pattern": "system\\.multicall|wp\\.getUsersBlogs",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "wp_specific_002",
+			"name": "WordPress - Author scan enumeration",
+			"type": "wp_specific",
+			"pattern": "\\?author=\\d+",
+			"severity": "medium",
+			"action": "monitor"
+		},
+		{
+			"id": "wp_specific_003",
+			"name": "WordPress - Sensitive file access",
+			"type": "wp_specific",
+			"pattern": "(?:wp-config\\.php|wp-config-sample|readme\\.html|license\\.txt)\\.?$",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "header_injection_001",
+			"name": "HTTP Header Injection - CRLF",
+			"type": "header_injection",
+			"pattern": "(?:%0d%0a|%0D%0A|\\r\\n|\\\\r\\\\n).{0,20}(?:Content-Type|Location|Set-Cookie)",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "header_injection_002",
+			"name": "HTTP Header Injection - Host header poisoning",
+			"type": "header_injection",
+			"pattern": "(?:[\\r\\n]|%0[aAdD]){2}",
+			"severity": "high",
+			"action": "block"
+		},
+		{
+			"id": "proto_001",
+			"name": "Protocol - Oversized request parameter",
+			"type": "protocol",
+			"pattern": ".{8193,}",
+			"severity": "medium",
+			"action": "monitor"
+		}
+	]
+}

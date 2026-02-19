@@ -1,0 +1,194 @@
+<?php
+/**
+ * Threats REST API endpoint
+ *
+ * @package WP_Cipher
+ * @subpackage API\Endpoints
+ * @since 2.0.0
+ */
+
+declare( strict_types=1 );
+
+namespace WP_Cipher\API\Endpoints;
+
+use WP_Cipher\API\WP_Cipher_API;
+use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
+
+/**
+ * Class Threats_Endpoint
+ *
+ * Handles threat listing, quarantine, delete, and whitelist operations.
+ *
+ * @since 2.0.0
+ */
+class Threats_Endpoint {
+
+	/**
+	 * Register routes.
+	 *
+	 * @return void
+	 */
+	public function register_routes(): void {
+		// GET /threats — list threats.
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/threats',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_threats' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'limit'  => array(
+						'type'    => 'integer',
+						'default' => 50,
+					),
+					'offset' => array(
+						'type'    => 'integer',
+						'default' => 0,
+					),
+				),
+			)
+		);
+
+		// DELETE /threats/{id} — delete a threat record.
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/threats/(?P<id>[\d]+)',
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => array( $this, 'delete_threat' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// POST /threats/{id}/whitelist — whitelist a file.
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/threats/(?P<id>[\d]+)/whitelist',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'whitelist_file' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'file_path' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+				),
+			)
+		);
+
+		// POST /quarantine — quarantine a file.
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/quarantine',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'quarantine_file' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'file_path' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'threat_id' => array(
+						'type'     => 'integer',
+						'required' => true,
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Get threats list.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Threats response.
+	 */
+	public function get_threats( \WP_REST_Request $request ): \WP_REST_Response {
+		$limit  = (int) $request->get_param( 'limit' );
+		$offset = (int) $request->get_param( 'offset' );
+
+		$result = WP_Cipher_Malware_Scanner::get_threats( $limit, $offset );
+
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'threats' => $result['threats'],
+					'total'   => $result['total'],
+					'limit'   => $limit,
+					'offset'  => $offset,
+				),
+			)
+		);
+	}
+
+	/**
+	 * Quarantine a file.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Quarantine response.
+	 */
+	public function quarantine_file( \WP_REST_Request $request ): \WP_REST_Response {
+		$file_path = $request->get_param( 'file_path' );
+		$threat_id = (int) $request->get_param( 'threat_id' );
+
+		$result = WP_Cipher_Malware_Scanner::quarantine_file( $file_path, $threat_id );
+
+		return rest_ensure_response(
+			array(
+				'success' => $result['quarantined'],
+				'data'    => $result,
+			)
+		);
+	}
+
+	/**
+	 * Delete a threat record.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Delete response.
+	 */
+	public function delete_threat( \WP_REST_Request $request ): \WP_REST_Response {
+		$threat_id = (int) $request['id'];
+		$deleted   = WP_Cipher_Malware_Scanner::delete_threat( $threat_id );
+
+		return rest_ensure_response(
+			array(
+				'success' => $deleted,
+				'data'    => array( 'deleted' => $deleted ),
+			)
+		);
+	}
+
+	/**
+	 * Whitelist a file.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Whitelist response.
+	 */
+	public function whitelist_file( \WP_REST_Request $request ): \WP_REST_Response {
+		$threat_id = (int) $request['id'];
+		$file_path = (string) $request->get_param( 'file_path' );
+
+		$whitelisted = WP_Cipher_Malware_Scanner::whitelist_file( $file_path, $threat_id );
+
+		return rest_ensure_response(
+			array(
+				'success' => $whitelisted,
+				'data'    => array( 'whitelisted' => $whitelisted ),
+			)
+		);
+	}
+
+	/**
+	 * Check permissions.
+	 *
+	 * @return bool True if user has permission.
+	 */
+	public function check_permissions(): bool {
+		return current_user_can( 'manage_options' );
+	}
+}

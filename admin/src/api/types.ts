@@ -1,0 +1,236 @@
+export interface ApiResponse<T> {
+	success: boolean;
+	data: T;
+	message?: string;
+}
+
+export interface HealthCheck {
+	name: string;
+	score: number;
+	max_score: number;
+	status: 'pass' | 'fail' | 'warning' | 'skipped';
+	message: string;
+	action_url: string | null;
+}
+
+export interface HealthScore {
+	score: number;
+	grade: string;
+	checks: HealthCheck[];
+}
+
+export interface Threat {
+	id: string;
+	file: string;
+	type: string;
+	severity: 'low' | 'medium' | 'high' | 'critical';
+	description: string;
+	detected_at: string;
+	status: 'infected' | 'quarantined' | 'whitelisted' | 'deleted';
+}
+
+export interface ScanResult {
+	scan_id: string;
+	status: 'running' | 'complete' | 'failed';
+	progress: number;
+	current_file?: string;
+	total_files?: number;
+	scanned_files?: number;
+}
+
+export interface ScanState {
+	scan_id: string;
+	status: 'running' | 'complete' | 'failed';
+	progress: number;
+	current_file?: string;
+	total_files: number;
+	scanned_files: number;
+	threats_found: number;
+	scan_type: string;
+	started_at: string;
+	completed_at: string | null;
+}
+
+export interface ThreatsResponse {
+	threats: Threat[];
+	total: number;
+	limit: number;
+	offset: number;
+}
+
+export interface LogEntry {
+	id: number;
+	event_type: string;
+	user_id: number;
+	username: string;
+	ip_address: string;
+	description: string;
+	severity: 'info' | 'warning' | 'critical';
+	created_at: string;
+}
+
+export interface LogsResponse {
+	logs: LogEntry[];
+	total: number;
+	limit: number;
+	offset: number;
+}
+
+export interface LicenseData {
+	tier: 'starter' | 'growth' | 'scale';
+	status: 'active' | 'inactive' | 'expired';
+	expires_at: string | null;
+	activations: number;
+	activation_limit: number;
+}
+
+export interface LicenseStatus {
+	has_license: boolean;
+	tier: 'starter' | 'growth' | 'scale';
+	status: 'active' | 'inactive' | 'expired';
+	key_masked: string;
+	expires_at: string | null;
+	activations: number;
+	activation_limit: number;
+}
+
+export interface PluginSettings {
+	plugin_version: string;
+	setup_complete: boolean;
+	license_key: string;
+	license_tier: string;
+	license_expires: string | null;
+	malware_scan_enabled: boolean;
+	malware_scan_schedule: string;
+	waf_enabled: boolean;
+	waf_mode: string;
+	country_blocking_enabled: boolean;
+	blocked_countries: string[];
+	allowed_countries: string[];
+	'2fa_enforcement': string;
+	login_attempts_max: number;
+	login_lockout_duration: number;
+	login_2fa_enabled: boolean;
+	file_check_schedule: string;
+	activity_log_enabled: boolean;
+	activity_log_retention: number;
+	reports_enabled: boolean;
+	reports_schedule: string;
+	reports_email: string;
+	white_label_enabled: boolean;
+	white_label_plugin_name: string;
+	white_label_support_email: string;
+}
+
+export interface WafLog {
+	id: number;
+	ip_address: string;
+	attack_type: string;
+	blocked_url: string;
+	request_method: string;
+	user_agent: string;
+	rule_matched: string;
+	severity: 'low' | 'medium' | 'high' | 'critical';
+	created_at: string;
+}
+
+export interface WafStats {
+	total_today: number;
+	total_week: number;
+	total_month: number;
+	by_type: Record<string, number>;
+	mode: 'block' | 'monitor';
+	enabled: boolean;
+}
+
+export interface WafLogsResponse {
+	logs: WafLog[];
+	total: number;
+	limit: number;
+	offset: number;
+}
+
+export interface WafIpList {
+	whitelist: string[];
+	blacklist: string[];
+}
+
+export interface FileChange {
+	file: string;
+	type: 'modified' | 'added' | 'deleted';
+}
+
+export interface FileIntegrityResult {
+	status: 'clean' | 'changed' | 'no_baseline' | 'not_checked';
+	changed: FileChange[];
+	last_check: string | null;
+	total_monitored: number;
+	baseline_set_at: string | null;
+	baseline_file_count: number;
+	baseline_wp_version: string | null;
+}
+
+export interface Vulnerability {
+	id: number;
+	plugin_slug: string;
+	plugin_version: string;
+	vulnerability_id: string;
+	cve_id: string;
+	severity: 'low' | 'medium' | 'high' | 'critical';
+	description: string;
+	fixed_in: string;
+	detected_at: string;
+	resolved_at: string | null;
+	status: 'open' | 'patched' | 'ignored';
+}
+
+export interface VulnerabilitiesResponse {
+	vulnerabilities: Vulnerability[];
+	total: number;
+	limit: number;
+	offset: number;
+}
+
+export interface VulnerabilityScanStatus {
+	last_scan: string | null;
+	total_open: number;
+	total_ignored: number;
+	has_api_key: boolean;
+}
+
+export interface TwoFactorSetup {
+	secret: string;
+	provisioning_uri: string;
+}
+
+export interface TwoFactorStatus {
+	enabled: boolean;
+	has_setup_pending: boolean;
+}
+
+export interface BackupCodes {
+	backup_codes: string[];
+}
+
+export interface WPCipherData {
+	restRoot: string;
+	apiUrl: string;
+	nonce: string;
+	pluginUrl: string;
+	version: string;
+	adminUrl: string;
+	licenseTier: string;
+	currentPage: string;
+	user: {
+		id: number;
+		displayName: string;
+		email: string;
+	};
+	l10n: Record<string, string>;
+}
+
+declare global {
+	interface Window {
+		wpcipherData: WPCipherData;
+	}
+}

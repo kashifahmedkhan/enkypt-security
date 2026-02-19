@@ -1,0 +1,216 @@
+<?php
+/**
+ * Admin functionality
+ *
+ * @package WP_Cipher
+ * @subpackage Admin
+ * @since 2.0.0
+ */
+
+declare( strict_types=1 );
+
+namespace WP_Cipher\Admin;
+
+/**
+ * Class WP_Cipher_Admin
+ *
+ * Handles admin menu registration, script enqueueing,
+ * and admin page rendering.
+ *
+ * @since 2.0.0
+ */
+class WP_Cipher_Admin {
+
+	/**
+	 * Dashboard instance.
+	 *
+	 * @var WP_Cipher_Dashboard
+	 */
+	private WP_Cipher_Dashboard $dashboard;
+
+	/**
+	 * Settings instance.
+	 *
+	 * @var WP_Cipher_Settings
+	 */
+	private WP_Cipher_Settings $settings;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->dashboard = new WP_Cipher_Dashboard();
+		$this->settings  = new WP_Cipher_Settings();
+	}
+
+	/**
+	 * Initialize admin hooks.
+	 *
+	 * @return void
+	 */
+	public function init(): void {
+		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+	}
+
+	/**
+	 * Register admin menu pages.
+	 *
+	 * @return void
+	 */
+	public function register_menu(): void {
+		add_menu_page(
+			__( 'WP Cipher', 'wp-cipher' ),
+			__( 'WP Cipher', 'wp-cipher' ),
+			'manage_options',
+			'wp-cipher',
+			array( $this->dashboard, 'render' ),
+			'dashicons-shield',
+			65
+		);
+
+		add_submenu_page(
+			'wp-cipher',
+			__( 'Dashboard', 'wp-cipher' ),
+			__( 'Dashboard', 'wp-cipher' ),
+			'manage_options',
+			'wp-cipher',
+			array( $this->dashboard, 'render' )
+		);
+
+		add_submenu_page(
+			'wp-cipher',
+			__( 'Protection', 'wp-cipher' ),
+			__( 'Protection', 'wp-cipher' ),
+			'manage_options',
+			'wp-cipher-protection',
+			array( $this->dashboard, 'render' )
+		);
+
+		add_submenu_page(
+			'wp-cipher',
+			__( 'Reports', 'wp-cipher' ),
+			__( 'Reports', 'wp-cipher' ),
+			'manage_options',
+			'wp-cipher-reports',
+			array( $this->dashboard, 'render' )
+		);
+
+		add_submenu_page(
+			'wp-cipher',
+			__( 'Settings', 'wp-cipher' ),
+			__( 'Settings', 'wp-cipher' ),
+			'manage_options',
+			'wp-cipher-settings',
+			array( $this->dashboard, 'render' )
+		);
+
+		$license_tier = get_option( 'wpcipher_license_tier', 'starter' );
+		if ( 'starter' === $license_tier ) {
+			add_submenu_page(
+				'wp-cipher',
+				__( 'Upgrade', 'wp-cipher' ),
+				'<span style="color:#00d1b2">' . esc_html__( 'Upgrade', 'wp-cipher' ) . '</span>',
+				'manage_options',
+				'wp-cipher-upgrade',
+				array( $this->dashboard, 'render' )
+			);
+		}
+	}
+
+	/**
+	 * Enqueue admin scripts and styles.
+	 *
+	 * @param string $hook_suffix The current admin page hook suffix.
+	 * @return void
+	 */
+	public function enqueue_assets( string $hook_suffix ): void {
+		if ( ! $this->is_plugin_page( $hook_suffix ) ) {
+			return;
+		}
+
+		$asset_dir = WPCIPHER_PLUGIN_DIR . 'admin/dist/';
+		$asset_url = WPCIPHER_PLUGIN_URL . 'admin/dist/';
+
+		if ( file_exists( $asset_dir . 'dashboard.js' ) ) {
+			wp_enqueue_script(
+				'wpcipher-dashboard',
+				$asset_url . 'dashboard.js',
+				array( 'wp-api-fetch' ),
+				WPCIPHER_VERSION,
+				true
+			);
+		}
+
+		$css_files = glob( $asset_dir . 'assets/*.css' );
+		if ( ! empty( $css_files ) ) {
+			$css_file = basename( $css_files[0] );
+			wp_enqueue_style(
+				'wpcipher-dashboard-styles',
+				$asset_url . 'assets/' . $css_file,
+				array(),
+				WPCIPHER_VERSION
+			);
+		}
+
+		wp_localize_script(
+			'wpcipher-dashboard',
+			'wpcipherData',
+			$this->get_localized_data()
+		);
+	}
+
+	/**
+	 * Check if the current page belongs to this plugin.
+	 *
+	 * @param string $hook_suffix The current admin page hook suffix.
+	 * @return bool True if this is a plugin page.
+	 */
+	private function is_plugin_page( string $hook_suffix ): bool {
+		$plugin_pages = array(
+			'toplevel_page_wp-cipher',
+			'wp-cipher_page_wp-cipher-protection',
+			'wp-cipher_page_wp-cipher-reports',
+			'wp-cipher_page_wp-cipher-settings',
+			'wp-cipher_page_wp-cipher-upgrade',
+		);
+
+		return in_array( $hook_suffix, $plugin_pages, true );
+	}
+
+	/**
+	 * Get data to pass to the React app via wp_localize_script.
+	 *
+	 * @return array<string, mixed> Localized data.
+	 */
+	private function get_localized_data(): array {
+		$current_user = wp_get_current_user();
+
+		return array(
+			'restRoot'    => rest_url(),
+			'apiUrl'      => rest_url( 'wp-cipher/v1' ),
+			'nonce'       => wp_create_nonce( 'wp_rest' ),
+			'pluginUrl'   => WPCIPHER_PLUGIN_URL,
+			'version'     => WPCIPHER_VERSION,
+			'adminUrl'    => admin_url(),
+			'licenseTier' => get_option( 'wpcipher_license_tier', 'starter' ),
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading menu slug for page routing only, no form data processed.
+			'currentPage' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'wp-cipher',
+			'user'        => array(
+				'id'          => $current_user->ID,
+				'displayName' => $current_user->display_name,
+				'email'       => $current_user->user_email,
+			),
+			'l10n'        => array(
+				'scanComplete'  => __( 'Scan complete', 'wp-cipher' ),
+				/* translators: %d: number of threats detected */
+				'threatsFound'  => __( 'Threats found: %d', 'wp-cipher' ),
+				'noThreats'     => __( 'No threats detected', 'wp-cipher' ),
+				'confirmDelete' => __( 'Are you sure you want to delete?', 'wp-cipher' ),
+				'error'         => __( 'An error occurred', 'wp-cipher' ),
+				'saving'        => __( 'Saving...', 'wp-cipher' ),
+				'saved'         => __( 'Settings saved', 'wp-cipher' ),
+			),
+		);
+	}
+}

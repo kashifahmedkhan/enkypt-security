@@ -1,0 +1,15 @@
+:root {
+	/* Dark theme (default) */
+	--color-bg-primary: #0a0e14;
+	--color-bg-secondary: #1a1f2e;
+	--color-text-primary: #f9fafb;
+	--color-accent-primary: #0a84ff;
+}
+
+[data-theme='light'] {
+	/* Light theme */
+	--color-bg-primary: #ffffff;
+	--color-bg-secondary: #f3f4f6;
+	--color-text-primary: #111827;
+	--color-accent-primary: #0a84ff;
+}
