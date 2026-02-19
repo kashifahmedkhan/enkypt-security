@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_Crypto
  *

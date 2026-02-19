@@ -2,7 +2,6 @@ import apiFetch from '@wordpress/api-fetch';
 import type {
 	ApiResponse,
 	HealthScore,
-	ScanResult,
 	ScanState,
 	ThreatsResponse,
 	PluginSettings,
@@ -433,4 +432,14 @@ export async function emailReport(
 		method: 'POST',
 		data: to ? { to } : {},
 	});
+}
+
+export async function downloadLatestReportPdf(): Promise<Blob> {
+	const response = await apiFetch<Response>({
+		path: `${BASE_PATH}/reports/download`,
+		method: 'GET',
+		parse: false,
+	});
+
+	return response.blob();
 }

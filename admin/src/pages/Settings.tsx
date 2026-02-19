@@ -175,16 +175,27 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({
 						onChange('reports_email', e.target.value)
 					}
 				/>
-				<Switch
-					label="Email on Critical Events"
-					description="Receive email alerts for critical security events"
-					checked={settings.reports_enabled ?? false}
-					onChange={(checked) =>
-						onChange('reports_enabled', checked)
-					}
-				/>
-			</div>
-		</Card>
+					<Switch
+						label="Email on Critical Events"
+						description="Receive email alerts for critical security events"
+						checked={settings.reports_enabled ?? false}
+						onChange={(checked) =>
+							onChange('reports_enabled', checked)
+						}
+					/>
+					<Select
+						label="Security Report Schedule"
+						options={[
+							{ value: 'weekly', label: 'Weekly' },
+							{ value: 'daily', label: 'Daily' },
+						]}
+						value={settings.reports_schedule ?? 'weekly'}
+						onChange={(e) =>
+							onChange('reports_schedule', e.target.value)
+						}
+					/>
+				</div>
+			</Card>
 
 		<div className="flex items-center justify-end gap-4">
 			<SaveStatus status={saveStatus} />

@@ -11,8 +11,13 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Admin\WP_Cipher_Settings;
+use WP_Cipher\WP_Cipher_Core;
 
 /**
  * Class Settings_Endpoint
@@ -97,11 +102,15 @@ class Settings_Endpoint {
 
 		$sanitized = $this->sanitize_settings( $params );
 		$this->settings->update_many( $sanitized );
+		$updated_settings = $this->settings->get_all();
+
+		// Keep the reports cron schedule synchronized after settings changes.
+		WP_Cipher_Core::sync_report_schedule( $updated_settings );
 
 		return new \WP_REST_Response(
 			array(
 				'success' => true,
-				'data'    => $this->settings->get_all(),
+				'data'    => $updated_settings,
 			),
 			200
 		);

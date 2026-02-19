@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Modules\WP_Cipher_Reports;
 
@@ -80,6 +84,17 @@ class Reports_Endpoint {
 						'sanitize_callback' => 'sanitize_email',
 					),
 				),
+			)
+		);
+
+		// GET /reports/download.
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/reports/download',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'download' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
 			)
 		);
 	}
@@ -161,6 +176,25 @@ class Reports_Endpoint {
 				'message' => $sent ? null : 'Email could not be sent. Check your WordPress email configuration.',
 			)
 		);
+	}
+
+	/**
+	 * Download the latest report as a PDF document.
+	 *
+	 * @return \WP_REST_Response PDF response.
+	 */
+	public function download(): \WP_REST_Response {
+		$report = WP_Cipher_Reports::get_latest();
+		if ( null === $report ) {
+			$report = WP_Cipher_Reports::generate();
+		}
+
+		$pdf      = WP_Cipher_Reports::generate_pdf( $report );
+		$response = new \WP_REST_Response( $pdf, 200 );
+		$response->header( 'Content-Type', 'application/pdf' );
+		$response->header( 'Content-Disposition', 'attachment; filename="wp-cipher-security-report-' . gmdate( 'Y-m-d' ) . '.pdf"' );
+
+		return $response;
 	}
 
 	/**

@@ -197,7 +197,11 @@ class WP_Cipher_Country_Blocker {
 			$record = $reader->country( $ip );
 			$reader->close();
 
-			return $record->country->isoCode ?: null;
+			if ( empty( $record->country->isoCode ) ) {
+				return null;
+			}
+
+			return (string) $record->country->isoCode;
 		} catch ( \Throwable $e ) {
 			return null;
 		}
@@ -230,8 +234,14 @@ class WP_Cipher_Country_Blocker {
 	 */
 	private function block_request( string $ip, string $country_code ): void {
 		// Update stats.
-		$stats = get_option( self::STATS_OPTION, array( 'total' => 0, 'by_country' => array() ) );
-		$stats['total']++;
+		$stats = get_option(
+			self::STATS_OPTION,
+			array(
+				'total'      => 0,
+				'by_country' => array(),
+			)
+		);
+		++$stats['total'];
 		$stats['by_country'][ $country_code ] = ( $stats['by_country'][ $country_code ] ?? 0 ) + 1;
 		update_option( self::STATS_OPTION, $stats, false );
 
@@ -240,7 +250,10 @@ class WP_Cipher_Country_Blocker {
 			'country_blocked',
 			sprintf( 'Request blocked from country %s (IP: %s)', $country_code, $ip ),
 			'warning',
-			array( 'country' => $country_code, 'ip' => $ip )
+			array(
+				'country' => $country_code,
+				'ip'      => $ip,
+			)
 		);
 
 		status_header( 403 );

@@ -10,6 +10,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_Deactivator
  *
@@ -55,12 +59,14 @@ class WP_Cipher_Deactivator {
 			'wpcipher_vulnerability_scan',
 			'wpcipher_log_cleanup',
 			'wpcipher_generate_report',
+			\WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK,
 		);
 
 		foreach ( $events as $event ) {
 			$timestamp = wp_next_scheduled( $event );
-			if ( false !== $timestamp ) {
+			while ( false !== $timestamp ) {
 				wp_unschedule_event( $timestamp, $event );
+				$timestamp = wp_next_scheduled( $event );
 			}
 		}
 	}

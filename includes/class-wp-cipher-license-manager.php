@@ -14,6 +14,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\Utils\WP_Cipher_Logger;
 
 /**

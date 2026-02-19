@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_File_Handler
  *
@@ -42,7 +46,7 @@ class WP_Cipher_File_Handler {
 	 */
 	public static function sanitize_path( string $path ) {
 		// Remove null bytes and directory traversal.
-		$path = str_replace( array( "\0", '..', ), '', $path );
+		$path = str_replace( array( "\0", '..' ), '', $path );
 		$path = wp_normalize_path( $path );
 
 		$real_path = realpath( $path );
@@ -50,7 +54,7 @@ class WP_Cipher_File_Handler {
 			return false;
 		}
 
-		$abspath = wp_normalize_path( untrailingslashit( ABSPATH ) );
+		$abspath   = wp_normalize_path( untrailingslashit( ABSPATH ) );
 		$real_path = wp_normalize_path( $real_path );
 
 		if ( 0 !== strpos( $real_path, $abspath ) ) {

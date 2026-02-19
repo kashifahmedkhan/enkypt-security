@@ -106,8 +106,8 @@ class WP_Cipher_Reports {
 		update_option( self::LATEST_REPORT_OPTION, $report, false );
 
 		// Append to history.
-		$history   = (array) get_option( self::HISTORY_OPTION, array() );
-		$summary   = array(
+		$history = (array) get_option( self::HISTORY_OPTION, array() );
+		$summary = array(
 			'generated_at' => $report['generated_at'],
 			'score'        => $report['health']['score'] ?? 0,
 			'threats'      => $report['malware']['total_active'] ?? 0,
@@ -143,6 +143,66 @@ class WP_Cipher_Reports {
 	}
 
 	/**
+	 * Generate a simple PDF document for the provided report payload.
+	 *
+	 * @param array<string, mixed> $report Report data array.
+	 * @return string Raw PDF contents.
+	 */
+	public static function generate_pdf( array $report ): string {
+		$lines = array(
+			'WP Cipher Security Report',
+			'Site: ' . (string) ( $report['site_name'] ?? get_bloginfo( 'name' ) ),
+			'URL: ' . (string) ( $report['site_url'] ?? get_site_url() ),
+			'Generated: ' . (string) ( $report['generated_at'] ?? current_time( 'mysql' ) ),
+			'',
+			'Security score: ' . (int) ( $report['health']['score'] ?? 0 ) . ' / 100',
+			'Grade: ' . (string) ( $report['health']['grade'] ?? 'F' ),
+			'Active threats: ' . (int) ( $report['malware']['total_active'] ?? 0 ),
+			'WAF blocks (30d): ' . (int) ( $report['waf']['total_month'] ?? 0 ),
+			'Open vulnerabilities: ' . (int) ( $report['vulnerabilities']['total_open'] ?? 0 ),
+		);
+
+		$pdf_stream = "BT\n/F1 16 Tf\n50 770 Td\n";
+		foreach ( $lines as $index => $line ) {
+			if ( $index > 0 ) {
+				$pdf_stream .= "T*\n";
+			}
+			$pdf_stream .= '(' . self::escape_pdf_text( $line ) . ") Tj\n";
+		}
+		$pdf_stream .= 'ET';
+
+		$objects   = array();
+		$objects[] = '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj';
+		$objects[] = '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj';
+		$objects[] = '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj';
+		$objects[] = '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj';
+		$objects[] = '5 0 obj << /Length ' . strlen( $pdf_stream ) . " >> stream\n" . $pdf_stream . "\nendstream endobj";
+
+		$pdf_content = "%PDF-1.4\n";
+		$offsets     = array( 0 );
+
+		foreach ( $objects as $index => $object ) {
+			$offsets[ $index + 1 ] = strlen( $pdf_content );
+			$pdf_content          .= $object . "\n";
+		}
+
+		$xref_offset = strlen( $pdf_content );
+		$obj_count   = count( $objects ) + 1;
+
+		$pdf_content .= "xref\n0 {$obj_count}\n";
+		$pdf_content .= "0000000000 65535 f \n";
+
+		for ( $i = 1; $i < $obj_count; $i++ ) {
+			$pdf_content .= sprintf( "%010d 00000 n \n", $offsets[ $i ] );
+		}
+
+		$pdf_content .= "trailer << /Size {$obj_count} /Root 1 0 R >>\n";
+		$pdf_content .= "startxref\n{$xref_offset}\n%%EOF";
+
+		return $pdf_content;
+	}
+
+	/**
 	 * Send the report via email to the configured address.
 	 *
 	 * @param array<string, mixed> $report Report data array.
@@ -153,6 +213,11 @@ class WP_Cipher_Reports {
 		$to       = ! empty( $settings['reports_email'] )
 			? $settings['reports_email']
 			: get_option( 'admin_email' );
+		$to       = sanitize_email( (string) $to );
+
+		if ( ! is_email( $to ) ) {
+			return false;
+		}
 
 		$subject = sprintf(
 			'[%s] Security Report — %s',
@@ -190,8 +255,8 @@ class WP_Cipher_Reports {
 			$health = new WP_Cipher_Health_Score();
 			$result = $health->calculate_score();
 			return array(
-				'score' => $result['score'] ?? 0,
-				'grade' => $result['grade'] ?? 'F',
+				'score'  => $result['score'] ?? 0,
+				'grade'  => $result['grade'] ?? 'F',
 				'checks' => array_map(
 					function ( $check ) {
 						return array(
@@ -204,7 +269,11 @@ class WP_Cipher_Reports {
 				),
 			);
 		} catch ( \Throwable $e ) {
-			return array( 'score' => 0, 'grade' => 'F', 'checks' => array() );
+			return array(
+				'score'  => 0,
+				'grade'  => 'F',
+				'checks' => array(),
+			);
 		}
 	}
 
@@ -217,18 +286,28 @@ class WP_Cipher_Reports {
 	private static function collect_malware( \wpdb $wpdb ): array {
 		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'scan_results';
 
-		$total_active = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$table} WHERE status = 'infected'"
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		$total_active    = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s',
+				'infected'
+			)
 		);
-		$quarantined  = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$table} WHERE status = 'quarantined'"
+		$quarantined     = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s',
+				'quarantined'
+			)
 		);
-		$by_severity  = $wpdb->get_results(
-			"SELECT threat_severity, COUNT(*) AS cnt FROM {$table}
-			  WHERE status IN ('infected','quarantined')
-			  GROUP BY threat_severity",
-			ARRAY_A
-		);
+			$by_severity = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT threat_severity, COUNT(*) AS cnt FROM ' . $table . ' WHERE status IN (%s, %s) GROUP BY threat_severity',
+					'infected',
+					'quarantined'
+				),
+				ARRAY_A
+			);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		$severity_map = array();
 		foreach ( (array) $by_severity as $row ) {
@@ -236,9 +315,9 @@ class WP_Cipher_Reports {
 		}
 
 		return array(
-			'total_active'   => $total_active,
-			'quarantined'    => $quarantined,
-			'by_severity'    => $severity_map,
+			'total_active' => $total_active,
+			'quarantined'  => $quarantined,
+			'by_severity'  => $severity_map,
 		);
 	}
 
@@ -252,32 +331,33 @@ class WP_Cipher_Reports {
 		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
 		$now   = current_time( 'mysql' );
 
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$total_today = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE DATE(created_at) = DATE(%s)",
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE DATE(created_at) = DATE(%s)',
 				$now
 			)
 		);
 		$total_week  = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE created_at >= %s",
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
 				gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) )
 			)
 		);
 		$total_month = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE created_at >= %s",
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
 				gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) )
 			)
 		);
-		$by_type     = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT attack_type, COUNT(*) AS cnt FROM {$table}
-				  WHERE created_at >= %s GROUP BY attack_type ORDER BY cnt DESC LIMIT 5",
-				gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) )
-			),
-			ARRAY_A
-		);
+			$by_type = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT attack_type, COUNT(*) AS cnt FROM ' . $table . ' WHERE created_at >= %s GROUP BY attack_type ORDER BY cnt DESC LIMIT 5',
+					gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) )
+				),
+				ARRAY_A
+			);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		$type_map = array();
 		foreach ( (array) $by_type as $row ) {
@@ -299,15 +379,19 @@ class WP_Cipher_Reports {
 	 * @return array<string, mixed> Vulnerability summary.
 	 */
 	private static function collect_vulnerabilities( \wpdb $wpdb ): array {
-		$table       = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'vulnerabilities';
-		$total_open  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'open'" );
-		$critical    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'open' AND severity = 'critical'" );
-		$high        = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'open' AND severity = 'high'" );
-		$recent      = $wpdb->get_results(
-			"SELECT plugin_slug, severity, description, fixed_in FROM {$table}
-			  WHERE status = 'open' ORDER BY severity DESC LIMIT 5",
-			ARRAY_A
-		);
+		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'vulnerabilities';
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		$total_open = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s', 'open' ) );
+		$critical   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s AND severity = %s', 'open', 'critical' ) );
+		$high       = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s AND severity = %s', 'open', 'high' ) );
+			$recent = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT plugin_slug, severity, description, fixed_in FROM ' . $table . ' WHERE status = %s ORDER BY severity DESC LIMIT 5',
+					'open'
+				),
+				ARRAY_A
+			);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		return array(
 			'total_open' => $total_open,
@@ -325,11 +409,12 @@ class WP_Cipher_Reports {
 	 */
 	private static function collect_activity( \wpdb $wpdb ): array {
 		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'logs';
-		$rows  = $wpdb->get_results(
-			"SELECT event_type, ip_address, description, severity, created_at
-			  FROM {$table} ORDER BY created_at DESC LIMIT 20",
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		$rows = $wpdb->get_results(
+			'SELECT event_type, ip_address, description, severity, created_at FROM ' . $table . ' ORDER BY created_at DESC LIMIT 20',
 			ARRAY_A
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		return is_array( $rows ) ? $rows : array();
 	}
@@ -345,11 +430,11 @@ class WP_Cipher_Reports {
 	 * @return string HTML email body.
 	 */
 	private static function render_email_html( array $report ): string {
-		$site   = (string) ( $report['site_name'] ?? get_bloginfo( 'name' ) );
-		$url    = (string) ( $report['site_url'] ?? get_site_url() );
-		$date   = (string) ( $report['generated_at'] ?? '' );
-		$score  = (int) ( $report['health']['score'] ?? 0 );
-		$grade  = (string) ( $report['health']['grade'] ?? 'F' );
+		$site  = (string) ( $report['site_name'] ?? get_bloginfo( 'name' ) );
+		$url   = (string) ( $report['site_url'] ?? get_site_url() );
+		$date  = (string) ( $report['generated_at'] ?? '' );
+		$score = (int) ( $report['health']['score'] ?? 0 );
+		$grade = (string) ( $report['health']['grade'] ?? 'F' );
 
 		$score_color = $score >= 80 ? '#22c55e' : ( $score >= 60 ? '#f59e0b' : '#ef4444' );
 
@@ -358,6 +443,7 @@ class WP_Cipher_Reports {
 		$open_vulns    = (int) ( $report['vulnerabilities']['total_open'] ?? 0 );
 
 		ob_start();
+		// phpcs:disable Generic.WhiteSpace.DisallowSpaceIndent,Universal.WhiteSpace.PrecisionAlignment
 		?>
 <!DOCTYPE html>
 <html lang="en">
@@ -431,6 +517,21 @@ class WP_Cipher_Reports {
 </body>
 </html>
 		<?php
+		// phpcs:enable Generic.WhiteSpace.DisallowSpaceIndent,Universal.WhiteSpace.PrecisionAlignment
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Escape plain text for a PDF literal string.
+	 *
+	 * @param string $text Input text.
+	 * @return string Escaped text.
+	 */
+	private static function escape_pdf_text( string $text ): string {
+		return str_replace(
+			array( '\\', '(', ')' ),
+			array( '\\\\', '\(', '\)' ),
+			preg_replace( '/\s+/', ' ', $text ) ?? ''
+		);
 	}
 }

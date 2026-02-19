@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Modules\WP_Cipher_Country_Blocker;
 
@@ -45,10 +49,10 @@ class Country_Blocking_Endpoint {
 					'callback'            => array( $this, 'update_config' ),
 					'permission_callback' => array( $this, 'check_permissions' ),
 					'args'                => array(
-						'enabled'  => array(
+						'enabled'   => array(
 							'type' => 'boolean',
 						),
-						'mode'     => array(
+						'mode'      => array(
 							'type' => 'string',
 							'enum' => array( 'block', 'allow' ),
 						),
@@ -74,13 +78,13 @@ class Country_Blocking_Endpoint {
 			array(
 				'success' => true,
 				'data'    => array(
-					'enabled'          => (bool) ( $settings['country_blocking_enabled'] ?? false ),
-					'mode'             => $settings['country_blocking_mode'] ?? 'block',
+					'enabled'           => (bool) ( $settings['country_blocking_enabled'] ?? false ),
+					'mode'              => $settings['country_blocking_mode'] ?? 'block',
 					'blocked_countries' => (array) ( $settings['blocked_countries'] ?? array() ),
 					'allowed_countries' => (array) ( $settings['allowed_countries'] ?? array() ),
-					'has_database'     => WP_Cipher_Country_Blocker::has_database(),
-					'stats'            => WP_Cipher_Country_Blocker::get_stats(),
-					'countries'        => WP_Cipher_Country_Blocker::get_countries(),
+					'has_database'      => WP_Cipher_Country_Blocker::has_database(),
+					'stats'             => WP_Cipher_Country_Blocker::get_stats(),
+					'countries'         => WP_Cipher_Country_Blocker::get_countries(),
 				),
 			)
 		);
@@ -124,8 +128,8 @@ class Country_Blocking_Endpoint {
 			array(
 				'success' => true,
 				'data'    => array(
-					'enabled'          => (bool) ( $settings['country_blocking_enabled'] ?? false ),
-					'mode'             => $settings['country_blocking_mode'] ?? 'block',
+					'enabled'           => (bool) ( $settings['country_blocking_enabled'] ?? false ),
+					'mode'              => $settings['country_blocking_mode'] ?? 'block',
 					'blocked_countries' => (array) ( $settings['blocked_countries'] ?? array() ),
 					'allowed_countries' => (array) ( $settings['allowed_countries'] ?? array() ),
 				),

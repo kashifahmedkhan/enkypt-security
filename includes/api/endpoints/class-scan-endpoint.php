@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
 
@@ -68,7 +72,7 @@ class Scan_Endpoint {
 	 * @return \WP_REST_Response Scan response.
 	 */
 	public function trigger_scan( \WP_REST_Request $request ): \WP_REST_Response {
-		$scan_id   = wp_generate_uuid4();
+		$scan_id   = md5( wp_generate_uuid4() );
 		$scan_type = $request->get_param( 'scan_type' ) ?? 'quick';
 
 		$result = WP_Cipher_Malware_Scanner::start_scan( $scan_id, $scan_type );

@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Modules\WP_Cipher_Vulnerability_Scanner;
 
@@ -178,7 +182,10 @@ class Vulnerabilities_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => $updated,
-				'data'    => array( 'ignored' => $updated, 'id' => $id ),
+				'data'    => array(
+					'ignored' => $updated,
+					'id'      => $id,
+				),
 			)
 		);
 	}

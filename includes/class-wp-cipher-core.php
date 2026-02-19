@@ -147,6 +147,33 @@ class WP_Cipher_Core {
 	}
 
 	/**
+	 * Synchronize the scheduled report cron event with current settings.
+	 *
+	 * @param array<string, mixed> $settings Current plugin settings.
+	 * @return void
+	 */
+	public static function sync_report_schedule( array $settings ): void {
+		$hook      = \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK;
+		$timestamp = wp_next_scheduled( $hook );
+
+		while ( false !== $timestamp ) {
+			wp_unschedule_event( $timestamp, $hook );
+			$timestamp = wp_next_scheduled( $hook );
+		}
+
+		if ( empty( $settings['reports_enabled'] ) ) {
+			return;
+		}
+
+		$recurrence = (string) ( $settings['reports_schedule'] ?? 'weekly' );
+		if ( ! in_array( $recurrence, array( 'daily', 'weekly' ), true ) ) {
+			$recurrence = 'weekly';
+		}
+
+		wp_schedule_event( time(), $recurrence, $hook );
+	}
+
+	/**
 	 * Register a 'weekly' cron recurrence if WordPress does not provide one.
 	 *
 	 * @param array<string, array<string, mixed>> $schedules Existing cron schedules.

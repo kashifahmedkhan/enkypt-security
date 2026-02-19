@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
 
@@ -111,12 +115,26 @@ class Threats_Endpoint {
 		$offset = (int) $request->get_param( 'offset' );
 
 		$result = WP_Cipher_Malware_Scanner::get_threats( $limit, $offset );
+		$threats = array_map(
+			static function ( array $row ): array {
+				return array(
+					'id'          => (string) ( $row['id'] ?? '' ),
+					'file'        => (string) ( $row['file_path'] ?? '' ),
+					'type'        => (string) ( $row['threat_type'] ?? '' ),
+					'severity'    => (string) ( $row['threat_severity'] ?? 'medium' ),
+					'description' => (string) ( $row['pattern_matched'] ?? '' ),
+					'detected_at' => (string) ( $row['scan_date'] ?? '' ),
+					'status'      => (string) ( $row['status'] ?? 'infected' ),
+				);
+			},
+			$result['threats']
+		);
 
 		return rest_ensure_response(
 			array(
 				'success' => true,
 				'data'    => array(
-					'threats' => $result['threats'],
+					'threats' => $threats,
 					'total'   => $result['total'],
 					'limit'   => $limit,
 					'offset'  => $offset,

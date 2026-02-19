@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Admin;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_Dashboard
  *

@@ -10,6 +10,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_Activator
  *
@@ -223,44 +227,44 @@ class WP_Cipher_Activator {
 	public static function get_default_settings(): array {
 		return array(
 			// General.
-			'plugin_version'           => WPCIPHER_VERSION,
-			'setup_complete'           => false,
+			'plugin_version'            => WPCIPHER_VERSION,
+			'setup_complete'            => false,
 
 			// License.
-			'license_key'              => '',
-			'license_tier'             => 'starter',
-			'license_expires'          => null,
+			'license_key'               => '',
+			'license_tier'              => 'starter',
+			'license_expires'           => null,
 
 			// Security Features.
-			'malware_scan_enabled'     => true,
-			'malware_scan_schedule'    => 'daily',
-			'waf_enabled'              => true,
-			'waf_mode'                 => 'block',
-			'country_blocking_enabled' => false,
-			'blocked_countries'        => array(),
-			'allowed_countries'        => array(),
-			'2fa_enforcement'          => 'optional',
+			'malware_scan_enabled'      => true,
+			'malware_scan_schedule'     => 'daily',
+			'waf_enabled'               => true,
+			'waf_mode'                  => 'block',
+			'country_blocking_enabled'  => false,
+			'blocked_countries'         => array(),
+			'allowed_countries'         => array(),
+			'2fa_enforcement'           => 'optional',
 
 			// Login Protection.
-			'login_attempts_max'       => 5,
-			'login_lockout_duration'   => 900,
-			'login_2fa_enabled'        => false,
+			'login_attempts_max'        => 5,
+			'login_lockout_duration'    => 900,
+			'login_2fa_enabled'         => false,
 
 			// File Integrity.
-			'file_check_schedule'      => 'daily',
+			'file_check_schedule'       => 'daily',
 
 			// Activity Log.
-			'activity_log_enabled'     => true,
-			'activity_log_retention'   => 30,
+			'activity_log_enabled'      => true,
+			'activity_log_retention'    => 30,
 
 			// Reports.
-			'reports_enabled'          => false,
-			'reports_schedule'         => 'weekly',
-			'reports_email'            => '',
+			'reports_enabled'           => false,
+			'reports_schedule'          => 'weekly',
+			'reports_email'             => '',
 
 			// White-Label (Scale tier only).
-			'white_label_enabled'      => false,
-			'white_label_plugin_name'  => 'WP Cipher',
+			'white_label_enabled'       => false,
+			'white_label_plugin_name'   => 'WP Cipher',
 			'white_label_support_email' => '',
 		);
 	}

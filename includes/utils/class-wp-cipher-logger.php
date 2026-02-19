@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class WP_Cipher_Logger
  *
@@ -95,9 +99,9 @@ class WP_Cipher_Logger {
 			'date_to'    => '',
 		);
 
-		$args  = wp_parse_args( $args, $defaults );
-		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'logs';
-		$where = array( '1=1' );
+		$args   = wp_parse_args( $args, $defaults );
+		$table  = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'logs';
+		$where  = array( '1=1' );
 		$values = array();
 
 		if ( ! empty( $args['event_type'] ) ) {

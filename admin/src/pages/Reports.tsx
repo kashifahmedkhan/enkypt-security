@@ -22,6 +22,7 @@ import {
 	getReportHistory,
 	generateReport,
 	emailReport,
+	downloadLatestReportPdf,
 } from '@/api/client';
 import type { SecurityReport, ReportSummary } from '@/api/types';
 
@@ -102,6 +103,23 @@ export const Reports: React.FC = () => {
 			setError(err instanceof Error ? err.message : 'Email failed.');
 		} finally {
 			setSendingEmail(false);
+		}
+	};
+
+	const handleDownloadPdf = async () => {
+		setError(null);
+		try {
+			const blob = await downloadLatestReportPdf();
+			const url = window.URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = `wp-cipher-security-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			window.URL.revokeObjectURL(url);
+		} catch (err: unknown) {
+			setError(err instanceof Error ? err.message : 'Failed to download PDF.');
 		}
 	};
 
@@ -186,7 +204,7 @@ export const Reports: React.FC = () => {
 						<Button
 							variant="secondary"
 							size="sm"
-							onClick={() => window.print()}
+							onClick={handleDownloadPdf}
 							disabled={!report}
 						>
 							<Printer className="h-4 w-4" />

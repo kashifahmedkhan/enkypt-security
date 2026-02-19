@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\API\Endpoints;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Modules\WP_Cipher_WAF;
 
@@ -295,7 +299,11 @@ class WAF_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => true,
-				'data'    => array( 'added' => true, 'ip' => $ip, 'list' => $list ),
+				'data'    => array(
+					'added' => true,
+					'ip'    => $ip,
+					'list'  => $list,
+				),
 			)
 		);
 	}
@@ -315,7 +323,11 @@ class WAF_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => $removed,
-				'data'    => array( 'removed' => $removed, 'ip' => $ip, 'list' => $list ),
+				'data'    => array(
+					'removed' => $removed,
+					'ip'      => $ip,
+					'list'    => $list,
+				),
 			)
 		);
 	}

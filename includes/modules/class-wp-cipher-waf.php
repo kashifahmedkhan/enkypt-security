@@ -101,8 +101,11 @@ class WP_Cipher_WAF {
 			return;
 		}
 
-		$mode = $settings['waf_mode'] ?? 'monitor';
-		$ip   = self::get_client_ip();
+		$mode           = $settings['waf_mode'] ?? 'monitor';
+		$ip             = self::get_client_ip();
+		$request_uri    = self::get_server_value( 'REQUEST_URI', '' );
+		$request_method = self::get_server_value( 'REQUEST_METHOD', 'GET' );
+		$user_agent     = substr( self::get_server_value( 'HTTP_USER_AGENT', '' ), 0, 1024 );
 
 		// Whitelisted IPs bypass inspection entirely.
 		$whitelist = get_option( self::WHITELIST_OPTION, array() );
@@ -117,9 +120,9 @@ class WP_Cipher_WAF {
 				array(
 					'ip_address'     => $ip,
 					'attack_type'    => 'blacklist',
-					'blocked_url'    => $_SERVER['REQUEST_URI'] ?? '',
-					'request_method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
-					'user_agent'     => substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255 ),
+					'blocked_url'    => $request_uri,
+					'request_method' => $request_method,
+					'user_agent'     => substr( $user_agent, 0, 255 ),
 					'rule_matched'   => 'IP blacklist',
 					'severity'       => 'high',
 				)
@@ -130,8 +133,7 @@ class WP_Cipher_WAF {
 
 		// Build request payload and run rule matching.
 		$payload = self::build_payload();
-		$ua      = substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 1024 );
-		$matched = self::match_rules( $payload, $ua );
+		$matched = self::match_rules( $payload, $user_agent );
 
 		if ( null === $matched ) {
 			return;
@@ -142,9 +144,9 @@ class WP_Cipher_WAF {
 			array(
 				'ip_address'     => $ip,
 				'attack_type'    => $matched['type'] ?? 'unknown',
-				'blocked_url'    => substr( $_SERVER['REQUEST_URI'] ?? '', 0, 2048 ),
-				'request_method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
-				'user_agent'     => substr( $ua, 0, 255 ),
+				'blocked_url'    => substr( $request_uri, 0, 2048 ),
+				'request_method' => $request_method,
+				'user_agent'     => substr( $user_agent, 0, 255 ),
 				'rule_matched'   => $matched['id'] . ': ' . ( $matched['name'] ?? '' ),
 				'severity'       => $matched['severity'] ?? 'medium',
 			)
@@ -169,47 +171,62 @@ class WP_Cipher_WAF {
 	public static function get_logs( array $args ): array {
 		global $wpdb;
 
-		$table  = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
-		$limit  = max( 1, (int) ( $args['limit'] ?? 50 ) );
-		$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
+		$table       = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
+		$limit       = max( 1, (int) ( $args['limit'] ?? 50 ) );
+		$offset      = max( 0, (int) ( $args['offset'] ?? 0 ) );
+		$attack_type = ! empty( $args['attack_type'] ) ? sanitize_text_field( (string) $args['attack_type'] ) : '';
+		$severity    = ! empty( $args['severity'] ) ? sanitize_text_field( (string) $args['severity'] ) : '';
 
-		$where       = '1=1';
-		$where_args  = array();
-
-		if ( ! empty( $args['attack_type'] ) ) {
-			$where       .= ' AND attack_type = %s';
-			$where_args[] = $args['attack_type'];
-		}
-
-		if ( ! empty( $args['severity'] ) ) {
-			$where       .= ' AND severity = %s';
-			$where_args[] = $args['severity'];
-		}
-
-		$where_args[] = $limit;
-		$where_args[] = $offset;
-
-		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		$logs = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$where} ORDER BY created_at DESC LIMIT %d OFFSET %d",
-				...$where_args
-			),
-			ARRAY_A
-		);
-
-		$count_args = array_slice( $where_args, 0, count( $where_args ) - 2 );
-
-		if ( empty( $count_args ) ) {
-			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
-		} else {
-			$total = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$table} WHERE {$where}",
-					...$count_args
-				)
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		if ( '' !== $attack_type && '' !== $severity ) {
+			$query       = $wpdb->prepare(
+				'SELECT * FROM ' . $table . ' WHERE attack_type = %s AND severity = %s ORDER BY created_at DESC LIMIT %d OFFSET %d',
+				$attack_type,
+				$severity,
+				$limit,
+				$offset
 			);
+			$count_query = $wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE attack_type = %s AND severity = %s',
+				$attack_type,
+				$severity
+			);
+		} elseif ( '' !== $attack_type ) {
+			$query       = $wpdb->prepare(
+				'SELECT * FROM ' . $table . ' WHERE attack_type = %s ORDER BY created_at DESC LIMIT %d OFFSET %d',
+				$attack_type,
+				$limit,
+				$offset
+			);
+			$count_query = $wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE attack_type = %s',
+				$attack_type
+			);
+		} elseif ( '' !== $severity ) {
+			$query       = $wpdb->prepare(
+				'SELECT * FROM ' . $table . ' WHERE severity = %s ORDER BY created_at DESC LIMIT %d OFFSET %d',
+				$severity,
+				$limit,
+				$offset
+			);
+			$count_query = $wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE severity = %s',
+				$severity
+			);
+		} else {
+			$query       = $wpdb->prepare(
+				'SELECT * FROM ' . $table . ' ORDER BY created_at DESC LIMIT %d OFFSET %d',
+				$limit,
+				$offset
+			);
+			$count_query = 'SELECT COUNT(*) FROM ' . $table;
 		}
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is prepared above.
+		$logs = $wpdb->get_results( $query, ARRAY_A );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $count_query is prepared above (or static trusted table count query).
+		$total = (int) $wpdb->get_var( $count_query );
 
 		return array(
 			'logs'  => is_array( $logs ) ? $logs : array(),
@@ -225,28 +242,42 @@ class WP_Cipher_WAF {
 	public static function get_stats(): array {
 		global $wpdb;
 
-		$settings = get_option( 'wpcipher_settings', array() );
-		$table    = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
+		$settings    = get_option( 'wpcipher_settings', array() );
+		$table       = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
+		$week_ago    = gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) );
+		$month_ago   = gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) );
+		$today_start = gmdate( 'Y-m-d 00:00:00' );
 
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$today = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$table} WHERE DATE(created_at) = CURDATE()"
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
+				$today_start
+			)
 		);
 
 		$week = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$table} WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)"
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
+				$week_ago
+			)
 		);
 
 		$month = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$table} WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
+				$month_ago
+			)
 		);
 
 		$by_type_rows = $wpdb->get_results(
-			"SELECT attack_type, COUNT(*) as count FROM {$table}
-			 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-			 GROUP BY attack_type
-			 ORDER BY count DESC",
+			$wpdb->prepare(
+				'SELECT attack_type, COUNT(*) AS count FROM ' . $table . ' WHERE created_at >= %s GROUP BY attack_type ORDER BY count DESC',
+				$month_ago
+			),
 			ARRAY_A
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		$by_type = array();
 		foreach ( (array) $by_type_rows as $row ) {
@@ -307,7 +338,10 @@ class WP_Cipher_WAF {
 			'waf_ip_' . $list_type,
 			sprintf( 'IP %s added to WAF %s', $ip, $list_type ),
 			'info',
-			array( 'ip' => $ip, 'list' => $list_type )
+			array(
+				'ip'   => $ip,
+				'list' => $list_type,
+			)
 		);
 
 		return true;
@@ -341,7 +375,10 @@ class WP_Cipher_WAF {
 			'waf_ip_removed',
 			sprintf( 'IP %s removed from WAF %s', $ip, $list_type ),
 			'info',
-			array( 'ip' => $ip, 'list' => $list_type )
+			array(
+				'ip'   => $ip,
+				'list' => $list_type,
+			)
 		);
 
 		return true;
@@ -358,7 +395,7 @@ class WP_Cipher_WAF {
 			return false;
 		}
 
-		$settings           = get_option( 'wpcipher_settings', array() );
+		$settings             = get_option( 'wpcipher_settings', array() );
 		$settings['waf_mode'] = $mode;
 
 		return (bool) update_option( 'wpcipher_settings', $settings );
@@ -371,8 +408,8 @@ class WP_Cipher_WAF {
 	 * @return bool True on success.
 	 */
 	public static function set_enabled( bool $enabled ): bool {
-		$settings                  = get_option( 'wpcipher_settings', array() );
-		$settings['waf_enabled']   = $enabled;
+		$settings                = get_option( 'wpcipher_settings', array() );
+		$settings['waf_enabled'] = $enabled;
 
 		return (bool) update_option( 'wpcipher_settings', $settings );
 	}
@@ -392,19 +429,24 @@ class WP_Cipher_WAF {
 		$parts = array();
 
 		// Request URI (path + query string).
-		$parts[] = urldecode( $_SERVER['REQUEST_URI'] ?? '' );
+		$parts[] = urldecode( self::get_server_value( 'REQUEST_URI', '' ) );
 
 		// GET parameters.
-		foreach ( $_GET as $value ) {
+		// Nonce verification is not applicable here; the WAF inspects all incoming requests.
+		// phpcs:disable WordPress.Security.NonceVerification
+		$get_values = isset( $_GET ) && is_array( $_GET ) ? wp_unslash( $_GET ) : array();
+		foreach ( $get_values as $value ) {
 			$parts[] = self::flatten_value( $value );
 		}
 
 		// POST parameters — skip known safe keys.
-		foreach ( $_POST as $key => $value ) {
+		$post_values = isset( $_POST ) && is_array( $_POST ) ? wp_unslash( $_POST ) : array();
+		foreach ( $post_values as $key => $value ) {
 			if ( ! in_array( strtolower( (string) $key ), self::$skip_post_keys, true ) ) {
 				$parts[] = self::flatten_value( $value );
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification
 
 		return implode( ' ', array_filter( $parts ) );
 	}
@@ -419,7 +461,7 @@ class WP_Cipher_WAF {
 		if ( is_array( $value ) ) {
 			return implode( ' ', array_map( array( self::class, 'flatten_value' ), $value ) );
 		}
-		return (string) $value;
+		return sanitize_text_field( (string) $value );
 	}
 
 	/**
@@ -491,13 +533,13 @@ class WP_Cipher_WAF {
 		$wpdb->insert(
 			$wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs',
 			array(
-				'ip_address'     => $data['ip_address']     ?? '',
-				'attack_type'    => $data['attack_type']     ?? 'unknown',
-				'blocked_url'    => $data['blocked_url']     ?? '',
-				'request_method' => $data['request_method']  ?? 'GET',
-				'user_agent'     => $data['user_agent']      ?? '',
-				'rule_matched'   => $data['rule_matched']    ?? '',
-				'severity'       => $data['severity']        ?? 'medium',
+				'ip_address'     => $data['ip_address'] ?? '',
+				'attack_type'    => $data['attack_type'] ?? 'unknown',
+				'blocked_url'    => $data['blocked_url'] ?? '',
+				'request_method' => $data['request_method'] ?? 'GET',
+				'user_agent'     => $data['user_agent'] ?? '',
+				'rule_matched'   => $data['rule_matched'] ?? '',
+				'severity'       => $data['severity'] ?? 'medium',
 				'created_at'     => current_time( 'mysql' ),
 			),
 			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
@@ -520,9 +562,10 @@ class WP_Cipher_WAF {
 		);
 
 		foreach ( $headers as $header ) {
-			if ( ! empty( $_SERVER[ $header ] ) ) {
+			$header_value = self::get_server_value( $header, '' );
+			if ( '' !== $header_value ) {
 				// X-Forwarded-For may contain a comma-separated list; take first.
-				$ip = trim( explode( ',', (string) $_SERVER[ $header ] )[0] );
+				$ip = trim( explode( ',', $header_value )[0] );
 				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 					return $ip;
 				}
@@ -554,5 +597,20 @@ class WP_Cipher_WAF {
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo esc_html( '403 Forbidden — ' . $message );
 		exit;
+	}
+
+	/**
+	 * Read and sanitize a scalar server variable.
+	 *
+	 * @param string $key     Server array key.
+	 * @param string $fallback Default value when key does not exist.
+	 * @return string Sanitized value.
+	 */
+	private static function get_server_value( string $key, string $fallback = '' ): string {
+		if ( empty( $_SERVER[ $key ] ) ) {
+			return $fallback;
+		}
+
+		return sanitize_text_field( wp_unslash( (string) $_SERVER[ $key ] ) );
 	}
 }

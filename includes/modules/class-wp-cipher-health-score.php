@@ -11,6 +11,10 @@ declare( strict_types=1 );
 
 namespace WP_Cipher\Modules;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Cipher\WP_Cipher_License_Manager;
 use WP_Cipher\Utils\WP_Cipher_File_Handler;
 
@@ -201,12 +205,12 @@ class WP_Cipher_Health_Score {
 		$issue_count       = count( $issues );
 
 		if ( 0 === $issue_count ) {
-			$score  = 10;
-			$status = 'pass';
+			$score   = 10;
+			$status  = 'pass';
 			$message = __( 'All critical file permissions are secure', 'wp-cipher' );
 		} elseif ( 1 === $issue_count ) {
-			$score  = 5;
-			$status = 'warning';
+			$score   = 5;
+			$status  = 'warning';
 			$message = __( '1 file has insecure permissions', 'wp-cipher' );
 		} else {
 			$score  = 0;
@@ -329,8 +333,8 @@ class WP_Cipher_Health_Score {
 			$status  = 'pass';
 			$message = __( 'All themes are up to date', 'wp-cipher' );
 		} elseif ( 1 === $updates_needed ) {
-			$score  = 5;
-			$status = 'warning';
+			$score   = 5;
+			$status  = 'warning';
 			$message = __( '1 theme update available', 'wp-cipher' );
 		} else {
 			$score  = 0;
@@ -414,30 +418,37 @@ class WP_Cipher_Health_Score {
 		global $wpdb;
 
 		$table      = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'scan_results';
-		$last_scan  = $wpdb->get_var( "SELECT MAX(scan_date) FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$has_threats = false;
+		$scan_meta  = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
+		$last_scan  = is_array( $scan_meta ) ? (string) ( $scan_meta['scanned_at'] ?? '' ) : '';
+		$last_state = is_array( $scan_meta ) ? (string) ( $scan_meta['status'] ?? '' ) : '';
 
-		if ( $last_scan ) {
-			$has_threats = (bool) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$table} WHERE status = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-					'infected'
-				)
-			);
-		}
-
-		if ( ! $last_scan ) {
+		if ( '' === $last_scan ) {
 			$score   = 0;
 			$status  = 'fail';
 			$message = __( 'No malware scan has been run yet', 'wp-cipher' );
-		} elseif ( $has_threats ) {
+		} elseif ( 'failed' === $last_state ) {
 			$score   = 0;
 			$status  = 'fail';
-			$message = __( 'Active threats detected — quarantine or remove them', 'wp-cipher' );
+			$message = __( 'Last malware scan failed — run a new scan', 'wp-cipher' );
 		} else {
-			$score   = 10;
-			$status  = 'pass';
-			$message = __( 'No malware detected in last scan', 'wp-cipher' );
+			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+			$infected_count = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s',
+					'infected'
+				)
+			);
+			// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+
+			if ( $infected_count > 0 ) {
+				$score   = 0;
+				$status  = 'fail';
+				$message = __( 'Active threats detected — quarantine or remove them', 'wp-cipher' );
+			} else {
+				$score   = 10;
+				$status  = 'pass';
+				$message = __( 'No malware detected in last scan', 'wp-cipher' );
+			}
 		}
 
 		return array(

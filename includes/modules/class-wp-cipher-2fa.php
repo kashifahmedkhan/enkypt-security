@@ -85,11 +85,11 @@ class WP_Cipher_2FA {
 	 * Intercept successful logins when 2FA is enabled for the user.
 	 *
 	 * @param \WP_User|\WP_Error|null $user     Authenticated user or error.
-	 * @param string                  $username Username (unused).
-	 * @param string                  $password Password (unused).
+	 * @param string                  $_username Username (unused).
+	 * @param string                  $_password Password (unused).
 	 * @return \WP_User|\WP_Error|null Original or modified user.
 	 */
-	public function authenticate_intercept( $user, string $username = '', string $password = '' ) {
+	public function authenticate_intercept( $user, string $_username = '', string $_password = '' ) {
 		if ( ! ( $user instanceof \WP_User ) ) {
 			return $user;
 		}
@@ -115,7 +115,7 @@ class WP_Cipher_2FA {
 
 		// Redirect to the 2FA verification page.
 		$redirect = add_query_arg( 'action', 'wpcipher_2fa', wp_login_url() );
-		wp_redirect( $redirect );
+		wp_safe_redirect( $redirect );
 		exit;
 	}
 
@@ -127,32 +127,46 @@ class WP_Cipher_2FA {
 	 * @return void
 	 */
 	public function handle_2fa_page(): void {
-		if ( 'wpcipher_2fa' !== ( $_GET['action'] ?? '' ) ) {
+		$action = isset( $_GET['action'] )
+			? sanitize_text_field( wp_unslash( (string) $_GET['action'] ) )
+			: '';
+
+		if ( 'wpcipher_2fa' !== $action ) {
 			return;
 		}
 
 		$error_message = '';
-		$token         = $_COOKIE[ self::COOKIE_NAME ] ?? '';
+		$token         = isset( $_COOKIE[ self::COOKIE_NAME ] )
+			? sanitize_text_field( wp_unslash( (string) $_COOKIE[ self::COOKIE_NAME ] ) )
+			: '';
 
 		if ( empty( $token ) ) {
-			wp_redirect( wp_login_url() );
+			wp_safe_redirect( wp_login_url() );
 			exit;
 		}
 
 		$user_id = (int) get_transient( self::PENDING_TRANSIENT_PREFIX . $token );
 		if ( ! $user_id ) {
 			// Token expired or invalid — send back to login.
-			wp_redirect( wp_login_url() );
+			wp_safe_redirect( wp_login_url() );
 			exit;
 		}
 
-		if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-			$nonce = sanitize_text_field( $_POST['wpcipher_2fa_nonce'] ?? '' );
+		$request_method = isset( $_SERVER['REQUEST_METHOD'] )
+			? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_METHOD'] ) ) )
+			: 'GET';
+
+		if ( 'POST' === $request_method ) {
+			$nonce = isset( $_POST['wpcipher_2fa_nonce'] )
+				? sanitize_text_field( wp_unslash( (string) $_POST['wpcipher_2fa_nonce'] ) )
+				: '';
 
 			if ( ! wp_verify_nonce( $nonce, 'wpcipher_2fa_verify' ) ) {
 				$error_message = 'Security check failed. Please try again.';
 			} else {
-				$code = sanitize_text_field( $_POST['wpcipher_2fa_code'] ?? '' );
+				$code = isset( $_POST['wpcipher_2fa_code'] )
+					? sanitize_text_field( wp_unslash( (string) $_POST['wpcipher_2fa_code'] ) )
+					: '';
 
 				if ( self::verify_code( $user_id, $code ) ) {
 					// Valid — complete login.
@@ -162,7 +176,10 @@ class WP_Cipher_2FA {
 					self::update_last_used( $user_id );
 
 					wp_set_auth_cookie( $user_id );
-					wp_redirect( apply_filters( 'login_redirect', admin_url(), admin_url(), get_user_by( 'id', $user_id ) ) );
+					wp_safe_redirect(
+						// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook.
+						apply_filters( 'login_redirect', admin_url(), admin_url(), get_user_by( 'id', $user_id ) )
+					);
 					exit;
 				} else {
 					$error_message = 'Invalid authentication code. Please try again.';
@@ -194,12 +211,15 @@ class WP_Cipher_2FA {
 		$totp = TOTP::create( null, 30, 'sha1', 6, 0, null, self::SECRET_BYTES );
 
 		$label  = $user ? $user->user_email : 'user@' . wp_parse_url( get_site_url(), PHP_URL_HOST );
-		$issuer = get_bloginfo( 'name' ) ?: 'WP Cipher';
+		$issuer = get_bloginfo( 'name' );
+		if ( empty( $issuer ) ) {
+			$issuer = 'WP Cipher';
+		}
 
 		$totp->setLabel( $label );
 		$totp->setIssuer( $issuer );
 
-		$secret          = $totp->getSecret();
+		$secret           = $totp->getSecret();
 		$provisioning_uri = $totp->getProvisioningUri();
 
 		// Store setup data in a short-lived transient.
@@ -234,13 +254,19 @@ class WP_Cipher_2FA {
 		$setup_data = get_transient( self::SETUP_TRANSIENT_PREFIX . $user_id );
 
 		if ( ! is_array( $setup_data ) || empty( $setup_data['secret'] ) ) {
-			return array( 'success' => false, 'backup_codes' => array() );
+			return array(
+				'success'      => false,
+				'backup_codes' => array(),
+			);
 		}
 
 		$totp = TOTP::createFromSecret( $setup_data['secret'] );
 
 		if ( ! $totp->verify( $code, null, 29 ) ) {
-			return array( 'success' => false, 'backup_codes' => array() );
+			return array(
+				'success'      => false,
+				'backup_codes' => array(),
+			);
 		}
 
 		// Generate backup codes.
@@ -251,7 +277,8 @@ class WP_Cipher_2FA {
 		$now   = current_time( 'mysql' );
 
 		// Upsert the 2FA record.
-		$existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE user_id = %d", $user_id ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		$existing = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . $table . ' WHERE user_id = %d', $user_id ) );
 
 		if ( $existing ) {
 			$wpdb->update(
@@ -325,7 +352,8 @@ class WP_Cipher_2FA {
 		global $wpdb;
 
 		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . self::TABLE_SUFFIX;
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT id FROM {$table} WHERE user_id = %d AND enabled = 1", $user_id ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . $table . ' WHERE user_id = %d AND enabled = 1', $user_id ) );
 
 		if ( ! $row ) {
 			return false;
@@ -354,7 +382,7 @@ class WP_Cipher_2FA {
 		$pending = get_transient( self::SETUP_TRANSIENT_PREFIX . $user_id );
 
 		return array(
-			'enabled'         => self::is_enabled( $user_id ),
+			'enabled'           => self::is_enabled( $user_id ),
 			'has_setup_pending' => ! empty( $pending ),
 		);
 	}
@@ -368,7 +396,8 @@ class WP_Cipher_2FA {
 	public static function is_enabled( int $user_id ): bool {
 		global $wpdb;
 		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . self::TABLE_SUFFIX;
-		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE user_id = %d AND enabled = 1", $user_id ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE user_id = %d AND enabled = 1', $user_id ) );
 		return $count > 0;
 	}
 
@@ -387,7 +416,11 @@ class WP_Cipher_2FA {
 		global $wpdb;
 
 		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . self::TABLE_SUFFIX;
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND enabled = 1", $user_id ), ARRAY_A );
+		$row   = $wpdb->get_row(
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
+			$wpdb->prepare( 'SELECT * FROM ' . $table . ' WHERE user_id = %d AND enabled = 1', $user_id ),
+			ARRAY_A
+		);
 
 		if ( ! $row ) {
 			return false;
@@ -436,8 +469,8 @@ class WP_Cipher_2FA {
 		$hashed_codes = array();
 
 		for ( $i = 0; $i < self::BACKUP_CODE_COUNT; $i++ ) {
-			$code          = strtoupper( bin2hex( random_bytes( 4 ) ) ); // 8 hex chars.
-			$plain_codes[] = substr( $code, 0, 4 ) . '-' . substr( $code, 4 ); // XXXX-XXXX format.
+			$code           = strtoupper( bin2hex( random_bytes( 4 ) ) ); // 8 hex chars.
+			$plain_codes[]  = substr( $code, 0, 4 ) . '-' . substr( $code, 4 ); // XXXX-XXXX format.
 			$hashed_codes[] = WP_Cipher_Crypto::hash( str_replace( '-', '', $code ) );
 		}
 
