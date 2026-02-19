@@ -420,6 +420,7 @@ class WP_Cipher_Health_Score {
 		$table      = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'scan_results';
 		$scan_meta  = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
 		$last_scan  = is_array( $scan_meta ) ? (string) ( $scan_meta['scanned_at'] ?? '' ) : '';
+		$last_scan_id = is_array( $scan_meta ) ? (string) ( $scan_meta['scan_id'] ?? '' ) : '';
 		$last_state = is_array( $scan_meta ) ? (string) ( $scan_meta['status'] ?? '' ) : '';
 
 		if ( '' === $last_scan ) {
@@ -432,17 +433,27 @@ class WP_Cipher_Health_Score {
 			$message = __( 'Last malware scan failed — run a new scan', 'wp-cipher' );
 		} else {
 			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
-			$infected_count = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s',
-					'infected'
-				)
-			);
+			if ( '' !== $last_scan_id ) {
+				$infected_count = (int) $wpdb->get_var(
+					$wpdb->prepare(
+						'SELECT COUNT(*) FROM ' . $table . ' WHERE scan_id = %s AND status = %s',
+						$last_scan_id,
+						'infected'
+					)
+				);
+			} else {
+				$infected_count = (int) $wpdb->get_var(
+					$wpdb->prepare(
+						'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s',
+						'infected'
+					)
+				);
+			}
 			// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 			if ( $infected_count > 0 ) {
-				$score   = 0;
-				$status  = 'fail';
+				$score   = 5;
+				$status  = 'warning';
 				$message = __( 'Active threats detected — quarantine or remove them', 'wp-cipher' );
 			} else {
 				$score   = 10;
