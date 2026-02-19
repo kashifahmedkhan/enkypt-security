@@ -102,6 +102,17 @@ class Threats_Endpoint {
 				),
 			)
 		);
+
+		// POST /threats/clear-old — clear old/resolved threat rows.
+		register_rest_route(
+			WP_Cipher_API::NAMESPACE,
+			'/threats/clear-old',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'clear_old_threats' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 	}
 
 	/**
@@ -197,6 +208,24 @@ class Threats_Endpoint {
 			array(
 				'success' => $whitelisted,
 				'data'    => array( 'whitelisted' => $whitelisted ),
+			)
+		);
+	}
+
+	/**
+	 * Clear old/resolved threat records.
+	 *
+	 * @return \WP_REST_Response Clear response.
+	 */
+	public function clear_old_threats(): \WP_REST_Response {
+		$deleted = WP_Cipher_Malware_Scanner::clear_old_threats();
+
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'deleted' => $deleted,
+				),
 			)
 		);
 	}

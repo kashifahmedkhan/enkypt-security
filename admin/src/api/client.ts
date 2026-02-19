@@ -89,6 +89,15 @@ export async function deleteThreat(
 	});
 }
 
+export async function clearOldThreats(): Promise<
+	ApiResponse<{ deleted: number }>
+> {
+	return apiFetch({
+		path: `${BASE_PATH}/threats/clear-old`,
+		method: 'POST',
+	});
+}
+
 export async function whitelistFile(
 	filePath: string,
 	threatId: number,
