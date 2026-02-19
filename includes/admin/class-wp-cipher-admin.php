@@ -135,10 +135,6 @@ class WP_Cipher_Admin {
 			return;
 		}
 
-		// Work around a WordPress core svg-painter runtime error seen on some admin pages.
-		wp_dequeue_script( 'svg-painter' );
-		wp_deregister_script( 'svg-painter' );
-
 		$asset_dir = WPCIPHER_PLUGIN_DIR . 'admin/dist/';
 		$asset_url = WPCIPHER_PLUGIN_URL . 'admin/dist/';
 		$script    = $asset_dir . 'dashboard.js';
