@@ -104,6 +104,7 @@ export interface PluginSettings {
 	malware_scan_schedule: string;
 	waf_enabled: boolean;
 	waf_mode: string;
+	wpscan_api_key: string;
 	country_blocking_enabled: boolean;
 	country_blocking_mode: 'block' | 'allow';
 	blocked_countries: string[];
