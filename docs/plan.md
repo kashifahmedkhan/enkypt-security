@@ -306,6 +306,8 @@
 - Plugin Check follow-up: Added direct file access protection guard in `tests/phpunit/IntegrationWorkflowsTest.php` to resolve `missing_direct_file_access_protection`.
 - Plugin Check warning cleanup (`docs/errors.json`): resolved repeated namespace and DB-query warning classes across modules/tests, and suppressed test bootstrap global shim prefix warnings used for PHPUnit WordPress stubs.
 - Trademark warning cleanup: updated plugin display name strings in `wp-cipher.php` and `readme.txt` from `WP Cipher` to `Cipher Security` (slug remains `wp-cipher`).
+- End-user packaging: created release archive `releases/wp-cipher-2.0.0-end-user.zip` excluding dev/test/docs/tooling directories for localhost install validation.
+- Final distribution packaging: created `releases/wp-cipher-2.0.0-distribution.zip` from a staged build after `composer install --no-dev --optimize-autoloader`, plus checksum file `releases/wp-cipher-2.0.0-distribution.zip.sha256`.
 - Verification:
   - PHPUnit: `33 tests, 91 assertions` passing.
   - Jest: `20 tests` passing.
@@ -318,6 +320,26 @@
   - PHPCS baseline note: full `composer run phpcs` still reports pre-existing warning-level issues outside Week 14 scope.
 
 > **✅ Milestone:** 80%+ code coverage, <200KB bundle, all security checks pass, WCAG AA compliant.
+
+### Week 14(a) — Multisite Scan Reliability/Status Model
+
+**Goal:** Ensure Scale users can trigger scans from the network main site and get accurate per-site status across all connected subsites.
+
+| # | Task | Dependencies | Est. Hours | Status |
+|---|------|-------------|-----------|--------|
+| 14a.1 | Define explicit per-site scan states (`queued`, `running`, `completed`, `failed`, `not_run`) and state transitions | 11.4, 11.5 | 2h | ⬜ |
+| 14a.2 | Persist per-site scan state + timestamps independently from last completed summary state | 14a.1 | 3h | ⬜ |
+| 14a.3 | Add network-safe queue/runner path so scans for subsites continue reliably when initiated from the main network site | 14a.2 | 5h | ⬜ |
+| 14a.4 | Update multisite bulk-scan API to enqueue idempotently and return per-site execution metadata | 14a.2, 14a.3 | 3h | ⬜ |
+| 14a.5 | Update multisite UI status handling/polling for real-time state clarity and retry actions | 14a.4 | 3h | ⬜ |
+| 14a.6 | Add multisite integration tests for queue, state transitions, and partial-failure handling | 14a.4 | 4h | ⬜ |
+
+**Feasibility Note (2026-02-20):**
+- This is feasible with moderate effort; not a one-line/easy toggle.
+- Expected effort for a stable implementation is roughly 1-2 focused development days including verification.
+
+**Backlog Split:**
+- Moved larger agency/control-plane items (14(b)–14(h)) to `docs/phase-2.md` for separate planning and delivery.
 
 ---
 
