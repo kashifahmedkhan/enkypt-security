@@ -14,6 +14,7 @@ export const Input: React.FC<InputProps> = ({
 	...props
 }) => {
 	const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+	const errorId = error && inputId ? `${inputId}-error` : undefined;
 
 	return (
 		<div className="space-y-1">
@@ -27,6 +28,8 @@ export const Input: React.FC<InputProps> = ({
 			)}
 			<input
 				id={inputId}
+				aria-invalid={Boolean(error)}
+				aria-describedby={errorId}
 				className={clsx(
 					'w-full rounded-lg border bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500',
 					'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
@@ -38,7 +41,11 @@ export const Input: React.FC<InputProps> = ({
 				)}
 				{...props}
 			/>
-			{error && <p className="text-sm text-red-400">{error}</p>}
+			{error && (
+				<p id={errorId} className="text-sm text-red-400">
+					{error}
+				</p>
+			)}
 		</div>
 	);
 };

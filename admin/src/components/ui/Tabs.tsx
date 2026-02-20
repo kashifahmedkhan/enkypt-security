@@ -29,6 +29,31 @@ export const Tabs: React.FC<TabsProps> = ({
 		onChange(tabId);
 	};
 
+	const handleKeyDown = (index: number, event: React.KeyboardEvent<HTMLButtonElement>) => {
+		if (tabs.length === 0) {
+			return;
+		}
+
+		let nextIndex: number | null = null;
+
+		if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+			nextIndex = (index + 1) % tabs.length;
+		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+			nextIndex = (index - 1 + tabs.length) % tabs.length;
+		} else if (event.key === 'Home') {
+			nextIndex = 0;
+		} else if (event.key === 'End') {
+			nextIndex = tabs.length - 1;
+		}
+
+		if (nextIndex === null) {
+			return;
+		}
+
+		event.preventDefault();
+		handleChange(tabs[nextIndex].id);
+	};
+
 	return (
 		<div
 			className={clsx(
@@ -37,11 +62,14 @@ export const Tabs: React.FC<TabsProps> = ({
 			)}
 			role="tablist"
 		>
-			{tabs.map((tab) => (
+			{tabs.map((tab, index) => (
 				<button
 					key={tab.id}
+					type="button"
 					role="tab"
 					aria-selected={currentTab === tab.id}
+					tabIndex={currentTab === tab.id ? 0 : -1}
+					onKeyDown={(event) => handleKeyDown(index, event)}
 					onClick={() => handleChange(tab.id)}
 					className={clsx(
 						'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',

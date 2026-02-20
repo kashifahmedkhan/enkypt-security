@@ -47,6 +47,7 @@ export const Alert: React.FC<AlertProps> = ({
 				className,
 			)}
 			role="alert"
+			aria-live={variant === 'danger' ? 'assertive' : 'polite'}
 		>
 			<div className="flex">
 				<Icon className="h-5 w-5 shrink-0 mt-0.5" />
@@ -58,6 +59,7 @@ export const Alert: React.FC<AlertProps> = ({
 				</div>
 				{onDismiss && (
 					<button
+						type="button"
 						onClick={onDismiss}
 						className="ml-auto -mr-1 -mt-1 p-1 rounded-md opacity-70 hover:opacity-100 transition-opacity"
 						aria-label="Dismiss"

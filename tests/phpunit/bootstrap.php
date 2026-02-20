@@ -5,6 +5,8 @@
 
 declare( strict_types=1 );
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Test bootstrap provides WordPress core function shims.
+
 if ( ! defined( 'ABSPATH' ) ) {
 	$wpcipher_tmp_root = realpath( sys_get_temp_dir() );
 	if ( false === $wpcipher_tmp_root ) {
@@ -423,22 +425,23 @@ if ( ! function_exists( 'wpcipher_test_rrmdir' ) ) {
 			return;
 		}
 
-		foreach ( $items as $item ) {
-			if ( '.' === $item || '..' === $item ) {
-				continue;
+			foreach ( $items as $item ) {
+				if ( '.' === $item || '..' === $item ) {
+					continue;
+				}
+
+				$path = $dir . DIRECTORY_SEPARATOR . $item;
+				if ( is_dir( $path ) ) {
+					wpcipher_test_rrmdir( $path );
+				} else {
+					wp_delete_file( $path );
+				}
 			}
 
-			$path = $dir . DIRECTORY_SEPARATOR . $item;
-			if ( is_dir( $path ) ) {
-				wpcipher_test_rrmdir( $path );
-			} else {
-				@unlink( $path );
-			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Test bootstrap teardown helper.
+			@rmdir( $dir );
 		}
-
-		@rmdir( $dir );
 	}
-}
 
 if ( ! function_exists( 'wpcipher_test_reset_env' ) ) {
 	function wpcipher_test_reset_env(): void {
@@ -491,13 +494,13 @@ if ( ! function_exists( 'wpcipher_test_reset_env' ) ) {
 
 		wpcipher_test_rrmdir( ABSPATH );
 
-		@mkdir( ABSPATH, 0777, true );
-		@mkdir( WP_CONTENT_DIR, 0777, true );
-		@mkdir( WP_CONTENT_DIR . '/plugins', 0777, true );
-		@mkdir( WP_CONTENT_DIR . '/themes', 0777, true );
-		@mkdir( WP_CONTENT_DIR . '/uploads', 0777, true );
-		@mkdir( ABSPATH . 'wp-admin', 0777, true );
-		@mkdir( ABSPATH . 'wp-includes', 0777, true );
+			wp_mkdir_p( ABSPATH );
+			wp_mkdir_p( WP_CONTENT_DIR );
+			wp_mkdir_p( WP_CONTENT_DIR . '/plugins' );
+			wp_mkdir_p( WP_CONTENT_DIR . '/themes' );
+			wp_mkdir_p( WP_CONTENT_DIR . '/uploads' );
+			wp_mkdir_p( ABSPATH . 'wp-admin' );
+			wp_mkdir_p( ABSPATH . 'wp-includes' );
 
 		if ( ! file_exists( ABSPATH . 'wp-config.php' ) ) {
 			file_put_contents( ABSPATH . 'wp-config.php', "<?php\n" );
@@ -646,14 +649,15 @@ if ( ! function_exists( 'get_site_url' ) ) {
 	}
 }
 
-if ( ! function_exists( 'wp_parse_url' ) ) {
-	/**
-	 * @return mixed
-	 */
-	function wp_parse_url( string $url, int $component = -1 ) {
-		return parse_url( $url, $component );
+	if ( ! function_exists( 'wp_parse_url' ) ) {
+		/**
+		 * @return mixed
+		 */
+		function wp_parse_url( string $url, int $component = -1 ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Compatibility shim for tests.
+			return parse_url( $url, $component );
+		}
 	}
-}
 
 if ( ! function_exists( 'get_option' ) ) {
 	/**
@@ -970,11 +974,23 @@ if ( ! function_exists( 'wp_mail' ) ) {
 	}
 }
 
-if ( ! function_exists( 'wp_mkdir_p' ) ) {
-	function wp_mkdir_p( string $target ): bool {
-		return @mkdir( $target, 0777, true ) || is_dir( $target );
+	if ( ! function_exists( 'wp_mkdir_p' ) ) {
+		function wp_mkdir_p( string $target ): bool {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Test-only fallback implementation.
+			return @mkdir( $target, 0777, true ) || is_dir( $target );
+		}
 	}
-}
+
+	if ( ! function_exists( 'wp_delete_file' ) ) {
+		function wp_delete_file( string $file ): bool {
+			if ( ! file_exists( $file ) ) {
+				return true;
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Test-only fallback implementation.
+			return @unlink( $file );
+		}
+	}
 
 if ( ! function_exists( 'wp_schedule_single_event' ) ) {
 	/**

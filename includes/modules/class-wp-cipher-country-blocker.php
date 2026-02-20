@@ -9,7 +9,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -213,8 +213,14 @@ class WP_Cipher_Country_Blocker {
 	 * @return string Client IP address.
 	 */
 	private function get_client_ip(): string {
-		foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP' ) as $header ) {
-			if ( ! empty( $_SERVER[ $header ] ) ) {
+		$remote_addr = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+
+		if ( $this->should_trust_forwarded_headers( $remote_addr ) ) {
+			foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP' ) as $header ) {
+				if ( empty( $_SERVER[ $header ] ) ) {
+					continue;
+				}
+
 				$ip = trim( explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) )[0] );
 				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 					return $ip;
@@ -222,7 +228,29 @@ class WP_Cipher_Country_Blocker {
 			}
 		}
 
-		return sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1' ) );
+		if ( filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return $remote_addr;
+		}
+
+		return '127.0.0.1';
+	}
+
+	/**
+	 * Determine whether proxy-forwarded headers should be trusted.
+	 *
+	 * @param string $remote_addr Direct remote address.
+	 * @return bool True when REMOTE_ADDR is private/reserved.
+	 */
+	private function should_trust_forwarded_headers( string $remote_addr ): bool {
+		if ( ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		return false === filter_var(
+			$remote_addr,
+			FILTER_VALIDATE_IP,
+			FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+		);
 	}
 
 	/**

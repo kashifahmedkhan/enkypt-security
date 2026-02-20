@@ -8,7 +8,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher;
+namespace WP_Cipher; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

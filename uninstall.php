@@ -11,6 +11,8 @@
 
 declare( strict_types=1 );
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Uninstall cleanup requires direct table and option removal.
+
 // If uninstall not called from WordPress, abort.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	die;

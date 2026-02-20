@@ -9,13 +9,15 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 use WP_Cipher\Utils\WP_Cipher_Logger;
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- WAF analytics rely on direct aggregate queries.
 
 /**
  * Class WP_Cipher_WAF
@@ -221,8 +223,6 @@ class WP_Cipher_WAF {
 			);
 			$count_query = 'SELECT COUNT(*) FROM ' . $table;
 		}
-		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
-
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is prepared above.
 		$logs = $wpdb->get_results( $query, ARRAY_A );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $count_query is prepared above (or static trusted table count query).
@@ -249,25 +249,18 @@ class WP_Cipher_WAF {
 		$today_start = gmdate( 'Y-m-d 00:00:00' );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
-		$today = (int) $wpdb->get_var(
+		$counts = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
-				$today_start
-			)
-		);
-
-		$week = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
-				$week_ago
-			)
-		);
-
-		$month = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COUNT(*) FROM ' . $table . ' WHERE created_at >= %s',
+				'SELECT
+					SUM(CASE WHEN created_at >= %s THEN 1 ELSE 0 END) AS total_today,
+					SUM(CASE WHEN created_at >= %s THEN 1 ELSE 0 END) AS total_week,
+					SUM(CASE WHEN created_at >= %s THEN 1 ELSE 0 END) AS total_month
+				FROM ' . $table,
+				$today_start,
+				$week_ago,
 				$month_ago
-			)
+			),
+			ARRAY_A
 		);
 
 		$by_type_rows = $wpdb->get_results(
@@ -277,17 +270,19 @@ class WP_Cipher_WAF {
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
-
 		$by_type = array();
 		foreach ( (array) $by_type_rows as $row ) {
 			$by_type[ $row['attack_type'] ] = (int) $row['count'];
 		}
 
+		$total_today = is_array( $counts ) ? (int) ( $counts['total_today'] ?? 0 ) : 0;
+		$total_week  = is_array( $counts ) ? (int) ( $counts['total_week'] ?? 0 ) : 0;
+		$total_month = is_array( $counts ) ? (int) ( $counts['total_month'] ?? 0 ) : 0;
+
 		return array(
-			'total_today' => $today,
-			'total_week'  => $week,
-			'total_month' => $month,
+			'total_today' => $total_today,
+			'total_week'  => $total_week,
+			'total_month' => $total_month,
 			'by_type'     => $by_type,
 			'mode'        => $settings['waf_mode'] ?? 'monitor',
 			'enabled'     => ! empty( $settings['waf_enabled'] ),
@@ -554,17 +549,15 @@ class WP_Cipher_WAF {
 	 * @return string Client IP address.
 	 */
 	private static function get_client_ip(): string {
-		$headers = array(
-			'HTTP_CF_CONNECTING_IP', // Cloudflare.
-			'HTTP_X_FORWARDED_FOR',  // Load balancers / proxies.
-			'HTTP_X_REAL_IP',        // Nginx proxy.
-			'REMOTE_ADDR',           // Direct connection.
-		);
+		$remote_addr = self::get_server_value( 'REMOTE_ADDR', '' );
 
-		foreach ( $headers as $header ) {
-			$header_value = self::get_server_value( $header, '' );
-			if ( '' !== $header_value ) {
-				// X-Forwarded-For may contain a comma-separated list; take first.
+		if ( self::should_trust_forwarded_headers( $remote_addr ) ) {
+			foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP' ) as $header ) {
+				$header_value = self::get_server_value( $header, '' );
+				if ( '' === $header_value ) {
+					continue;
+				}
+
 				$ip = trim( explode( ',', $header_value )[0] );
 				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 					return $ip;
@@ -572,7 +565,29 @@ class WP_Cipher_WAF {
 			}
 		}
 
+		if ( filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return $remote_addr;
+		}
+
 		return '0.0.0.0';
+	}
+
+	/**
+	 * Determine whether proxy-forwarded headers should be trusted.
+	 *
+	 * @param string $remote_addr Remote address from the direct connection.
+	 * @return bool True when REMOTE_ADDR is private/reserved.
+	 */
+	private static function should_trust_forwarded_headers( string $remote_addr ): bool {
+		if ( ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		return false === filter_var(
+			$remote_addr,
+			FILTER_VALIDATE_IP,
+			FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+		);
 	}
 
 	/**

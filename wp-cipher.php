@@ -1,12 +1,12 @@
 <?php
 /**
- * Plugin Name: WP Cipher
+ * Plugin Name: Cipher Security
  * Plugin URI: https://wpcipher.com
  * Description: Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
  * Version: 2.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Author: WP Cipher
+ * Author: Cipher Security
  * Author URI: https://wpcipher.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
