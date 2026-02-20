@@ -73,6 +73,7 @@ class WP_Cipher_License_Manager {
 			'2fa',
 			'reports',
 			'multisite_dashboard',
+			'priority_support',
 		),
 		'scale'   => array(
 			'health_score',
@@ -100,7 +101,7 @@ class WP_Cipher_License_Manager {
 	private const MULTISITE_LIMITS = array(
 		'starter' => 0,
 		'growth'  => 5,
-		'scale'   => PHP_INT_MAX,
+		'scale'   => 25,
 	);
 
 	// =========================================================================
@@ -375,7 +376,7 @@ class WP_Cipher_License_Manager {
 	/**
 	 * Get the maximum number of subsites supported for the current tier.
 	 *
-	 * @return int Limit value. `PHP_INT_MAX` means unlimited.
+	 * @return int Limit value.
 	 */
 	public function get_multisite_limit(): int {
 		$tier = $this->get_tier();

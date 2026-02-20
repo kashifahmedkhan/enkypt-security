@@ -91,9 +91,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 		: navItems;
 
 	const allNavItems =
-		licenseTier === 'starter'
-			? [...navWithMultisite, upgradeItem]
-			: navWithMultisite;
+		licenseTier === 'scale'
+			? navWithMultisite
+			: [...navWithMultisite, upgradeItem];
 
 	return (
 		<div className="min-h-screen bg-bg-primary text-text-primary -ml-5 -mt-2">

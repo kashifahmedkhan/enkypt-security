@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, X, Zap, Building2, Rocket } from 'lucide-react';
+import { Check, Zap, Building2, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useUserStore } from '@/stores/userStore';
@@ -11,46 +11,88 @@ interface PlanFeature {
 	scale: boolean;
 }
 
+const TIER_RANK: Record<'starter' | 'growth' | 'scale', number> = {
+	starter: 0,
+	growth: 1,
+	scale: 2,
+};
+
 const features: PlanFeature[] = [
-	{ name: 'Security Health Score', starter: true, growth: true, scale: true },
-	{ name: 'Login Protection', starter: true, growth: true, scale: true },
-	{ name: 'Activity Logging', starter: true, growth: true, scale: true },
-	{ name: 'File Integrity Checks', starter: true, growth: true, scale: true },
-	{ name: 'Malware Scanner', starter: false, growth: true, scale: true },
-	{ name: 'Web Application Firewall', starter: false, growth: true, scale: true },
-	{ name: 'Vulnerability Scanner', starter: false, growth: true, scale: true },
-	{ name: 'Two-Factor Auth', starter: false, growth: true, scale: true },
-	{ name: 'Country Blocking', starter: false, growth: true, scale: true },
-	{ name: 'Auto-Healing', starter: false, growth: true, scale: true },
-	{ name: 'Security Reports', starter: false, growth: true, scale: true },
+	{ name: 'Security Health Score', starter: true, growth: false, scale: false },
+	{ name: 'Login Protection', starter: true, growth: false, scale: false },
+	{ name: 'Activity Logging', starter: true, growth: false, scale: false },
+	{
+		name: 'One-Click Security Hardening',
+		starter: true,
+		growth: false,
+		scale: false,
+	},
+	{ name: 'File Integrity Checks', starter: true, growth: false, scale: false },
+	{ name: 'Everything in Free', starter: false, growth: true, scale: false },
+	{
+		name: 'Advanced Hardening Policies',
+		starter: false,
+		growth: true,
+		scale: false,
+	},
+	{ name: 'Malware Scanner', starter: false, growth: true, scale: false },
+	{
+		name: 'Web Application Firewall',
+		starter: false,
+		growth: true,
+		scale: false,
+	},
+	{ name: 'Vulnerability Scanner', starter: false, growth: true, scale: false },
+	{ name: 'Two-Factor Auth', starter: false, growth: true, scale: false },
+	{ name: 'Country Blocking', starter: false, growth: true, scale: false },
+	{ name: 'Security Reports', starter: false, growth: true, scale: false },
+		{
+			name: 'Multi-Site Dashboard (5 sites)',
+			starter: false,
+			growth: true,
+			scale: false,
+		},
+	{ name: 'Priority Support', starter: false, growth: true, scale: false },
+	{ name: 'Everything in Growth', starter: false, growth: false, scale: true },
+		{
+			name: 'Multi-Site Dashboard (25 sites)',
+			starter: false,
+			growth: false,
+			scale: true,
+		},
 	{ name: 'White-Label Branding', starter: false, growth: false, scale: true },
-	{ name: 'Multi-Site Dashboard', starter: false, growth: false, scale: true },
-	{ name: 'Priority Support', starter: false, growth: false, scale: true },
 ];
 
 interface PricingCardProps {
 	name: string;
 	price: string;
 	period: string;
+	annualPrice?: string;
 	description: string;
 	icon: React.ReactNode;
 	isCurrent: boolean;
 	isPopular?: boolean;
 	features: PlanFeature[];
 	tierKey: 'starter' | 'growth' | 'scale';
+	currentTier: 'starter' | 'growth' | 'scale';
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({
 	name,
 	price,
 	period,
+	annualPrice,
 	description,
 	icon,
 	isCurrent,
 	isPopular,
 	features: allFeatures,
 	tierKey,
-}) => (
+	currentTier,
+	}) => {
+	const canUpgrade = TIER_RANK[tierKey] > TIER_RANK[currentTier];
+
+	return (
 	<div
 		className={`relative rounded-xl border p-6 ${
 			isPopular
@@ -70,53 +112,66 @@ const PricingCard: React.FC<PricingCardProps> = ({
 			</div>
 			<h3 className="text-xl font-bold text-white">{name}</h3>
 			<p className="text-sm text-slate-400 mt-1">{description}</p>
-			<div className="mt-4">
-				<span className="text-3xl font-bold text-white">{price}</span>
-				{period && (
-					<span className="text-sm text-slate-400">/{period}</span>
-				)}
+				<div className="mt-4">
+					<span className="text-3xl font-bold text-white">{price}</span>
+					{period && (
+						<span className="text-sm text-slate-400">/{period}</span>
+					)}
+					{annualPrice && (
+						<p className="mt-1 text-xs text-slate-500">
+							or {annualPrice}/year
+						</p>
+					)}
+				</div>
 			</div>
-		</div>
 
 		{isCurrent ? (
 			<Button variant="secondary" className="w-full mb-6" disabled>
 				Current Plan
 			</Button>
-		) : (
+		) : canUpgrade ? (
 			<Button
 				variant={isPopular ? 'primary' : 'secondary'}
 				className="w-full mb-6"
 			>
-				{tierKey === 'starter' ? 'Downgrade' : 'Upgrade'}
+				Upgrade
+			</Button>
+		) : (
+			<Button variant="ghost" className="w-full mb-6" disabled>
+				Included
 			</Button>
 		)}
 
 		<div className="space-y-2.5">
-			{allFeatures.map((feature) => {
-				const included = feature[tierKey];
-				return (
-					<div
-						key={feature.name}
-						className="flex items-center gap-2.5 text-sm"
-					>
-						{included ? (
-							<Check className="h-4 w-4 text-green-400 shrink-0" />
-						) : (
-							<X className="h-4 w-4 text-slate-600 shrink-0" />
-						)}
-						<span
-							className={
-								included ? 'text-slate-300' : 'text-slate-600'
-							}
+			{allFeatures
+				.filter((feature) => feature[tierKey])
+				.map((feature) => {
+					const isInheritanceFeature =
+						feature.name === 'Everything in Free' ||
+						feature.name === 'Everything in Growth';
+
+					return (
+						<div
+							key={feature.name}
+							className="flex items-center gap-2.5 text-sm"
 						>
-							{feature.name}
-						</span>
-					</div>
-				);
-			})}
+							<Check className="h-4 w-4 shrink-0 text-green-400" />
+							<span
+								className={
+									isInheritanceFeature
+										? 'font-semibold text-slate-100'
+										: 'text-slate-300'
+								}
+							>
+								{feature.name}
+							</span>
+						</div>
+					);
+				})}
 		</div>
 	</div>
-);
+	);
+};
 
 export const Upgrade: React.FC = () => {
 	const { licenseTier } = useUserStore();
@@ -142,34 +197,42 @@ export const Upgrade: React.FC = () => {
 					isCurrent={licenseTier === 'starter'}
 					features={features}
 					tierKey="starter"
+					currentTier={licenseTier}
 				/>
 
 				<PricingCard
 					name="Growth"
-					price="$17"
+					price="$19"
 					period="month"
+					annualPrice="$199"
 					description="Complete security for growing businesses"
 					icon={<Rocket className="h-6 w-6 text-blue-400" />}
 					isCurrent={licenseTier === 'growth'}
 					isPopular
 					features={features}
 					tierKey="growth"
+					currentTier={licenseTier}
 				/>
 
 				<PricingCard
-					name="Scale"
-					price="$42.50"
+					name="Scale (Up to 25 Sites)"
+					price="$49"
 					period="month"
-					description="Unlimited protection for agencies"
+					annualPrice="$499"
+					description="Security for scaling multi-site WordPress operations"
 					icon={<Building2 className="h-6 w-6 text-emerald-400" />}
 					isCurrent={licenseTier === 'scale'}
 					features={features}
 					tierKey="scale"
+					currentTier={licenseTier}
 				/>
 			</div>
 
 			<div className="text-center text-sm text-slate-500">
-				<p>Annual billing saves up to 15%. All prices in USD.</p>
+				<p>
+					Annual plans: Growth $199/year, Scale $499/year. All prices
+					in USD.
+				</p>
 			</div>
 		</div>
 	);

@@ -155,7 +155,7 @@ class WP_Cipher_Admin {
 			);
 		}
 
-		if ( 'starter' === $license_tier ) {
+		if ( 'scale' !== $license_tier ) {
 			add_submenu_page(
 				'wp-cipher',
 				__( 'Upgrade', 'wp-cipher' ),

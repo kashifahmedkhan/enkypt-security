@@ -50,6 +50,7 @@ export const FREE_FEATURES = [
 
 export const GROWTH_FEATURES = [
 	...FREE_FEATURES,
+	'hardening_advanced_policy',
 	'malware_scanner',
 	'waf',
 	'vulnerability_scanner',
@@ -57,10 +58,10 @@ export const GROWTH_FEATURES = [
 	'2fa',
 	'reports',
 	'multisite_dashboard',
+	'priority_support',
 ] as const;
 
 export const SCALE_FEATURES = [
 	...GROWTH_FEATURES,
 	'white_label',
-	'priority_support',
 ] as const;
