@@ -18,10 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Class WP_Cipher_Hardening
  *
- * Provides one-click baseline hardening controls:
- * - Disable XML-RPC
- * - Hide WordPress version leakage
- * - Block common user enumeration vectors
+ * Provides hardening controls:
+ * - One-click baseline mode (all tiers)
+ * - Advanced policy mode (Growth/Scale)
  *
  * @since 2.0.0
  */
@@ -30,11 +29,42 @@ class WP_Cipher_Hardening {
 	/**
 	 * Settings keys.
 	 */
-	public const SETTING_ENABLED         = 'hardening_enabled';
-	public const SETTING_PROFILE         = 'hardening_profile';
-	public const SETTING_DISABLE_XMLRPC  = 'hardening_disable_xmlrpc';
-	public const SETTING_HIDE_WP_VERSION = 'hardening_hide_wp_version';
-	public const SETTING_BLOCK_USER_ENUM = 'hardening_block_user_enumeration';
+	public const SETTING_ENABLED                    = 'hardening_enabled';
+	public const SETTING_PROFILE                    = 'hardening_profile';
+	public const SETTING_DISABLE_XMLRPC             = 'hardening_disable_xmlrpc';
+	public const SETTING_HIDE_WP_VERSION            = 'hardening_hide_wp_version';
+	public const SETTING_BLOCK_USER_ENUM            = 'hardening_block_user_enumeration';
+	public const SETTING_XMLRPC_POLICY              = 'hardening_xmlrpc_policy';
+	public const SETTING_ENUM_BLOCK_QUERY_PARAM     = 'hardening_enum_block_query_param';
+	public const SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE  = 'hardening_enum_block_author_archive';
+	public const SETTING_ENUM_REST_USERS_POLICY     = 'hardening_enum_rest_users_policy';
+	public const SETTING_EXCEPTION_IP_ALLOWLIST     = 'hardening_exception_ip_allowlist';
+	public const SETTING_EXCEPTION_ROUTE_ALLOWLIST  = 'hardening_exception_route_allowlist';
+	public const SETTING_EXCEPTION_PLUGIN_ALLOWLIST = 'hardening_exception_plugin_allowlist';
+	public const SETTING_EXCEPTION_BYPASS_UNTIL     = 'hardening_exception_bypass_until';
+	public const SETTING_ADVANCED_OVERRIDE          = 'hardening_advanced_override';
+
+	/**
+	 * XML-RPC policy values.
+	 */
+	private const XMLRPC_POLICY_DISABLED       = 'disabled';
+	private const XMLRPC_POLICY_ALLOW_JETPACK  = 'allow_jetpack';
+	private const XMLRPC_POLICY_ALLOWLIST_ONLY = 'allowlist_only';
+	private const XMLRPC_POLICY_ALLOW          = 'allow';
+
+	/**
+	 * REST users policy values.
+	 */
+	private const REST_USERS_POLICY_HIDE_ALL       = 'hide_all';
+	private const REST_USERS_POLICY_HIDE_DIRECTORY = 'hide_directory';
+	private const REST_USERS_POLICY_ALLOW          = 'allow';
+
+	/**
+	 * Cached settings.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $cached_settings = null;
 
 	/**
 	 * Register hardening hooks.
@@ -53,35 +83,29 @@ class WP_Cipher_Hardening {
 	}
 
 	/**
-	 * Enforce XML-RPC disable policy when hardening is enabled.
+	 * Enforce XML-RPC policy.
 	 *
 	 * @param bool $enabled Existing XML-RPC enabled state.
 	 * @return bool Filtered XML-RPC enabled state.
 	 */
 	public function filter_xmlrpc_enabled( bool $enabled ): bool {
-		if ( ! $this->is_control_enabled( self::SETTING_DISABLE_XMLRPC, true ) ) {
-			return $enabled;
-		}
-
-		return false;
+		$decision = $this->resolve_xmlrpc_access_decision();
+		return $decision['allow'] ? $enabled : false;
 	}
 
 	/**
-	 * Remove XML-RPC methods when XML-RPC hardening is enabled.
+	 * Remove XML-RPC methods when policy blocks access.
 	 *
 	 * @param array<string, mixed> $methods XML-RPC methods.
 	 * @return array<string, mixed> Filtered XML-RPC methods.
 	 */
 	public function filter_xmlrpc_methods( array $methods ): array {
-		if ( ! $this->is_control_enabled( self::SETTING_DISABLE_XMLRPC, true ) ) {
-			return $methods;
-		}
-
-		return array();
+		$decision = $this->resolve_xmlrpc_access_decision();
+		return $decision['allow'] ? $methods : array();
 	}
 
 	/**
-	 * Hard-stop XML-RPC endpoint requests when XML-RPC hardening is enabled.
+	 * Hard-stop XML-RPC endpoint requests when policy blocks access.
 	 *
 	 * @return void
 	 */
@@ -90,9 +114,31 @@ class WP_Cipher_Hardening {
 			return;
 		}
 
-		if ( ! $this->is_control_enabled( self::SETTING_DISABLE_XMLRPC, true ) ) {
+		$decision = $this->resolve_xmlrpc_access_decision();
+		if ( $decision['allow'] ) {
+			if ( ! empty( $decision['override'] ) ) {
+				$this->log_policy_event(
+					'hardening_policy_override',
+					__( 'XML-RPC policy bypassed by advanced exception.', 'wp-cipher' ),
+					'info',
+					array(
+						'policy'   => $decision['policy'],
+						'override' => $decision['reason'],
+					)
+				);
+			}
 			return;
 		}
+
+		$this->log_policy_event(
+			'hardening_policy_block',
+			__( 'XML-RPC request blocked by hardening policy.', 'wp-cipher' ),
+			'warning',
+			array(
+				'policy' => $decision['policy'],
+				'reason' => $decision['reason'],
+			)
+		);
 
 		if ( function_exists( 'status_header' ) ) {
 			status_header( 403 );
@@ -132,13 +178,14 @@ class WP_Cipher_Hardening {
 	}
 
 	/**
-	 * Block common author query-var enumeration for unauthenticated frontend requests.
+	 * Block user enumeration vectors based on configured policy.
 	 *
 	 * @param array<string, mixed> $query_vars Request query vars.
 	 * @return array<string, mixed> Filtered query vars.
 	 */
 	public function filter_author_enumeration_request( array $query_vars ): array {
-		if ( ! $this->is_control_enabled( self::SETTING_BLOCK_USER_ENUM, true ) ) {
+		$settings = $this->get_settings();
+		if ( empty( $settings[ self::SETTING_ENABLED ] ) ) {
 			return $query_vars;
 		}
 
@@ -146,13 +193,58 @@ class WP_Cipher_Hardening {
 			return $query_vars;
 		}
 
-		$author = $query_vars['author'] ?? null;
-		if ( null === $author || absint( $author ) <= 0 ) {
+		if ( ! $this->is_user_enumeration_protection_enabled( $settings ) ) {
 			return $query_vars;
 		}
 
-		unset( $query_vars['author'] );
+		$override_reason = '';
+		if ( $this->is_request_bypassed( $settings, $override_reason ) ) {
+			$this->log_policy_event(
+				'hardening_policy_override',
+				__( 'User-enumeration policy bypassed by advanced exception.', 'wp-cipher' ),
+				'info',
+				array(
+					'vector'   => 'author_request',
+					'override' => $override_reason,
+				)
+			);
+			return $query_vars;
+		}
+
+		$block_query_param    = $this->is_query_param_block_enabled( $settings );
+		$block_author_archive = $this->is_author_archive_block_enabled( $settings );
+
+		$blocked = false;
+		$vector  = '';
+
+		$author = $query_vars['author'] ?? null;
+		if ( $block_query_param && null !== $author && absint( (string) $author ) > 0 ) {
+			unset( $query_vars['author'] );
+			$blocked = true;
+			$vector  = 'query_param';
+		}
+
+		$author_name = isset( $query_vars['author_name'] ) ? (string) $query_vars['author_name'] : '';
+		if ( ! $blocked && $block_author_archive && '' !== trim( $author_name ) ) {
+			unset( $query_vars['author_name'] );
+			$blocked = true;
+			$vector  = 'author_archive';
+		}
+
+		if ( ! $blocked ) {
+			return $query_vars;
+		}
+
 		$query_vars['error'] = '404';
+
+		$this->log_policy_event(
+			'hardening_policy_block',
+			__( 'User-enumeration request blocked by hardening policy.', 'wp-cipher' ),
+			'warning',
+			array(
+				'vector' => $vector,
+			)
+		);
 
 		return $query_vars;
 	}
@@ -164,7 +256,8 @@ class WP_Cipher_Hardening {
 	 * @return array<string, mixed> Filtered endpoints.
 	 */
 	public function filter_rest_endpoints( array $endpoints ): array {
-		if ( ! $this->is_control_enabled( self::SETTING_BLOCK_USER_ENUM, true ) ) {
+		$settings = $this->get_settings();
+		if ( empty( $settings[ self::SETTING_ENABLED ] ) ) {
 			return $endpoints;
 		}
 
@@ -172,9 +265,31 @@ class WP_Cipher_Hardening {
 			return $endpoints;
 		}
 
+		$policy = $this->get_rest_users_policy( $settings );
+		if ( self::REST_USERS_POLICY_ALLOW === $policy ) {
+			return $endpoints;
+		}
+
+		$override_reason = '';
+		if ( $this->is_request_bypassed( $settings, $override_reason ) ) {
+			$this->log_policy_event(
+				'hardening_policy_override',
+				__( 'REST user-enumeration policy bypassed by advanced exception.', 'wp-cipher' ),
+				'info',
+				array(
+					'vector'   => 'rest_users',
+					'override' => $override_reason,
+				)
+			);
+			return $endpoints;
+		}
+
 		unset( $endpoints['/wp/v2/users'] );
-		unset( $endpoints['/wp/v2/users/(?P<id>[\\d]+)'] );
-		unset( $endpoints['/wp/v2/users/me'] );
+
+		if ( self::REST_USERS_POLICY_HIDE_ALL === $policy ) {
+			unset( $endpoints['/wp/v2/users/(?P<id>[\\d]+)'] );
+			unset( $endpoints['/wp/v2/users/me'] );
+		}
 
 		return $endpoints;
 	}
@@ -186,11 +301,20 @@ class WP_Cipher_Hardening {
 	 */
 	public static function get_default_settings(): array {
 		return array(
-			self::SETTING_ENABLED         => false,
-			self::SETTING_PROFILE         => 'baseline',
-			self::SETTING_DISABLE_XMLRPC  => true,
-			self::SETTING_HIDE_WP_VERSION => true,
-			self::SETTING_BLOCK_USER_ENUM => true,
+			self::SETTING_ENABLED                    => false,
+			self::SETTING_PROFILE                    => 'baseline',
+			self::SETTING_DISABLE_XMLRPC             => true,
+			self::SETTING_HIDE_WP_VERSION            => true,
+			self::SETTING_BLOCK_USER_ENUM            => true,
+			self::SETTING_XMLRPC_POLICY              => self::XMLRPC_POLICY_DISABLED,
+			self::SETTING_ENUM_BLOCK_QUERY_PARAM     => true,
+			self::SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE  => false,
+			self::SETTING_ENUM_REST_USERS_POLICY     => self::REST_USERS_POLICY_HIDE_ALL,
+			self::SETTING_EXCEPTION_IP_ALLOWLIST     => array(),
+			self::SETTING_EXCEPTION_ROUTE_ALLOWLIST  => array(),
+			self::SETTING_EXCEPTION_PLUGIN_ALLOWLIST => array(),
+			self::SETTING_EXCEPTION_BYPASS_UNTIL     => '',
+			self::SETTING_ADVANCED_OVERRIDE          => false,
 		);
 	}
 
@@ -208,7 +332,104 @@ class WP_Cipher_Hardening {
 		$settings[ self::SETTING_HIDE_WP_VERSION ] = $enabled;
 		$settings[ self::SETTING_BLOCK_USER_ENUM ] = $enabled;
 
+		if ( ! isset( $settings[ self::SETTING_XMLRPC_POLICY ] ) ) {
+			$settings[ self::SETTING_XMLRPC_POLICY ] = self::XMLRPC_POLICY_DISABLED;
+		}
+		if ( ! isset( $settings[ self::SETTING_ENUM_BLOCK_QUERY_PARAM ] ) ) {
+			$settings[ self::SETTING_ENUM_BLOCK_QUERY_PARAM ] = true;
+		}
+		if ( ! isset( $settings[ self::SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE ] ) ) {
+			$settings[ self::SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE ] = false;
+		}
+		if ( ! isset( $settings[ self::SETTING_ENUM_REST_USERS_POLICY ] ) ) {
+			$settings[ self::SETTING_ENUM_REST_USERS_POLICY ] = self::REST_USERS_POLICY_HIDE_ALL;
+		}
+		if ( ! isset( $settings[ self::SETTING_EXCEPTION_IP_ALLOWLIST ] ) || ! is_array( $settings[ self::SETTING_EXCEPTION_IP_ALLOWLIST ] ) ) {
+			$settings[ self::SETTING_EXCEPTION_IP_ALLOWLIST ] = array();
+		}
+		if ( ! isset( $settings[ self::SETTING_EXCEPTION_ROUTE_ALLOWLIST ] ) || ! is_array( $settings[ self::SETTING_EXCEPTION_ROUTE_ALLOWLIST ] ) ) {
+			$settings[ self::SETTING_EXCEPTION_ROUTE_ALLOWLIST ] = array();
+		}
+		if ( ! isset( $settings[ self::SETTING_EXCEPTION_PLUGIN_ALLOWLIST ] ) || ! is_array( $settings[ self::SETTING_EXCEPTION_PLUGIN_ALLOWLIST ] ) ) {
+			$settings[ self::SETTING_EXCEPTION_PLUGIN_ALLOWLIST ] = array();
+		}
+		if ( ! isset( $settings[ self::SETTING_EXCEPTION_BYPASS_UNTIL ] ) ) {
+			$settings[ self::SETTING_EXCEPTION_BYPASS_UNTIL ] = '';
+		}
+		if ( ! isset( $settings[ self::SETTING_ADVANCED_OVERRIDE ] ) ) {
+			$settings[ self::SETTING_ADVANCED_OVERRIDE ] = false;
+		}
+
 		return $settings;
+	}
+
+	/**
+	 * Resolve XML-RPC access decision with deterministic precedence.
+	 *
+	 * Precedence:
+	 * 1) Global hardening disabled => allow.
+	 * 2) Temporary bypass / allowlists => allow.
+	 * 3) XML-RPC policy mode => allow/deny.
+	 *
+	 * @return array{allow: bool, reason: string, policy: string, override: bool}
+	 */
+	private function resolve_xmlrpc_access_decision(): array {
+		$settings = $this->get_settings();
+		if ( empty( $settings[ self::SETTING_ENABLED ] ) ) {
+			return array(
+				'allow'    => true,
+				'reason'   => 'hardening_disabled',
+				'policy'   => self::XMLRPC_POLICY_ALLOW,
+				'override' => false,
+			);
+		}
+
+		$override_reason = '';
+		if ( $this->is_request_bypassed( $settings, $override_reason ) ) {
+			return array(
+				'allow'    => true,
+				'reason'   => $override_reason,
+				'policy'   => $this->get_xmlrpc_policy( $settings ),
+				'override' => true,
+			);
+		}
+
+		$policy = $this->get_xmlrpc_policy( $settings );
+
+		if ( self::XMLRPC_POLICY_ALLOW === $policy ) {
+			return array(
+				'allow'    => true,
+				'reason'   => 'policy_allows_xmlrpc',
+				'policy'   => $policy,
+				'override' => false,
+			);
+		}
+
+		if ( self::XMLRPC_POLICY_ALLOW_JETPACK === $policy ) {
+			$jetpack_allowed = $this->is_jetpack_xmlrpc_request();
+			return array(
+				'allow'    => $jetpack_allowed,
+				'reason'   => $jetpack_allowed ? 'jetpack_request' : 'jetpack_required',
+				'policy'   => $policy,
+				'override' => false,
+			);
+		}
+
+		if ( self::XMLRPC_POLICY_ALLOWLIST_ONLY === $policy ) {
+			return array(
+				'allow'    => false,
+				'reason'   => 'allowlist_required',
+				'policy'   => $policy,
+				'override' => false,
+			);
+		}
+
+		return array(
+			'allow'    => false,
+			'reason'   => 'policy_disabled',
+			'policy'   => self::XMLRPC_POLICY_DISABLED,
+			'override' => false,
+		);
 	}
 
 	/**
@@ -232,18 +453,27 @@ class WP_Cipher_Hardening {
 	}
 
 	/**
-	 * Read plugin settings safely.
+	 * Read effective hardening settings (site/network aware).
 	 *
-	 * @return array<string, mixed> Settings array.
+	 * In multisite:
+	 * - Network hardening acts as default.
+	 * - Scale tier can opt into per-site advanced overrides.
+	 *
+	 * @return array<string, mixed> Effective settings array.
 	 */
 	private function get_settings(): array {
-		$settings = get_option( 'wpcipher_settings', array() );
-		if ( ! is_array( $settings ) ) {
-			$settings = array();
+		if ( null !== $this->cached_settings ) {
+			return $this->cached_settings;
+		}
+
+		$site_settings = get_option( 'wpcipher_settings', array() );
+		if ( ! is_array( $site_settings ) ) {
+			$site_settings = array();
 		}
 
 		if ( ! is_multisite() ) {
-			return $settings;
+			$this->cached_settings = $site_settings;
+			return $this->cached_settings;
 		}
 
 		$network_settings = get_site_option( 'wpcipher_network_settings', array() );
@@ -251,32 +481,409 @@ class WP_Cipher_Hardening {
 			$network_settings = array();
 		}
 
-		$site_enabled    = ! empty( $settings[ self::SETTING_ENABLED ] );
-		$network_enabled = ! empty( $network_settings[ self::SETTING_ENABLED ] );
+		$effective_settings = $site_settings;
+		$site_enabled       = ! empty( $site_settings[ self::SETTING_ENABLED ] );
+		$network_enabled    = ! empty( $network_settings[ self::SETTING_ENABLED ] );
 
 		if ( ! $network_enabled ) {
-			return $settings;
+			$this->cached_settings = $effective_settings;
+			return $this->cached_settings;
 		}
 
-		$settings[ self::SETTING_ENABLED ] = $site_enabled || $network_enabled;
+		$effective_settings[ self::SETTING_ENABLED ] = $site_enabled || $network_enabled;
 
-		$control_keys = array(
+		$baseline_keys = array(
 			self::SETTING_DISABLE_XMLRPC,
 			self::SETTING_HIDE_WP_VERSION,
 			self::SETTING_BLOCK_USER_ENUM,
 		);
 
-		foreach ( $control_keys as $control_key ) {
-			$site_control_enabled     = ! empty( $settings[ $control_key ] );
-			$network_control_enabled  = ! empty( $network_settings[ $control_key ] );
-			$settings[ $control_key ] = $site_control_enabled || $network_control_enabled;
+		foreach ( $baseline_keys as $baseline_key ) {
+			$effective_settings[ $baseline_key ] = ! empty( $site_settings[ $baseline_key ] ) || ! empty( $network_settings[ $baseline_key ] );
 		}
 
-		if ( empty( $settings[ self::SETTING_PROFILE ] ) && ! empty( $network_settings[ self::SETTING_PROFILE ] ) ) {
-			$settings[ self::SETTING_PROFILE ] = sanitize_key( (string) $network_settings[ self::SETTING_PROFILE ] );
+		$license_manager = new \WP_Cipher\WP_Cipher_License_Manager();
+		$can_advanced    = $license_manager->has_feature( 'hardening_advanced_policy' );
+		$is_scale        = 'scale' === $license_manager->get_tier();
+		$site_override   = $is_scale && ! empty( $site_settings[ self::SETTING_ADVANCED_OVERRIDE ] );
+
+		if ( $can_advanced && ! $site_override ) {
+			foreach ( $this->get_advanced_setting_keys() as $setting_key ) {
+				if ( array_key_exists( $setting_key, $network_settings ) ) {
+					$effective_settings[ $setting_key ] = $network_settings[ $setting_key ];
+				}
+			}
 		}
 
-		return $settings;
+		if ( empty( $effective_settings[ self::SETTING_PROFILE ] ) && ! empty( $network_settings[ self::SETTING_PROFILE ] ) ) {
+			$effective_settings[ self::SETTING_PROFILE ] = sanitize_key( (string) $network_settings[ self::SETTING_PROFILE ] );
+		}
+
+		$this->cached_settings = $effective_settings;
+		return $this->cached_settings;
+	}
+
+	/**
+	 * Get advanced setting keys that can be inherited from network scope.
+	 *
+	 * @return string[]
+	 */
+	private function get_advanced_setting_keys(): array {
+		return array(
+			self::SETTING_XMLRPC_POLICY,
+			self::SETTING_ENUM_BLOCK_QUERY_PARAM,
+			self::SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE,
+			self::SETTING_ENUM_REST_USERS_POLICY,
+			self::SETTING_EXCEPTION_IP_ALLOWLIST,
+			self::SETTING_EXCEPTION_ROUTE_ALLOWLIST,
+			self::SETTING_EXCEPTION_PLUGIN_ALLOWLIST,
+			self::SETTING_EXCEPTION_BYPASS_UNTIL,
+		);
+	}
+
+	/**
+	 * Determine if advanced policy mode is available for this site.
+	 *
+	 * @return bool True when current tier includes advanced policy controls.
+	 */
+	private function has_advanced_policy_feature(): bool {
+		$license_manager = new \WP_Cipher\WP_Cipher_License_Manager();
+		return $license_manager->has_feature( 'hardening_advanced_policy' );
+	}
+
+	/**
+	 * Resolve XML-RPC policy.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return string XML-RPC policy value.
+	 */
+	private function get_xmlrpc_policy( array $settings ): string {
+		if ( ! $this->has_advanced_policy_feature() ) {
+			return ! empty( $settings[ self::SETTING_DISABLE_XMLRPC ] )
+				? self::XMLRPC_POLICY_DISABLED
+				: self::XMLRPC_POLICY_ALLOW;
+		}
+
+		$policy = sanitize_key( (string) ( $settings[ self::SETTING_XMLRPC_POLICY ] ?? '' ) );
+		if ( in_array( $policy, array( self::XMLRPC_POLICY_DISABLED, self::XMLRPC_POLICY_ALLOW_JETPACK, self::XMLRPC_POLICY_ALLOWLIST_ONLY ), true ) ) {
+			return $policy;
+		}
+
+		return self::XMLRPC_POLICY_DISABLED;
+	}
+
+	/**
+	 * Determine if user-enumeration controls should run.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool
+	 */
+	private function is_user_enumeration_protection_enabled( array $settings ): bool {
+		if ( $this->has_advanced_policy_feature() ) {
+			$rest_policy = $this->get_rest_users_policy( $settings );
+			return ! empty( $settings[ self::SETTING_ENUM_BLOCK_QUERY_PARAM ] )
+				|| ! empty( $settings[ self::SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE ] )
+				|| self::REST_USERS_POLICY_ALLOW !== $rest_policy;
+		}
+
+		return ! empty( $settings[ self::SETTING_BLOCK_USER_ENUM ] );
+	}
+
+	/**
+	 * Determine if query-string author enumeration blocking is enabled.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool
+	 */
+	private function is_query_param_block_enabled( array $settings ): bool {
+		if ( $this->has_advanced_policy_feature() ) {
+			return ! empty( $settings[ self::SETTING_ENUM_BLOCK_QUERY_PARAM ] );
+		}
+
+		return ! empty( $settings[ self::SETTING_BLOCK_USER_ENUM ] );
+	}
+
+	/**
+	 * Determine if author archive enumeration blocking is enabled.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool
+	 */
+	private function is_author_archive_block_enabled( array $settings ): bool {
+		if ( $this->has_advanced_policy_feature() ) {
+			return ! empty( $settings[ self::SETTING_ENUM_BLOCK_AUTHOR_ARCHIVE ] );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Resolve REST users policy.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return string REST policy.
+	 */
+	private function get_rest_users_policy( array $settings ): string {
+		if ( ! $this->has_advanced_policy_feature() ) {
+			return ! empty( $settings[ self::SETTING_BLOCK_USER_ENUM ] )
+				? self::REST_USERS_POLICY_HIDE_ALL
+				: self::REST_USERS_POLICY_ALLOW;
+		}
+
+		$policy = sanitize_key( (string) ( $settings[ self::SETTING_ENUM_REST_USERS_POLICY ] ?? '' ) );
+		if ( in_array( $policy, array( self::REST_USERS_POLICY_HIDE_ALL, self::REST_USERS_POLICY_HIDE_DIRECTORY, self::REST_USERS_POLICY_ALLOW ), true ) ) {
+			return $policy;
+		}
+
+		return self::REST_USERS_POLICY_HIDE_ALL;
+	}
+
+	/**
+	 * Determine whether current request matches a hardening bypass rule.
+	 *
+	 * @param array<string, mixed> $settings        Effective settings.
+	 * @param string               $override_reason Output override reason.
+	 * @return bool
+	 */
+	private function is_request_bypassed( array $settings, string &$override_reason = '' ): bool {
+		if ( $this->is_temporary_bypass_active( $settings ) ) {
+			$override_reason = 'temporary_window';
+			return true;
+		}
+
+		if ( $this->is_request_route_allowlisted( $settings ) ) {
+			$override_reason = 'route_allowlist';
+			return true;
+		}
+
+		if ( $this->is_request_ip_allowlisted( $settings ) ) {
+			$override_reason = 'ip_allowlist';
+			return true;
+		}
+
+		if ( $this->is_allowlisted_plugin_active( $settings ) ) {
+			$override_reason = 'plugin_allowlist';
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check temporary bypass window.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool True when bypass is currently active.
+	 */
+	private function is_temporary_bypass_active( array $settings ): bool {
+		$raw = trim( (string) ( $settings[ self::SETTING_EXCEPTION_BYPASS_UNTIL ] ?? '' ) );
+		if ( '' === $raw ) {
+			return false;
+		}
+
+		$until_timestamp = strtotime( $raw );
+		if ( false === $until_timestamp ) {
+			return false;
+		}
+
+		return $until_timestamp > time();
+	}
+
+	/**
+	 * Check route allowlist match.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool
+	 */
+	private function is_request_route_allowlisted( array $settings ): bool {
+		$patterns = $settings[ self::SETTING_EXCEPTION_ROUTE_ALLOWLIST ] ?? array();
+		if ( ! is_array( $patterns ) || empty( $patterns ) ) {
+			return false;
+		}
+
+		$request_uri = $this->get_request_uri();
+		if ( '' === $request_uri ) {
+			return false;
+		}
+
+		foreach ( $patterns as $pattern ) {
+			$pattern = trim( sanitize_text_field( (string) $pattern ) );
+			if ( '' === $pattern ) {
+				continue;
+			}
+
+			if ( $this->route_pattern_matches( $request_uri, $pattern ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check IP allowlist match.
+	 *
+	 * Supports exact IP or CIDR notation.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool
+	 */
+	private function is_request_ip_allowlisted( array $settings ): bool {
+		$allowlist = $settings[ self::SETTING_EXCEPTION_IP_ALLOWLIST ] ?? array();
+		if ( ! is_array( $allowlist ) || empty( $allowlist ) ) {
+			return false;
+		}
+
+		$request_ip = \WP_Cipher\Utils\WP_Cipher_Logger::get_client_ip();
+		if ( ! filter_var( $request_ip, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		foreach ( $allowlist as $entry ) {
+			$entry = trim( sanitize_text_field( (string) $entry ) );
+			if ( '' === $entry ) {
+				continue;
+			}
+
+			if ( false !== strpos( $entry, '/' ) ) {
+				if ( $this->is_ip_in_cidr( $request_ip, $entry ) ) {
+					return true;
+				}
+				continue;
+			}
+
+			if ( hash_equals( $entry, $request_ip ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check whether an allowlisted plugin slug is active.
+	 *
+	 * @param array<string, mixed> $settings Effective settings.
+	 * @return bool
+	 */
+	private function is_allowlisted_plugin_active( array $settings ): bool {
+		$allowlisted_plugins = $settings[ self::SETTING_EXCEPTION_PLUGIN_ALLOWLIST ] ?? array();
+		if ( ! is_array( $allowlisted_plugins ) || empty( $allowlisted_plugins ) ) {
+			return false;
+		}
+
+		$allowlisted_plugins = array_map(
+			static function ( string $slug ): string {
+				return sanitize_key( trim( $slug ) );
+			},
+			array_map( 'strval', $allowlisted_plugins )
+		);
+
+		$active_slugs = array();
+
+		$active_plugins = get_option( 'active_plugins', array() );
+		if ( is_array( $active_plugins ) ) {
+			foreach ( $active_plugins as $plugin_basename ) {
+				$active_slugs[] = sanitize_key( dirname( (string) $plugin_basename ) );
+			}
+		}
+
+		$network_active_plugins = get_site_option( 'active_sitewide_plugins', array() );
+		if ( is_array( $network_active_plugins ) ) {
+			foreach ( array_keys( $network_active_plugins ) as $plugin_basename ) {
+				$active_slugs[] = sanitize_key( dirname( (string) $plugin_basename ) );
+			}
+		}
+
+		foreach ( $allowlisted_plugins as $allowlisted_slug ) {
+			if ( '' === $allowlisted_slug ) {
+				continue;
+			}
+			if ( in_array( $allowlisted_slug, $active_slugs, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Determine if request likely comes from Jetpack/WordPress.com bridge.
+	 *
+	 * @return bool
+	 */
+	private function is_jetpack_xmlrpc_request(): bool {
+		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] )
+			? strtolower( sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ) ) )
+			: '';
+
+		if ( '' === $user_agent ) {
+			return false;
+		}
+
+		return false !== strpos( $user_agent, 'jetpack' ) || false !== strpos( $user_agent, 'wordpress.com' );
+	}
+
+	/**
+	 * Determine whether route pattern matches request URI.
+	 *
+	 * Supports wildcard suffix via *.
+	 *
+	 * @param string $request_uri Request URI.
+	 * @param string $pattern     Allowlist pattern.
+	 * @return bool
+	 */
+	private function route_pattern_matches( string $request_uri, string $pattern ): bool {
+		if ( false !== strpos( $pattern, '*' ) ) {
+			$regex = '/^' . str_replace( '\*', '.*', preg_quote( $pattern, '/' ) ) . '$/';
+			return 1 === preg_match( $regex, $request_uri );
+		}
+
+		return 0 === strpos( $request_uri, $pattern );
+	}
+
+	/**
+	 * Check whether an IP is inside CIDR range.
+	 *
+	 * @param string $ip   IP address.
+	 * @param string $cidr CIDR expression (IPv4).
+	 * @return bool
+	 */
+	private function is_ip_in_cidr( string $ip, string $cidr ): bool {
+		$parts = explode( '/', $cidr );
+		if ( 2 !== count( $parts ) ) {
+			return false;
+		}
+
+		$subnet = trim( $parts[0] );
+		$mask   = (int) trim( $parts[1] );
+
+		$ip_long     = ip2long( $ip );
+		$subnet_long = ip2long( $subnet );
+		if ( false === $ip_long || false === $subnet_long ) {
+			return false;
+		}
+
+		if ( $mask < 0 || $mask > 32 ) {
+			return false;
+		}
+
+		$mask_long = 0 === $mask ? 0 : ~ ( ( 1 << ( 32 - $mask ) ) - 1 );
+
+		return ( $ip_long & $mask_long ) === ( $subnet_long & $mask_long );
+	}
+
+	/**
+	 * Get current request URI in a sanitized form.
+	 *
+	 * @return string
+	 */
+	private function get_request_uri(): string {
+		if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {
+			return '';
+		}
+
+		return sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) );
 	}
 
 	/**
@@ -295,6 +902,19 @@ class WP_Cipher_Hardening {
 	 */
 	private function is_backend_request(): bool {
 		return function_exists( 'is_admin' ) && is_admin();
+	}
+
+	/**
+	 * Record policy block/override events for auditability.
+	 *
+	 * @param string               $event_type  Event type.
+	 * @param string               $description Event description.
+	 * @param string               $severity    Event severity.
+	 * @param array<string, mixed> $metadata    Optional metadata.
+	 * @return void
+	 */
+	private function log_policy_event( string $event_type, string $description, string $severity, array $metadata = array() ): void {
+		\WP_Cipher\Utils\WP_Cipher_Logger::log( $event_type, $description, $severity, $metadata );
 	}
 
 	/**

@@ -234,56 +234,65 @@ class WP_Cipher_Activator {
 	public static function get_default_settings(): array {
 		return array(
 			// General.
-			'plugin_version'                   => WPCIPHER_VERSION,
-			'setup_complete'                   => false,
+			'plugin_version'                       => WPCIPHER_VERSION,
+			'setup_complete'                       => false,
 
 			// License.
-			'license_key'                      => '',
-			'license_tier'                     => 'starter',
-			'license_expires'                  => null,
+			'license_key'                          => '',
+			'license_tier'                         => 'starter',
+			'license_expires'                      => null,
 
 			// Security Features.
-			'malware_scan_enabled'             => true,
-			'malware_scan_schedule'            => 'daily',
-			'waf_enabled'                      => true,
-			'waf_mode'                         => 'block',
-			'wpscan_api_key'                   => '',
-			'country_blocking_enabled'         => false,
-			'blocked_countries'                => array(),
-			'allowed_countries'                => array(),
-			'2fa_enforcement'                  => 'optional',
-			'hardening_enabled'                => false,
-			'hardening_profile'                => 'baseline',
-			'hardening_disable_xmlrpc'         => true,
-			'hardening_hide_wp_version'        => true,
-			'hardening_block_user_enumeration' => true,
+			'malware_scan_enabled'                 => true,
+			'malware_scan_schedule'                => 'daily',
+			'waf_enabled'                          => true,
+			'waf_mode'                             => 'block',
+			'wpscan_api_key'                       => '',
+			'country_blocking_enabled'             => false,
+			'blocked_countries'                    => array(),
+			'allowed_countries'                    => array(),
+			'2fa_enforcement'                      => 'optional',
+			'hardening_enabled'                    => false,
+			'hardening_profile'                    => 'baseline',
+			'hardening_disable_xmlrpc'             => true,
+			'hardening_hide_wp_version'            => true,
+			'hardening_block_user_enumeration'     => true,
+			'hardening_xmlrpc_policy'              => 'disabled',
+			'hardening_enum_block_query_param'     => true,
+			'hardening_enum_block_author_archive'  => false,
+			'hardening_enum_rest_users_policy'     => 'hide_all',
+			'hardening_exception_ip_allowlist'     => array(),
+			'hardening_exception_route_allowlist'  => array(),
+			'hardening_exception_plugin_allowlist' => array(),
+			'hardening_exception_bypass_until'     => '',
+			'hardening_advanced_override'          => false,
 
 			// Login Protection.
-			'login_attempts_max'               => 5,
-			'login_lockout_duration'           => 900,
-			'login_2fa_enabled'                => false,
+			'login_attempts_max'                   => 5,
+			'login_lockout_duration'               => 900,
+			'login_2fa_enabled'                    => false,
 
 			// File Integrity.
-			'file_check_schedule'              => 'daily',
+			'file_check_schedule'                  => 'daily',
 
 			// Activity Log.
-			'activity_log_enabled'             => true,
-			'activity_log_retention'           => 30,
-			'log_cleanup_schedule'             => 'daily',
+			'activity_log_enabled'                 => true,
+			'activity_log_retention'               => 30,
+			'log_cleanup_schedule'                 => 'daily',
 
 			// Debug.
-			'debug_mode'                       => false,
+			'debug_mode'                           => false,
 
 			// Reports.
-			'reports_enabled'                  => false,
-			'reports_schedule'                 => 'weekly',
-			'reports_email'                    => '',
+			'reports_enabled'                      => false,
+			'reports_schedule'                     => 'weekly',
+			'reports_email'                        => '',
 
 			// White-Label (Scale tier only).
-			'white_label_enabled'              => false,
-			'white_label_plugin_name'          => 'WP Cipher',
-			'white_label_logo_url'             => '',
-			'white_label_support_email'        => '',
+			'white_label_enabled'                  => false,
+			'white_label_plugin_name'              => 'WP Cipher',
+			'white_label_logo_url'                 => '',
+			'white_label_support_email'            => '',
 		);
 	}
 

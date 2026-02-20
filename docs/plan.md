@@ -410,13 +410,27 @@
 
 | # | Task | Dependencies | Est. Hours | Status |
 |---|------|-------------|-----------|--------|
-| 14c.1 | Add feature gate for advanced hardening controls (`hardening_advanced_policy`) in license manager | 6.3 | 1h | ⬜ |
-| 14c.2 | XML-RPC policy modes (`disabled`, `allow_jetpack`, `allowlist_only`) with deterministic precedence | 14b.2, 14c.1 | 4h | ⬜ |
-| 14c.3 | Enumeration policy controls (query param block, author archive rules, REST users policy) | 14b.2, 14c.1 | 4h | ⬜ |
-| 14c.4 | Exception management (IP/route/plugin allowlists, temporary bypass windows) | 14c.2, 14c.3 | 4h | ⬜ |
-| 14c.5 | Network policy inheritance for multisite (network default + per-site override in Scale) | 11.3, 14c.4 | 3h | ⬜ |
-| 14c.6 | Admin UX for advanced controls + audit logging of policy hits and overrides | 14c.4 | 3h | ⬜ |
-| 14c.7 | Integration tests for compatibility policies and precedence conflicts | 14c.2-14c.6 | 4h | ⬜ |
+| 14c.1 | Add feature gate for advanced hardening controls (`hardening_advanced_policy`) in license manager | 6.3 | 1h | ✅ |
+| 14c.2 | XML-RPC policy modes (`disabled`, `allow_jetpack`, `allowlist_only`) with deterministic precedence | 14b.2, 14c.1 | 4h | ✅ |
+| 14c.3 | Enumeration policy controls (query param block, author archive rules, REST users policy) | 14b.2, 14c.1 | 4h | ✅ |
+| 14c.4 | Exception management (IP/route/plugin allowlists, temporary bypass windows) | 14c.2, 14c.3 | 4h | ✅ |
+| 14c.5 | Network policy inheritance for multisite (network default + per-site override in Scale) | 11.3, 14c.4 | 3h | ✅ |
+| 14c.6 | Admin UX for advanced controls + audit logging of policy hits and overrides | 14c.4 | 3h | ✅ |
+| 14c.7 | Integration tests for compatibility policies and precedence conflicts | 14c.2-14c.6 | 4h | ✅ |
+
+**Progress Log (2026-02-20):**
+- Completed 14c.1: Added `hardening_advanced_policy` feature gate to Growth and Scale tier feature maps in `WP_Cipher_License_Manager`.
+- Added regression coverage in `tests/phpunit/LicenseManagerTest.php` to verify Starter is denied and Growth/Scale are allowed.
+- Completed 14c.2: Implemented XML-RPC advanced policy modes (`disabled`, `allow_jetpack`, `allowlist_only`) with deterministic precedence and runtime decisioning in `WP_Cipher_Hardening`.
+- Completed 14c.3: Added advanced enumeration controls for query-param blocking, author archive blocking, and REST users policy modes (`hide_all`, `hide_directory`, `allow`).
+- Completed 14c.4: Added exception management (IP allowlist with CIDR support, route allowlist with wildcard patterns, plugin allowlist, temporary bypass window) and applied it to XML-RPC/enumeration policy evaluation.
+- Completed 14c.5: Added multisite policy inheritance model (network defaults) plus Scale-only per-site override support via `hardening_advanced_override`.
+- Completed 14c.6: Added advanced policy UI in `Protection -> Hardening` (Growth/Scale gated), including XML-RPC policy selector, enumeration toggles, allowlist fields, temporary bypass field, Scale multisite override toggle, and save flow; added runtime audit logging for policy blocks/overrides.
+- Completed 14c.7: Added integration/regression coverage for policy compatibility and precedence in `tests/phpunit/HardeningTest.php` and `tests/phpunit/SettingsEndpointHardeningTest.php`.
+- Verification:
+  - PHPUnit: `56 tests, 146 assertions` passing.
+  - PHPCS targeted checks passing on all changed Week 14(c) backend/test files.
+  - Frontend checks passing: `npm run type-check`, `npm run lint`, `npm run test -- --passWithNoTests`, `npm run build`, and `npm run build:check-size`.
 
 **Tier Mapping:**
 - Starter: one-click baseline hardening only.
