@@ -111,13 +111,16 @@ export const Modal: React.FC<ModalProps> = ({
 			>
 				{title && (
 					<div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
-						<h2 id={titleId} className="text-lg font-semibold text-white">
+						<h2
+							id={titleId}
+							className="text-lg font-semibold text-text-primary"
+						>
 							{title}
 						</h2>
 						<button
 							type="button"
 							onClick={onClose}
-							className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
+							className="p-1 rounded-md text-slate-400 hover:text-text-primary hover:bg-slate-700 transition-colors"
 							aria-label="Close"
 						>
 							<X className="h-5 w-5" />

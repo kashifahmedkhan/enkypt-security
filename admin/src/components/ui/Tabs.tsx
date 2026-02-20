@@ -74,7 +74,7 @@ export const Tabs: React.FC<TabsProps> = ({
 					className={clsx(
 						'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',
 						currentTab === tab.id
-							? 'bg-slate-700 text-white shadow-sm'
+							? 'bg-slate-700 text-text-primary shadow-sm'
 							: 'text-slate-400 hover:text-slate-200 hover:bg-slate-700/50',
 					)}
 				>
