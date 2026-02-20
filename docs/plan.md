@@ -223,7 +223,7 @@
 - Completed 11.3: Added settings scope support (`site` vs `network`) in `includes/admin/class-wp-cipher-settings.php` and `includes/api/endpoints/class-settings-endpoint.php`, plus scope-aware settings calls in the React settings UI.
 - Completed 11.4: Added `GET /wp-cipher/v1/multisite/overview` and `POST /wp-cipher/v1/multisite/bulk-scan` in `includes/api/class-wp-cipher-api.php` with aggregated per-site security metrics.
 - Completed 11.5: Added `admin/src/pages/MultiSite.tsx`, wired route/nav/menu integration, and added multisite API client/types in the React app.
-- Completed 11.6: Added subsite tier limits in `includes/class-wp-cipher-license-manager.php` (Growth: 5, Scale: unlimited), enabled Growth multisite dashboard access, and enforced limit-aware bulk scan behavior.
+- Completed 11.6: Added subsite tier limits in `includes/class-wp-cipher-license-manager.php` (Growth: 5, Scale: 25), enabled Growth multisite dashboard access, and enforced limit-aware bulk scan behavior.
 - Verification: repeated milestone-by-milestone checks all pass: `php -l` on changed PHP files, `npm run type-check`, `npm run build`.
 - Follow-up resolved: Jest tooling was installed and `npm test` now exits cleanly with `--passWithNoTests`.
 
@@ -427,10 +427,16 @@
 - Completed 14c.5: Added multisite policy inheritance model (network defaults) plus Scale-only per-site override support via `hardening_advanced_override`.
 - Completed 14c.6: Added advanced policy UI in `Protection -> Hardening` (Growth/Scale gated), including XML-RPC policy selector, enumeration toggles, allowlist fields, temporary bypass field, Scale multisite override toggle, and save flow; added runtime audit logging for policy blocks/overrides.
 - Completed 14c.7: Added integration/regression coverage for policy compatibility and precedence in `tests/phpunit/HardeningTest.php` and `tests/phpunit/SettingsEndpointHardeningTest.php`.
+- Post-14(c) pricing alignment: Updated `Upgrade` pricing table to reflect current tiers (added one-click/advanced hardening rows, removed unimplemented auto-healing row, and set `Priority Support` for both Growth and Scale).
+- Post-14(c) upgrade UX alignment: Updated sidebar navigation so `Upgrade` is visible to Starter and Growth tiers (hidden on Scale), and adjusted pricing-card CTAs to show `Upgrade` only for higher tiers.
+- Post-14(c) entitlement alignment: Added `priority_support` to Growth tier feature map in `WP_Cipher_License_Manager` and expanded PHPUnit coverage for Growth/Scale support access.
+- Post-14(c) access fix: Registered `wp-cipher-upgrade` submenu for non-Scale tiers in backend admin menu registration so Growth users can open Upgrade page without WordPress capability/page errors.
 - Verification:
   - PHPUnit: `56 tests, 146 assertions` passing.
   - PHPCS targeted checks passing on all changed Week 14(c) backend/test files.
   - Frontend checks passing: `npm run type-check`, `npm run lint`, `npm run test -- --passWithNoTests`, `npm run build`, and `npm run build:check-size`.
+  - Additional targeted verification after pricing/entitlement alignment: `vendor/bin/phpunit --filter LicenseManagerTest`, `vendor/bin/phpcs` (changed PHP files), `npm run type-check`, `npm run lint`, `npm run test -- --passWithNoTests`, and `npm run build:check-size` all passing.
+  - Additional verification after Growth upgrade-page access fix: `vendor/bin/phpcs` on `includes/admin/class-wp-cipher-admin.php` and full `vendor/bin/phpunit --configuration phpunit.xml` both passing.
 
 **Tier Mapping:**
 - Starter: one-click baseline hardening only.

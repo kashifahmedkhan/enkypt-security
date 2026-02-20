@@ -578,7 +578,7 @@ const LicenseSettings: React.FC = () => {
 					<div className="mt-5 pt-5 border-t border-slate-700/50">
 						<a href={upgradeUrl}>
 							<Button variant="primary" className="w-full sm:w-auto">
-								Upgrade to Growth — $17/month
+								Upgrade to Growth — $19/month or $199/year
 							</Button>
 						</a>
 					</div>

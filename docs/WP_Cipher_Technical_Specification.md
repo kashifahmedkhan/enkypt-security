@@ -163,8 +163,8 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build W
 | **Auto-Healing** | ❌ | ✅ Core files only | ✅ Core + plugins + themes |
 | **Security Reports** | ❌ | ✅ Weekly PDF | ✅ Daily PDF |
 | **White-Label Branding** | ❌ | ❌ | ✅ |
-| **Multi-Site Support** | ❌ | ✅ 5 subsites (if multisite network) | ✅ Unlimited |
-| **Multi-Site Dashboard** | ❌ | ✅ Basic (first 5 sites) | ✅ Advanced (unlimited sites, bulk actions) |
+| **Multi-Site Support** | ❌ | ✅ 5 subsites (if multisite network) | ✅ Up to 25 subsites |
+| **Multi-Site Dashboard** | ❌ | ✅ Basic (first 5 sites) | ✅ Advanced (up to 25 sites, bulk actions) |
 | **Priority Support** | ❌ Community | ✅ Email (48hr response) | ✅ Email (24hr response) |
 
 ---
@@ -534,7 +534,7 @@ public function check_multisite_limit() {
     
     $limits = array(
         'growth' => 5,    // Growth: 5 subsites max
-        'scale'  => 999,  // Scale: unlimited
+        'scale'  => 25,   // Scale: 25 subsites max
     );
     
     $limit = $limits[ $tier ] ?? 0;
@@ -2657,7 +2657,7 @@ WP Cipher provides enterprise-grade security for small-to-medium WordPress sites
 Yes! The free version includes security health scoring, login protection, and activity logging.
 
 = What's the difference between Growth and Scale tiers? =
-Growth tier is for single sites (with multisite support up to 5 subsites). Scale tier is for agencies managing unlimited sites.
+Growth tier is for single sites (with multisite support up to 5 subsites). Scale tier is for agencies managing up to 25 sites.
 
 == Changelog ==
 
