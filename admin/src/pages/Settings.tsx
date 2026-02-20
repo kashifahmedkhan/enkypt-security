@@ -350,6 +350,7 @@ const LicenseSettings: React.FC = () => {
 		{ name: 'Security Health Score', included: true },
 		{ name: 'Login Protection', included: true },
 		{ name: 'Activity Logging', included: true },
+		{ name: 'One-Click Security Hardening', included: true },
 		{ name: 'File Integrity Checks', included: true },
 		{ name: 'Malware Scanner', included: licenseTier !== 'starter' },
 		{

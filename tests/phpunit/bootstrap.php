@@ -28,6 +28,10 @@ if ( ! defined( 'WPCIPHER_PLUGIN_FILE' ) ) {
 	define( 'WPCIPHER_PLUGIN_FILE', WPCIPHER_PLUGIN_DIR . 'wp-cipher.php' );
 }
 
+if ( ! defined( 'WPCIPHER_VERSION' ) ) {
+	define( 'WPCIPHER_VERSION', '2.0.0' );
+}
+
 if ( ! defined( 'WPCIPHER_DB_PREFIX' ) ) {
 	define( 'WPCIPHER_DB_PREFIX', 'wpcipher_security_' );
 }
@@ -96,6 +100,81 @@ if ( ! class_exists( 'WP_User' ) ) {
 
 		public function exists(): bool {
 			return $this->ID > 0;
+		}
+	}
+}
+
+if ( ! class_exists( 'WP_REST_Request' ) ) {
+	class WP_REST_Request {
+		/**
+		 * @var array<string, mixed>
+		 */
+		private array $params = array();
+
+		/**
+		 * @var array<string, mixed>
+		 */
+		private array $json_params = array();
+
+		public function __construct( string $method = 'GET', string $route = '' ) {
+		}
+
+		/**
+		 * @param mixed $value
+		 */
+		public function set_param( string $key, $value ): void {
+			$this->params[ $key ] = $value;
+		}
+
+		/**
+		 * @return mixed
+		 */
+		public function get_param( string $key ) {
+			return $this->params[ $key ] ?? null;
+		}
+
+		/**
+		 * @param array<string, mixed> $params
+		 */
+		public function set_json_params( array $params ): void {
+			$this->json_params = $params;
+		}
+
+		/**
+		 * @return array<string, mixed>
+		 */
+		public function get_json_params(): array {
+			return $this->json_params;
+		}
+	}
+}
+
+if ( ! class_exists( 'WP_REST_Response' ) ) {
+	class WP_REST_Response {
+		/**
+		 * @var mixed
+		 */
+		private $data;
+
+		private int $status;
+
+		/**
+		 * @param mixed $data
+		 */
+		public function __construct( $data = null, int $status = 200 ) {
+			$this->data   = $data;
+			$this->status = $status;
+		}
+
+		/**
+		 * @return mixed
+		 */
+		public function get_data() {
+			return $this->data;
+		}
+
+		public function get_status(): int {
+			return $this->status;
 		}
 	}
 }
@@ -482,6 +561,8 @@ if ( ! function_exists( 'wpcipher_test_reset_env' ) ) {
 		);
 		$GLOBALS['wpcipher_test_current_user_id']   = 1;
 		$GLOBALS['wpcipher_test_capabilities']      = array();
+		$GLOBALS['wpcipher_test_is_admin']          = false;
+		$GLOBALS['wpcipher_test_is_user_logged_in'] = false;
 		$GLOBALS['wpcipher_test_last_redirect']     = null;
 		$GLOBALS['wpcipher_test_scheduled_events']  = array();
 		$GLOBALS['wpcipher_test_bloginfo']          = array(
@@ -566,6 +647,28 @@ if ( ! function_exists( 'add_action' ) ) {
 	 */
 	function add_action( string $hook_name, $callback, int $priority = 10, int $accepted_args = 1 ): bool {
 		return add_filter( $hook_name, $callback, $priority, $accepted_args );
+	}
+}
+
+if ( ! function_exists( 'register_rest_route' ) ) {
+	/**
+	 * @param array<string, mixed> $args
+	 */
+	function register_rest_route( string $namespace, string $route, array $args ): bool {
+		return true;
+	}
+}
+
+if ( ! function_exists( 'rest_ensure_response' ) ) {
+	/**
+	 * @param mixed $response
+	 */
+	function rest_ensure_response( $response ): WP_REST_Response {
+		if ( $response instanceof WP_REST_Response ) {
+			return $response;
+		}
+
+		return new WP_REST_Response( $response, 200 );
 	}
 }
 
@@ -925,6 +1028,18 @@ if ( ! function_exists( 'wp_get_current_user' ) ) {
 	}
 }
 
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in(): bool {
+		return (bool) ( $GLOBALS['wpcipher_test_is_user_logged_in'] ?? false );
+	}
+}
+
+if ( ! function_exists( 'is_admin' ) ) {
+	function is_admin(): bool {
+		return (bool) ( $GLOBALS['wpcipher_test_is_admin'] ?? false );
+	}
+}
+
 if ( ! function_exists( 'is_multisite' ) ) {
 	function is_multisite(): bool {
 		return (bool) ( $GLOBALS['wpcipher_test_is_multisite'] ?? false );
@@ -1062,6 +1177,43 @@ if ( ! function_exists( 'add_query_arg' ) ) {
 	}
 }
 
+if ( ! function_exists( 'remove_query_arg' ) ) {
+	function remove_query_arg( string $key, string $url ): string {
+		$parts = parse_url( $url );
+		if ( ! is_array( $parts ) ) {
+			return $url;
+		}
+
+		$query = array();
+		if ( ! empty( $parts['query'] ) ) {
+			parse_str( (string) $parts['query'], $query );
+			unset( $query[ $key ] );
+		}
+
+		$rebuilt = '';
+		if ( isset( $parts['scheme'] ) ) {
+			$rebuilt .= $parts['scheme'] . '://';
+		}
+		if ( isset( $parts['host'] ) ) {
+			$rebuilt .= $parts['host'];
+		}
+		if ( isset( $parts['port'] ) ) {
+			$rebuilt .= ':' . $parts['port'];
+		}
+		if ( isset( $parts['path'] ) ) {
+			$rebuilt .= $parts['path'];
+		}
+		if ( ! empty( $query ) ) {
+			$rebuilt .= '?' . http_build_query( $query );
+		}
+		if ( isset( $parts['fragment'] ) ) {
+			$rebuilt .= '#' . $parts['fragment'];
+		}
+
+		return '' !== $rebuilt ? $rebuilt : $url;
+	}
+}
+
 if ( ! function_exists( 'wp_login_url' ) ) {
 	function wp_login_url(): string {
 		return 'https://example.test/wp-login.php';
@@ -1180,6 +1332,21 @@ if ( ! function_exists( 'wp_schedule_single_event' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_schedule_event' ) ) {
+	/**
+	 * @param array<int, mixed> $args
+	 */
+	function wp_schedule_event( int $timestamp, string $recurrence, string $hook, array $args = array() ): bool {
+		$GLOBALS['wpcipher_test_scheduled_events'][] = array(
+			'timestamp'  => $timestamp,
+			'recurrence' => $recurrence,
+			'hook'       => $hook,
+			'args'       => $args,
+		);
+		return true;
+	}
+}
+
 if ( ! function_exists( 'wp_next_scheduled' ) ) {
 	/**
 	 * @param array<int, mixed> $args
@@ -1206,6 +1373,28 @@ if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
 		foreach ( (array) $GLOBALS['wpcipher_test_scheduled_events'] as $event ) {
 			if ( $event['hook'] === $hook ) {
 				++$removed;
+				continue;
+			}
+
+			$remaining[] = $event;
+		}
+
+		$GLOBALS['wpcipher_test_scheduled_events'] = $remaining;
+		return $removed;
+	}
+}
+
+if ( ! function_exists( 'wp_unschedule_event' ) ) {
+	/**
+	 * @param array<int, mixed> $args
+	 */
+	function wp_unschedule_event( int $timestamp, string $hook, array $args = array() ): bool {
+		$remaining = array();
+		$removed   = false;
+
+		foreach ( (array) $GLOBALS['wpcipher_test_scheduled_events'] as $event ) {
+			if ( (int) ( $event['timestamp'] ?? 0 ) === $timestamp && (string) ( $event['hook'] ?? '' ) === $hook ) {
+				$removed = true;
 				continue;
 			}
 

@@ -144,6 +144,63 @@ if ( file_exists( WPCIPHER_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
 }
 
 /**
+ * Determine whether XML-RPC hardening should currently be enforced.
+ *
+ * @return bool True when XML-RPC hardening is enabled.
+ */
+function wpcipher_is_xmlrpc_hardening_enabled(): bool {
+	$site_settings = get_option( 'wpcipher_settings', array() );
+	if ( ! is_array( $site_settings ) ) {
+		$site_settings = array();
+	}
+
+	$site_enabled = ! empty( $site_settings['hardening_enabled'] ) && ! empty( $site_settings['hardening_disable_xmlrpc'] );
+	if ( ! is_multisite() ) {
+		return $site_enabled;
+	}
+
+	$network_settings = get_site_option( 'wpcipher_network_settings', array() );
+	if ( ! is_array( $network_settings ) ) {
+		$network_settings = array();
+	}
+
+	$network_enabled = ! empty( $network_settings['hardening_enabled'] ) && ! empty( $network_settings['hardening_disable_xmlrpc'] );
+	return $site_enabled || $network_enabled;
+}
+
+/**
+ * Apply an early XML-RPC hard block when hardening is enabled.
+ *
+ * @return void
+ */
+function wpcipher_maybe_block_xmlrpc_early(): void {
+	$request_uri = '';
+	if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+		$request_uri = sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) );
+	}
+
+	$is_xmlrpc_request = ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST )
+		|| false !== strpos( $request_uri, 'xmlrpc.php' );
+
+	if ( ! $is_xmlrpc_request ) {
+		return;
+	}
+
+	if ( ! wpcipher_is_xmlrpc_hardening_enabled() ) {
+		return;
+	}
+
+	if ( function_exists( 'status_header' ) ) {
+		status_header( 403 );
+	} else {
+		header( 'HTTP/1.1 403 Forbidden' );
+	}
+
+	exit;
+}
+wpcipher_maybe_block_xmlrpc_early();
+
+/**
  * Run activation tasks.
  *
  * @param bool $network_wide Whether the plugin is being activated network-wide.

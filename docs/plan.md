@@ -359,6 +359,84 @@
 
 ---
 
+### Week 14(b) — One-Click Security Hardening (All Tiers)
+
+**Goal:** Deliver a single-toggle hardening mode available to Starter, Growth, and Scale that applies safe baseline protections:
+- Disable XML-RPC access by default hardening policy.
+- Hide WordPress version disclosure vectors where safely possible.
+- Block common user-enumeration vectors (query-string and predictable author probing paths).
+
+| # | Task | Dependencies | Est. Hours | Status |
+|---|------|-------------|-----------|--------|
+| 14b.1 | Define hardening settings contract (`hardening_enabled`, baseline profile, compatibility flags) + REST schema | 2.3, 2.4 | 2h | ✅ |
+| 14b.2 | Implement `WP_Cipher_Hardening` module and bootstrap hooks in core lifecycle | 1.9, 3.3 | 4h | ✅ |
+| 14b.3 | Add one-click apply/revert flow (atomic setting update + rollback-safe defaults) | 14b.1, 14b.2 | 3h | ✅ |
+| 14b.4 | Add hardening UI card/toggle with compatibility notice + status indicators | 2.9, 14b.1 | 3h | ✅ |
+| 14b.5 | Add regression tests for XML-RPC blocking, version masking, and author-enumeration controls | 14b.2 | 4h | ✅ |
+
+**Progress Log (2026-02-20):**
+- Completed 14b.1: Added hardening settings contract to defaults/types/settings sanitization (`hardening_enabled`, `hardening_profile`, `hardening_disable_xmlrpc`, `hardening_hide_wp_version`, `hardening_block_user_enumeration`).
+- Completed 14b.2: Added new `WP_Cipher_Hardening` module with baseline controls for XML-RPC disable, WP version masking, and user-enumeration blocking (request + REST users endpoints), and initialized it from core module bootstrap.
+- Completed 14b.3: Implemented one-click apply/revert in `Settings_Endpoint` so toggling `hardening_enabled` atomically applies/reverts baseline hardening controls; added hardening toggle audit log entry.
+- Completed 14b.4: Moved one-click hardening into Protection as the first tab (before File Integrity), added an apply/revert action button with animated progress bar feedback, and removed the duplicate toggle from General settings UI.
+- Completed 14b.4 (UI refinement): Updated the hardening progress bar to stay visible after actions, increased bar thickness for clearer visibility, and changed progress coloring to animate from red toward green as protection reaches full state.
+- Completed 14b.4 (UI refinement 2): Updated the protected-state bar to render fully green across the full width for clearer "protected" confirmation.
+- Completed 14b.5 (multisite reliability): Fixed hardening runtime settings resolution so multisite network hardening settings are honored when evaluating XML-RPC/version/enumeration protections.
+- Completed 14b.5 (XML-RPC enforcement): Added hard-blocking of XML-RPC requests at runtime (`init` + `XMLRPC_REQUEST`) and removed XML-RPC methods via filter to prevent downstream filter/plugin re-enabling.
+- Completed 14b.5 (bootstrap enforcement): Added an early XML-RPC bootstrap guard in `wp-cipher.php` that blocks `xmlrpc.php` requests when hardening XML-RPC protection is enabled, with sanitized request URI handling for coding standards compliance.
+- Completed 14b.5: Added PHPUnit regression coverage in `tests/phpunit/HardeningTest.php` and `tests/phpunit/SettingsEndpointHardeningTest.php`.
+- Verification:
+  - PHPUnit: `42 tests, 126 assertions` passing.
+  - Frontend checks: `npm run type-check`, `npm run lint`, `npm run build`, `npm run test -- --passWithNoTests`, and `npm run build:check-size` all passing.
+  - PHPCS targeted check on changed includes files: no new errors (pre-existing warning remains in `includes/class-wp-cipher-core.php` for unused `$from_version`).
+
+**Feasibility:** High (incremental, plugin-local hooks; moderate compatibility testing required).
+
+**Pros:**
+- Fast security win with very low setup friction.
+- Clear value proposition for all tiers.
+- Good default baseline for non-technical users.
+
+**Cons/Risks:**
+- Some legitimate integrations can break if XML-RPC is disabled without exceptions.
+- Overly strict enumeration blocking can conflict with some themes/plugins.
+- Requires careful defaults + clear rollback to minimize support load.
+
+---
+
+### Week 14(c) — Advanced Hardening Policy Controls (Growth/Scale)
+
+**Goal:** Provide granular policy controls and exceptions for agencies/power users on Growth and Scale while keeping Starter on one-click baseline mode.
+
+| # | Task | Dependencies | Est. Hours | Status |
+|---|------|-------------|-----------|--------|
+| 14c.1 | Add feature gate for advanced hardening controls (`hardening_advanced_policy`) in license manager | 6.3 | 1h | ⬜ |
+| 14c.2 | XML-RPC policy modes (`disabled`, `allow_jetpack`, `allowlist_only`) with deterministic precedence | 14b.2, 14c.1 | 4h | ⬜ |
+| 14c.3 | Enumeration policy controls (query param block, author archive rules, REST users policy) | 14b.2, 14c.1 | 4h | ⬜ |
+| 14c.4 | Exception management (IP/route/plugin allowlists, temporary bypass windows) | 14c.2, 14c.3 | 4h | ⬜ |
+| 14c.5 | Network policy inheritance for multisite (network default + per-site override in Scale) | 11.3, 14c.4 | 3h | ⬜ |
+| 14c.6 | Admin UX for advanced controls + audit logging of policy hits and overrides | 14c.4 | 3h | ⬜ |
+| 14c.7 | Integration tests for compatibility policies and precedence conflicts | 14c.2-14c.6 | 4h | ⬜ |
+
+**Tier Mapping:**
+- Starter: one-click baseline hardening only.
+- Growth: baseline + advanced policy controls (single-site and limited multisite policy scope).
+- Scale: baseline + full advanced policies + network-wide policy orchestration/overrides.
+
+**Feasibility:** Medium (policy complexity and compatibility matrix are the main effort drivers).
+
+**Pros:**
+- Reduces false positives and support churn for complex customer stacks.
+- Strong upsell path from Starter to Growth/Scale.
+- Better fit for agencies managing mixed plugin/theme environments.
+
+**Cons/Risks:**
+- Larger settings surface area increases UX and QA complexity.
+- More policy combinations require stronger automated test coverage.
+- Misconfiguration risk increases without sensible presets and safe defaults.
+
+---
+
 ## Phase 7: WordPress.org Submission (Week 15)
 
 ### Week 15 — Submission Preparation

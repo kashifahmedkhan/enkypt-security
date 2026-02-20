@@ -13,6 +13,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { HardeningCard } from '@/components/HardeningCard';
 import { FileIntegrityCard } from '@/components/FileIntegrityCard';
 import { MalwareScanner } from '@/components/MalwareScanner';
 import { Firewall } from '@/components/Firewall';
@@ -22,6 +23,11 @@ import { CountryBlocking } from '@/components/CountryBlocking';
 import { useUserStore } from '@/stores/userStore';
 
 const protectionTabs = [
+	{
+		id: 'hardening',
+		label: 'Hardening',
+		icon: <Shield className="h-4 w-4" />,
+	},
 	{
 		id: 'file-integrity',
 		label: 'File Integrity',
@@ -111,7 +117,7 @@ export const Protection: React.FC = () => {
 			return hashTab;
 		}
 
-		return 'file-integrity';
+		return 'hardening';
 	};
 
 	const [activeTab, setActiveTab] = useState(getInitialTab);
@@ -138,6 +144,8 @@ export const Protection: React.FC = () => {
 				activeTab={activeTab}
 				onChange={setActiveTab}
 			/>
+
+			{activeTab === 'hardening' && <HardeningCard />}
 
 			{activeTab === 'file-integrity' && (
 				<Card

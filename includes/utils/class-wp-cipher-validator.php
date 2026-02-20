@@ -106,6 +106,10 @@ class WP_Cipher_Validator {
 			'reports_enabled',
 			'white_label_enabled',
 			'debug_mode',
+			'hardening_enabled',
+			'hardening_disable_xmlrpc',
+			'hardening_hide_wp_version',
+			'hardening_block_user_enumeration',
 		);
 
 		$integer_keys = array(
@@ -152,6 +156,11 @@ class WP_Cipher_Validator {
 			return is_array( $value )
 				? array_map( 'sanitize_text_field', $value )
 				: array();
+		}
+
+		if ( 'hardening_profile' === $key ) {
+			$profile = sanitize_key( (string) $value );
+			return in_array( $profile, array( 'baseline' ), true ) ? $profile : 'baseline';
 		}
 
 		return sanitize_text_field( (string) $value );
