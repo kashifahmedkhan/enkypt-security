@@ -118,6 +118,7 @@ class Settings_Endpoint {
 	/**
 	 * Get all settings.
 	 *
+	 * @param \WP_REST_Request $request Request object.
 	 * @return \WP_REST_Response Settings response.
 	 */
 	public function get_settings( \WP_REST_Request $request ): \WP_REST_Response {
