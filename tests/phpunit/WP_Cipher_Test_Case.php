@@ -1,0 +1,27 @@
+<?php
+/**
+ * Base PHPUnit test case for WP Cipher.
+ */
+
+declare( strict_types=1 );
+
+namespace WP_Cipher\Tests\PHPUnit;
+
+use PHPUnit\Framework\TestCase;
+
+abstract class WP_Cipher_Test_Case extends TestCase {
+	protected function setUp(): void {
+		parent::setUp();
+		\wpcipher_test_reset_env();
+	}
+
+	/**
+	 * @param mixed $value
+	 */
+	protected function assertWpError( $value, string $expected_code = '' ): void {
+		$this->assertInstanceOf( \WP_Error::class, $value );
+		if ( '' !== $expected_code ) {
+			$this->assertSame( $expected_code, $value->get_error_code() );
+		}
+	}
+}

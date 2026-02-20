@@ -41,6 +41,7 @@ class WP_Cipher_Settings {
 	/**
 	 * Get all settings with defaults applied.
 	 *
+	 * @param string $scope Settings scope ('site' or 'network').
 	 * @return array<string, mixed> Plugin settings.
 	 */
 	public function get_all( string $scope = 'site' ): array {
@@ -58,6 +59,7 @@ class WP_Cipher_Settings {
 	 *
 	 * @param string $key     Setting key.
 	 * @param mixed  $default Default value if not set.
+	 * @param string $scope   Settings scope ('site' or 'network').
 	 * @return mixed Setting value.
 	 */
 	public function get( string $key, $default = null, string $scope = 'site' ) {
@@ -75,6 +77,7 @@ class WP_Cipher_Settings {
 	 *
 	 * @param string $key   Setting key.
 	 * @param mixed  $value Setting value.
+	 * @param string $scope Settings scope ('site' or 'network').
 	 * @return bool True on success.
 	 */
 	public function update( string $key, $value, string $scope = 'site' ): bool {
@@ -88,6 +91,7 @@ class WP_Cipher_Settings {
 	 * Update multiple settings at once.
 	 *
 	 * @param array<string, mixed> $values Key-value pairs to update.
+	 * @param string               $scope  Settings scope ('site' or 'network').
 	 * @return bool True on success.
 	 */
 	public function update_many( array $values, string $scope = 'site' ): bool {

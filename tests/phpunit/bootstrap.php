@@ -1,0 +1,1033 @@
+<?php
+/**
+ * PHPUnit bootstrap for WP Cipher tests.
+ */
+
+declare( strict_types=1 );
+
+if ( ! defined( 'ABSPATH' ) ) {
+	$wpcipher_tmp_root = realpath( sys_get_temp_dir() );
+	if ( false === $wpcipher_tmp_root ) {
+		$wpcipher_tmp_root = sys_get_temp_dir();
+	}
+
+	define( 'ABSPATH', rtrim( str_replace( '\\', '/', $wpcipher_tmp_root ), '/\\' ) . '/wpcipher-test-site/' );
+}
+
+if ( ! defined( 'WP_CONTENT_DIR' ) ) {
+	define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
+}
+
+if ( ! defined( 'WPCIPHER_PLUGIN_DIR' ) ) {
+	define( 'WPCIPHER_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
+}
+
+if ( ! defined( 'WPCIPHER_PLUGIN_FILE' ) ) {
+	define( 'WPCIPHER_PLUGIN_FILE', WPCIPHER_PLUGIN_DIR . 'wp-cipher.php' );
+}
+
+if ( ! defined( 'WPCIPHER_DB_PREFIX' ) ) {
+	define( 'WPCIPHER_DB_PREFIX', 'wpcipher_security_' );
+}
+
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}
+
+if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
+	define( 'HOUR_IN_SECONDS', 3600 );
+}
+
+if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
+	define( 'MINUTE_IN_SECONDS', 60 );
+}
+
+if ( ! defined( 'COOKIEPATH' ) ) {
+	define( 'COOKIEPATH', '/' );
+}
+
+if ( ! defined( 'COOKIE_DOMAIN' ) ) {
+	define( 'COOKIE_DOMAIN', '' );
+}
+
+if ( ! defined( 'ARRAY_A' ) ) {
+	define( 'ARRAY_A', 'ARRAY_A' );
+}
+
+if ( ! defined( 'OBJECT' ) ) {
+	define( 'OBJECT', 'OBJECT' );
+}
+
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		private string $code;
+		private string $message;
+
+		public function __construct( string $code = '', string $message = '' ) {
+			$this->code    = $code;
+			$this->message = $message;
+		}
+
+		public function get_error_code(): string {
+			return $this->code;
+		}
+
+		public function get_error_message(): string {
+			return $this->message;
+		}
+	}
+}
+
+if ( ! class_exists( 'WP_User' ) ) {
+	class WP_User {
+		public int $ID;
+		public string $user_login;
+		public string $user_email;
+		public array $roles;
+
+		public function __construct( int $id = 0, string $login = '', string $email = '', array $roles = array() ) {
+			$this->ID         = $id;
+			$this->user_login = $login;
+			$this->user_email = $email;
+			$this->roles      = $roles;
+		}
+
+		public function exists(): bool {
+			return $this->ID > 0;
+		}
+	}
+}
+
+if ( ! class_exists( 'WPCipher_Test_WPDB' ) ) {
+	class WPCipher_Test_WPDB {
+		public string $prefix = 'wp_';
+		public int $insert_id = 0;
+
+		/**
+		 * @var array<string, array<int, array<string, mixed>>>
+		 */
+		public array $tables = array();
+
+		/**
+		 * @var array<string, array<string, mixed>>
+		 */
+		public array $query_overrides = array(
+			'get_var'     => array(),
+			'get_row'     => array(),
+			'get_results' => array(),
+		);
+
+		public function reset(): void {
+			$this->insert_id       = 0;
+			$this->tables          = array();
+			$this->query_overrides = array(
+				'get_var'     => array(),
+				'get_row'     => array(),
+				'get_results' => array(),
+			);
+		}
+
+		public function prepare( string $query, ...$args ): string {
+			if ( 1 === count( $args ) && is_array( $args[0] ) ) {
+				$args = $args[0];
+			}
+
+			$index = 0;
+			return (string) preg_replace_callback(
+				'/%[ds]/',
+				static function ( array $matches ) use ( &$args, &$index ) {
+					$value = $args[ $index ] ?? '';
+					++$index;
+
+					if ( '%d' === $matches[0] ) {
+						return (string) (int) $value;
+					}
+
+					return "'" . addslashes( (string) $value ) . "'";
+				},
+				$query
+			);
+		}
+
+		/**
+		 * @param array<string, mixed> $data
+		 * @param array<string, mixed> $where
+		 */
+		private function row_matches( array $row, array $where ): bool {
+			foreach ( $where as $key => $expected ) {
+				if ( ! array_key_exists( $key, $row ) ) {
+					return false;
+				}
+
+				if ( (string) $row[ $key ] !== (string) $expected ) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/**
+		 * @param string $method
+		 * @return mixed
+		 */
+		private function maybe_override( string $method, string $query ) {
+			$overrides = $this->query_overrides[ $method ] ?? array();
+			foreach ( $overrides as $pattern => $result ) {
+				$matched = false;
+
+				if ( '' !== $pattern && '/' === $pattern[0] ) {
+					$matched = 1 === preg_match( $pattern, $query );
+				} else {
+					$matched = false !== strpos( $query, $pattern );
+				}
+
+				if ( $matched ) {
+					if ( is_callable( $result ) ) {
+						return $result( $query, $this );
+					}
+
+					return $result;
+				}
+			}
+
+			return null;
+		}
+
+		public function insert( string $table, array $data, array $format = array() ): int {
+			if ( ! isset( $this->tables[ $table ] ) ) {
+				$this->tables[ $table ] = array();
+			}
+
+			if ( ! isset( $data['id'] ) ) {
+				++$this->insert_id;
+				$data['id'] = $this->insert_id;
+			} else {
+				$this->insert_id = (int) $data['id'];
+			}
+
+			$this->tables[ $table ][] = $data;
+			return 1;
+		}
+
+		public function update( string $table, array $data, array $where, array $format = array(), array $where_format = array() ): int {
+			if ( ! isset( $this->tables[ $table ] ) ) {
+				return 0;
+			}
+
+			$updated = 0;
+			foreach ( $this->tables[ $table ] as $index => $row ) {
+				if ( ! $this->row_matches( $row, $where ) ) {
+					continue;
+				}
+
+				$this->tables[ $table ][ $index ] = array_merge( $row, $data );
+				++$updated;
+			}
+
+			return $updated;
+		}
+
+		public function delete( string $table, array $where, array $where_format = array() ): int {
+			if ( ! isset( $this->tables[ $table ] ) ) {
+				return 0;
+			}
+
+			$deleted = 0;
+			$kept    = array();
+
+			foreach ( $this->tables[ $table ] as $row ) {
+				if ( $this->row_matches( $row, $where ) ) {
+					++$deleted;
+					continue;
+				}
+
+				$kept[] = $row;
+			}
+
+			$this->tables[ $table ] = $kept;
+			return $deleted;
+		}
+
+		/**
+		 * @return mixed
+		 */
+		public function get_var( string $query ) {
+			$override = $this->maybe_override( 'get_var', $query );
+			if ( null !== $override ) {
+				return $override;
+			}
+
+			if ( preg_match( '/SELECT\s+id\s+FROM\s+([\w_]+)\s+WHERE\s+user_id\s*=\s*(\d+)/i', $query, $matches ) ) {
+				$table   = $matches[1];
+				$user_id = (int) $matches[2];
+				$rows    = $this->tables[ $table ] ?? array();
+
+				foreach ( $rows as $row ) {
+					if ( (int) ( $row['user_id'] ?? 0 ) === $user_id ) {
+						return $row['id'] ?? null;
+					}
+				}
+
+				return null;
+			}
+
+			if ( preg_match( '/SELECT\s+COUNT\(\*\)\s+FROM\s+([\w_]+)/i', $query, $matches ) ) {
+				$table = $matches[1];
+				$rows  = $this->tables[ $table ] ?? array();
+
+				if ( preg_match( '/WHERE\s+(.+)$/i', $query, $where_matches ) ) {
+					$where = preg_replace( '/\s+ORDER\s+BY.+$/i', '', $where_matches[1] );
+					$where = preg_replace( '/\s+LIMIT.+$/i', '', $where ?? '' );
+					$rows  = array_filter(
+						$rows,
+						function ( array $row ) use ( $where ): bool {
+							$clauses = preg_split( '/\s+AND\s+/i', (string) $where ) ?: array();
+
+							foreach ( $clauses as $clause ) {
+								$clause = trim( (string) $clause );
+
+								if ( preg_match( '/([\w_]+)\s*=\s*\'([^\']*)\'/i', $clause, $m ) ) {
+									if ( (string) ( $row[ $m[1] ] ?? '' ) !== (string) $m[2] ) {
+										return false;
+									}
+									continue;
+								}
+
+								if ( preg_match( '/([\w_]+)\s*=\s*(\d+)/i', $clause, $m ) ) {
+									if ( (int) ( $row[ $m[1] ] ?? 0 ) !== (int) $m[2] ) {
+										return false;
+									}
+									continue;
+								}
+
+								if ( preg_match( '/([\w_]+)\s+IN\s*\((.+)\)/i', $clause, $m ) ) {
+									$values = array_map(
+										static fn( string $v ): string => trim( trim( $v ), "'\"" ),
+										explode( ',', $m[2] )
+									);
+
+									if ( ! in_array( (string) ( $row[ $m[1] ] ?? '' ), $values, true ) ) {
+										return false;
+									}
+								}
+							}
+
+							return true;
+						}
+					);
+				}
+
+				return count( $rows );
+			}
+
+			return null;
+		}
+
+		/**
+		 * @return mixed
+		 */
+		public function get_row( string $query, string $output = OBJECT ) {
+			$override = $this->maybe_override( 'get_row', $query );
+			if ( null !== $override ) {
+				return $override;
+			}
+
+			if ( ! preg_match( '/FROM\s+([\w_]+)\s+WHERE\s+(.+)$/i', $query, $matches ) ) {
+				return null;
+			}
+
+			$table = $matches[1];
+			$where = preg_replace( '/\s+ORDER\s+BY.+$/i', '', $matches[2] );
+			$where = preg_replace( '/\s+LIMIT.+$/i', '', $where ?? '' );
+			$rows  = $this->tables[ $table ] ?? array();
+
+			foreach ( $rows as $row ) {
+				$ok      = true;
+				$clauses = preg_split( '/\s+AND\s+/i', (string) $where ) ?: array();
+				foreach ( $clauses as $clause ) {
+					$clause = trim( (string) $clause );
+
+					if ( preg_match( '/([\w_]+)\s*=\s*(\d+)/i', $clause, $m ) ) {
+						if ( (int) ( $row[ $m[1] ] ?? 0 ) !== (int) $m[2] ) {
+							$ok = false;
+							break;
+						}
+						continue;
+					}
+
+					if ( preg_match( '/([\w_]+)\s*=\s*\'([^\']*)\'/i', $clause, $m ) ) {
+						if ( (string) ( $row[ $m[1] ] ?? '' ) !== (string) $m[2] ) {
+							$ok = false;
+							break;
+						}
+					}
+				}
+
+				if ( ! $ok ) {
+					continue;
+				}
+
+				if ( ARRAY_A === $output ) {
+					return $row;
+				}
+
+				return (object) $row;
+			}
+
+			return null;
+		}
+
+		/**
+		 * @return array<int, mixed>
+		 */
+		public function get_results( string $query, string $output = OBJECT ): array {
+			$override = $this->maybe_override( 'get_results', $query );
+			if ( null !== $override ) {
+				return (array) $override;
+			}
+
+			if ( ! preg_match( '/FROM\s+([\w_]+)/i', $query, $matches ) ) {
+				return array();
+			}
+
+			$table = $matches[1];
+			$rows  = $this->tables[ $table ] ?? array();
+
+			if ( ARRAY_A === $output ) {
+				return array_values( $rows );
+			}
+
+			return array_map( static fn( array $row ) => (object) $row, array_values( $rows ) );
+		}
+
+		public function query( string $query ): int {
+			if ( preg_match( '/TRUNCATE\s+TABLE\s+([\w_]+)/i', $query, $matches ) ) {
+				$this->tables[ $matches[1] ] = array();
+				return 1;
+			}
+
+			return 0;
+		}
+	}
+}
+
+if ( ! function_exists( 'wpcipher_test_rrmdir' ) ) {
+	function wpcipher_test_rrmdir( string $dir ): void {
+		if ( ! is_dir( $dir ) ) {
+			return;
+		}
+
+		$items = scandir( $dir );
+		if ( ! is_array( $items ) ) {
+			return;
+		}
+
+		foreach ( $items as $item ) {
+			if ( '.' === $item || '..' === $item ) {
+				continue;
+			}
+
+			$path = $dir . DIRECTORY_SEPARATOR . $item;
+			if ( is_dir( $path ) ) {
+				wpcipher_test_rrmdir( $path );
+			} else {
+				@unlink( $path );
+			}
+		}
+
+		@rmdir( $dir );
+	}
+}
+
+if ( ! function_exists( 'wpcipher_test_reset_env' ) ) {
+	function wpcipher_test_reset_env(): void {
+		global $wpdb, $wp_version;
+
+		if ( ! $wpdb instanceof WPCipher_Test_WPDB ) {
+			$wpdb = new WPCipher_Test_WPDB();
+		} else {
+			$wpdb->reset();
+		}
+
+		$wp_version = '6.5.0';
+
+		$GLOBALS['wpcipher_test_options']           = array(
+			'siteurl'     => 'https://example.test',
+			'admin_email' => 'admin@example.test',
+		);
+		$GLOBALS['wpcipher_test_transients']        = array();
+		$GLOBALS['wpcipher_test_site_transients']   = array();
+		$GLOBALS['wpcipher_test_filters']           = array();
+		$GLOBALS['wpcipher_test_mail']              = array();
+		$GLOBALS['wpcipher_test_remote_post']       = null;
+		$GLOBALS['wpcipher_test_is_ssl']            = true;
+		$GLOBALS['wpcipher_test_is_multisite']      = false;
+		$GLOBALS['wpcipher_test_sites']             = array( 1 );
+		$GLOBALS['wpcipher_test_current_user_id']   = 1;
+		$GLOBALS['wpcipher_test_capabilities']      = array();
+		$GLOBALS['wpcipher_test_last_redirect']     = null;
+		$GLOBALS['wpcipher_test_scheduled_events']  = array();
+		$GLOBALS['wpcipher_test_bloginfo']          = array(
+			'name'    => 'WP Cipher Test Site',
+			'version' => $wp_version,
+		);
+		$GLOBALS['wpcipher_test_users_by_id']       = array(
+			1 => new WP_User( 1, 'admin', 'admin@example.test', array( 'administrator' ) ),
+		);
+		$GLOBALS['wpcipher_test_users_by_login']    = array(
+			'admin' => $GLOBALS['wpcipher_test_users_by_id'][1],
+		);
+
+		$_SERVER = array(
+			'REMOTE_ADDR'     => '127.0.0.1',
+			'REQUEST_URI'     => '/',
+			'REQUEST_METHOD'  => 'GET',
+			'HTTP_USER_AGENT' => 'PHPUnit',
+		);
+		$_GET    = array();
+		$_POST   = array();
+		$_COOKIE = array();
+
+		wpcipher_test_rrmdir( ABSPATH );
+
+		@mkdir( ABSPATH, 0777, true );
+		@mkdir( WP_CONTENT_DIR, 0777, true );
+		@mkdir( WP_CONTENT_DIR . '/plugins', 0777, true );
+		@mkdir( WP_CONTENT_DIR . '/themes', 0777, true );
+		@mkdir( WP_CONTENT_DIR . '/uploads', 0777, true );
+		@mkdir( ABSPATH . 'wp-admin', 0777, true );
+		@mkdir( ABSPATH . 'wp-includes', 0777, true );
+
+		if ( ! file_exists( ABSPATH . 'wp-config.php' ) ) {
+			file_put_contents( ABSPATH . 'wp-config.php', "<?php\n" );
+		}
+
+		if ( ! file_exists( ABSPATH . '.htaccess' ) ) {
+			file_put_contents( ABSPATH . '.htaccess', "# test\n" );
+		}
+	}
+}
+
+if ( ! function_exists( '__' ) ) {
+	function __( string $text, string $domain = '' ): string {
+		return $text;
+	}
+}
+
+if ( ! function_exists( 'apply_filters' ) ) {
+	/**
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	function apply_filters( string $hook_name, $value ) {
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'add_filter' ) ) {
+	/**
+	 * @param callable|array|string $callback
+	 */
+	function add_filter( string $hook_name, $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		$GLOBALS['wpcipher_test_filters'][ $hook_name ][] = $callback;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'remove_filter' ) ) {
+	/**
+	 * @param callable|array|string $callback
+	 */
+	function remove_filter( string $hook_name, $callback, int $priority = 10 ): bool {
+		return true;
+	}
+}
+
+if ( ! function_exists( 'add_action' ) ) {
+	/**
+	 * @param callable|array|string $callback
+	 */
+	function add_action( string $hook_name, $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		return add_filter( $hook_name, $callback, $priority, $accepted_args );
+	}
+}
+
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	/**
+	 * @param mixed $str
+	 */
+	function sanitize_text_field( $str ): string {
+		return trim( preg_replace( '/[\x00-\x1F\x7F]/', '', (string) $str ) ?? '' );
+	}
+}
+
+if ( ! function_exists( 'sanitize_user' ) ) {
+	function sanitize_user( string $username ): string {
+		return preg_replace( '/[^a-zA-Z0-9_\-\.]/', '', $username ) ?? '';
+	}
+}
+
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( string $key ): string {
+		return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '', $key ) ?? '' );
+	}
+}
+
+if ( ! function_exists( 'wp_unslash' ) ) {
+	/**
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	function wp_unslash( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( 'wp_unslash', $value );
+		}
+
+		return stripslashes( (string) $value );
+	}
+}
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	/**
+	 * @param mixed $value
+	 */
+	function wp_json_encode( $value ): string {
+		return (string) json_encode( $value );
+	}
+}
+
+if ( ! function_exists( 'wp_parse_args' ) ) {
+	/**
+	 * @param mixed $args
+	 */
+	function wp_parse_args( $args, array $defaults = array() ): array {
+		if ( is_array( $args ) ) {
+			return array_merge( $defaults, $args );
+		}
+
+		return $defaults;
+	}
+}
+
+if ( ! function_exists( 'wp_normalize_path' ) ) {
+	function wp_normalize_path( string $path ): string {
+		return str_replace( '\\', '/', $path );
+	}
+}
+
+if ( ! function_exists( 'untrailingslashit' ) ) {
+	function untrailingslashit( string $path ): string {
+		return rtrim( $path, '/\\' );
+	}
+}
+
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( string $path = '' ): string {
+		$base = 'https://example.test';
+		if ( '' === $path ) {
+			return $base;
+		}
+
+		return $base . '/' . ltrim( $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'admin_url' ) ) {
+	function admin_url( string $path = '' ): string {
+		$base = 'https://example.test/wp-admin/';
+		return $base . ltrim( $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'get_site_url' ) ) {
+	function get_site_url(): string {
+		return 'https://example.test';
+	}
+}
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	/**
+	 * @return mixed
+	 */
+	function wp_parse_url( string $url, int $component = -1 ) {
+		return parse_url( $url, $component );
+	}
+}
+
+if ( ! function_exists( 'get_option' ) ) {
+	/**
+	 * @param mixed $default
+	 * @return mixed
+	 */
+	function get_option( string $option, $default = false ) {
+		return $GLOBALS['wpcipher_test_options'][ $option ] ?? $default;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	/**
+	 * @param mixed $value
+	 */
+	function update_option( string $option, $value, bool $autoload = true ): bool {
+		$GLOBALS['wpcipher_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_option' ) ) {
+	function delete_option( string $option ): bool {
+		unset( $GLOBALS['wpcipher_test_options'][ $option ] );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_transient' ) ) {
+	/**
+	 * @return mixed
+	 */
+	function get_transient( string $key ) {
+		return $GLOBALS['wpcipher_test_transients'][ $key ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'set_transient' ) ) {
+	/**
+	 * @param mixed $value
+	 */
+	function set_transient( string $key, $value, int $expiration = 0 ): bool {
+		$GLOBALS['wpcipher_test_transients'][ $key ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_transient' ) ) {
+	function delete_transient( string $key ): bool {
+		unset( $GLOBALS['wpcipher_test_transients'][ $key ] );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_site_transient' ) ) {
+	/**
+	 * @return mixed
+	 */
+	function get_site_transient( string $key ) {
+		return $GLOBALS['wpcipher_test_site_transients'][ $key ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'set_site_transient' ) ) {
+	/**
+	 * @param mixed $value
+	 */
+	function set_site_transient( string $key, $value, int $expiration = 0 ): bool {
+		$GLOBALS['wpcipher_test_site_transients'][ $key ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'is_wp_error' ) ) {
+	/**
+	 * @param mixed $thing
+	 */
+	function is_wp_error( $thing ): bool {
+		return $thing instanceof WP_Error;
+	}
+}
+
+if ( ! function_exists( 'wp_remote_post' ) ) {
+	/**
+	 * @param array<string, mixed> $args
+	 * @return array<string, mixed>|WP_Error
+	 */
+	function wp_remote_post( string $url, array $args = array() ) {
+		$handler = $GLOBALS['wpcipher_test_remote_post'] ?? null;
+		if ( is_callable( $handler ) ) {
+			return $handler( $url, $args );
+		}
+
+		return array(
+			'response' => array( 'code' => 200 ),
+			'body'     => '{}',
+		);
+	}
+}
+
+if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) {
+	/**
+	 * @param array<string, mixed> $response
+	 */
+	function wp_remote_retrieve_response_code( array $response ): int {
+		return (int) ( $response['response']['code'] ?? 0 );
+	}
+}
+
+if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
+	/**
+	 * @param array<string, mixed> $response
+	 */
+	function wp_remote_retrieve_body( array $response ): string {
+		return (string) ( $response['body'] ?? '' );
+	}
+}
+
+if ( ! function_exists( 'current_time' ) ) {
+	function current_time( string $type = 'mysql' ): string {
+		if ( 'mysql' === $type ) {
+			return gmdate( 'Y-m-d H:i:s' );
+		}
+
+		return (string) time();
+	}
+}
+
+if ( ! function_exists( 'is_ssl' ) ) {
+	function is_ssl(): bool {
+		return (bool) ( $GLOBALS['wpcipher_test_is_ssl'] ?? false );
+	}
+}
+
+if ( ! function_exists( 'get_bloginfo' ) ) {
+	function get_bloginfo( string $show = '' ): string {
+		return (string) ( $GLOBALS['wpcipher_test_bloginfo'][ $show ] ?? '' );
+	}
+}
+
+if ( ! function_exists( 'get_user_by' ) ) {
+	/**
+	 * @return WP_User|false
+	 */
+	function get_user_by( string $field, $value ) {
+		if ( 'id' === $field ) {
+			return $GLOBALS['wpcipher_test_users_by_id'][ (int) $value ] ?? false;
+		}
+
+		if ( 'login' === $field ) {
+			return $GLOBALS['wpcipher_test_users_by_login'][ (string) $value ] ?? false;
+		}
+
+		return false;
+	}
+}
+
+if ( ! function_exists( 'current_user_can' ) ) {
+	function current_user_can( string $capability ): bool {
+		return (bool) ( $GLOBALS['wpcipher_test_capabilities'][ $capability ] ?? false );
+	}
+}
+
+if ( ! function_exists( 'get_current_user_id' ) ) {
+	function get_current_user_id(): int {
+		return (int) ( $GLOBALS['wpcipher_test_current_user_id'] ?? 0 );
+	}
+}
+
+if ( ! function_exists( 'wp_get_current_user' ) ) {
+	function wp_get_current_user(): WP_User {
+		$user_id = get_current_user_id();
+		return $GLOBALS['wpcipher_test_users_by_id'][ $user_id ] ?? new WP_User();
+	}
+}
+
+if ( ! function_exists( 'is_multisite' ) ) {
+	function is_multisite(): bool {
+		return (bool) ( $GLOBALS['wpcipher_test_is_multisite'] ?? false );
+	}
+}
+
+if ( ! function_exists( 'get_sites' ) ) {
+	/**
+	 * @param array<string, mixed> $args
+	 * @return array<int, int>
+	 */
+	function get_sites( array $args = array() ): array {
+		return (array) ( $GLOBALS['wpcipher_test_sites'] ?? array() );
+	}
+}
+
+if ( ! function_exists( 'status_header' ) ) {
+	function status_header( int $code ): void {
+		// No-op in tests.
+	}
+}
+
+if ( ! function_exists( 'nocache_headers' ) ) {
+	function nocache_headers(): void {
+		// No-op in tests.
+	}
+}
+
+if ( ! function_exists( 'esc_html' ) ) {
+	function esc_html( string $text ): string {
+		return $text;
+	}
+}
+
+if ( ! function_exists( 'esc_url' ) ) {
+	function esc_url( string $url ): string {
+		return $url;
+	}
+}
+
+if ( ! function_exists( 'esc_attr' ) ) {
+	function esc_attr( string $text ): string {
+		return $text;
+	}
+}
+
+if ( ! function_exists( 'add_query_arg' ) ) {
+	/**
+	 * @param array<string, mixed>|string $key
+	 */
+	function add_query_arg( $key, $value = '', string $url = '' ): string {
+		if ( '' === $url ) {
+			$url = 'https://example.test/wp-login.php';
+		}
+
+		$params = array();
+		if ( is_array( $key ) ) {
+			$params = $key;
+		} else {
+			$params[ (string) $key ] = $value;
+		}
+
+		$query = http_build_query( $params );
+		$join  = false === strpos( $url, '?' ) ? '?' : '&';
+		return $url . $join . $query;
+	}
+}
+
+if ( ! function_exists( 'wp_login_url' ) ) {
+	function wp_login_url(): string {
+		return 'https://example.test/wp-login.php';
+	}
+}
+
+if ( ! function_exists( 'wp_safe_redirect' ) ) {
+	function wp_safe_redirect( string $location ): void {
+		$GLOBALS['wpcipher_test_last_redirect'] = $location;
+	}
+}
+
+if ( ! function_exists( 'wp_set_auth_cookie' ) ) {
+	function wp_set_auth_cookie( int $user_id ): void {
+		// No-op in tests.
+	}
+}
+
+if ( ! function_exists( 'wp_generate_password' ) ) {
+	function wp_generate_password( int $length = 12, bool $special_chars = true ): string {
+		$bytes = random_bytes( (int) ceil( $length / 2 ) );
+		return substr( bin2hex( $bytes ), 0, $length );
+	}
+}
+
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+	function wp_verify_nonce( string $nonce, string $action ): bool {
+		return 'valid' === $nonce;
+	}
+}
+
+if ( ! function_exists( 'wp_create_nonce' ) ) {
+	function wp_create_nonce( string $action ): string {
+		return 'valid';
+	}
+}
+
+if ( ! function_exists( 'login_header' ) ) {
+	function login_header( string $title = '', string $message = '', $wp_error = null ): void {
+		// No-op in tests.
+	}
+}
+
+if ( ! function_exists( 'login_footer' ) ) {
+	function login_footer( string $input_id = '' ): void {
+		// No-op in tests.
+	}
+}
+
+if ( ! function_exists( 'plugins_url' ) ) {
+	function plugins_url( string $path = '', string $plugin = '' ): string {
+		return 'https://example.test/wp-content/plugins/wp-cipher/' . ltrim( $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'is_email' ) ) {
+	function is_email( string $email ): bool {
+		return false !== filter_var( $email, FILTER_VALIDATE_EMAIL );
+	}
+}
+
+if ( ! function_exists( 'wp_mail' ) ) {
+	function wp_mail( string $to, string $subject, string $message ): bool {
+		$GLOBALS['wpcipher_test_mail'][] = array(
+			'to'      => $to,
+			'subject' => $subject,
+			'body'    => $message,
+		);
+		return true;
+	}
+}
+
+if ( ! function_exists( 'wp_mkdir_p' ) ) {
+	function wp_mkdir_p( string $target ): bool {
+		return @mkdir( $target, 0777, true ) || is_dir( $target );
+	}
+}
+
+if ( ! function_exists( 'wp_schedule_single_event' ) ) {
+	/**
+	 * @param array<int, mixed> $args
+	 */
+	function wp_schedule_single_event( int $timestamp, string $hook, array $args = array() ): bool {
+		$GLOBALS['wpcipher_test_scheduled_events'][] = array(
+			'timestamp' => $timestamp,
+			'hook'      => $hook,
+			'args'      => $args,
+		);
+		return true;
+	}
+}
+
+if ( ! function_exists( 'wp_next_scheduled' ) ) {
+	/**
+	 * @param array<int, mixed> $args
+	 */
+	function wp_next_scheduled( string $hook, array $args = array() ) {
+		foreach ( (array) $GLOBALS['wpcipher_test_scheduled_events'] as $event ) {
+			if ( $event['hook'] === $hook ) {
+				return (int) $event['timestamp'];
+			}
+		}
+
+		return false;
+	}
+}
+
+if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
+	/**
+	 * @param array<int, mixed> $args
+	 */
+	function wp_clear_scheduled_hook( string $hook, array $args = array() ): int {
+		$remaining = array();
+		$removed   = 0;
+
+		foreach ( (array) $GLOBALS['wpcipher_test_scheduled_events'] as $event ) {
+			if ( $event['hook'] === $hook ) {
+				++$removed;
+				continue;
+			}
+
+			$remaining[] = $event;
+		}
+
+		$GLOBALS['wpcipher_test_scheduled_events'] = $remaining;
+		return $removed;
+	}
+}
+
+require dirname( __DIR__, 2 ) . '/vendor/autoload.php';
+require __DIR__ . '/WP_Cipher_Test_Case.php';
+
+wpcipher_test_reset_env();

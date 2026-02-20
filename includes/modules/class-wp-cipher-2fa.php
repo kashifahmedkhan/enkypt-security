@@ -426,7 +426,8 @@ class WP_Cipher_2FA {
 			return false;
 		}
 
-		$code = preg_replace( '/\s+/', '', $code );
+		// Normalize user input so backup codes work with or without separators.
+		$code = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', $code ) );
 
 		// Try TOTP code first.
 		$totp = TOTP::createFromSecret( $row['secret_key'] );

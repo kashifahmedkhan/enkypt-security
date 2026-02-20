@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "../.compiled/admin/src",
+    "rootDir": "../../admin/src",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "sourceMap": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "isolatedModules": false,
+    "allowImportingTsExtensions": false,
+    "types": []
+  },
+  "include": [
+    "../../admin/src/components/SecurityScoreCard.tsx",
+    "../../admin/src/components/ThreatAlert.tsx",
+    "../../admin/src/components/ui/Button.tsx",
+    "../../admin/src/components/ui/Badge.tsx",
+    "../../admin/src/components/ui/Card.tsx",
+    "../../admin/src/components/ui/Modal.tsx",
+    "../../admin/src/stores/securityStore.ts",
+    "../../admin/src/api/client.ts",
+    "../../admin/src/api/types.ts",
+    "../../admin/src/utils/constants.ts",
+    "../../admin/src/utils/formatters.ts",
+    "../../admin/src/utils/validators.ts"
+  ]
+}

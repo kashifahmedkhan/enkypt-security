@@ -11,9 +11,10 @@
     "lint:fix": "eslint --config config/eslintrc.js admin/src --ext .ts,.tsx --fix",
     "type-check": "tsc --noEmit",
     "format": "prettier --config config/prettierrc.json --write \"admin/src/**/*.{ts,tsx,css}\"",
-    "test": "jest --passWithNoTests",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage --passWithNoTests"
+    "test:prepare": "rm -rf tests/.compiled && tsc -p tests/jest/tsconfig.build.json",
+    "test": "npm run test:prepare && jest --config tests/jest/jest.config.cjs",
+    "test:watch": "npm run test:prepare && jest --config tests/jest/jest.config.cjs --watch",
+    "test:coverage": "npm run test:prepare && jest --config tests/jest/jest.config.cjs --coverage"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",
