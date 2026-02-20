@@ -9,7 +9,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 use OTPHP\TOTP;
 use WP_Cipher\Utils\WP_Cipher_Crypto;
 use WP_Cipher\Utils\WP_Cipher_Logger;
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- 2FA records are stored in a dedicated plugin table.
 
 /**
  * Class WP_Cipher_2FA
@@ -102,16 +104,7 @@ class WP_Cipher_2FA {
 		$token = wp_generate_password( 32, false );
 		set_transient( self::PENDING_TRANSIENT_PREFIX . $token, $user->ID, 5 * MINUTE_IN_SECONDS );
 
-		// Set a secure, httponly cookie.
-		setcookie(
-			self::COOKIE_NAME,
-			$token,
-			time() + 5 * MINUTE_IN_SECONDS,
-			COOKIEPATH,
-			COOKIE_DOMAIN,
-			is_ssl(),
-			true
-		);
+		self::set_pending_token_cookie( $token, time() + 5 * MINUTE_IN_SECONDS );
 
 		// Redirect to the 2FA verification page.
 		$redirect = add_query_arg( 'action', 'wpcipher_2fa', wp_login_url() );
@@ -171,7 +164,7 @@ class WP_Cipher_2FA {
 				if ( self::verify_code( $user_id, $code ) ) {
 					// Valid — complete login.
 					delete_transient( self::PENDING_TRANSIENT_PREFIX . $token );
-					setcookie( self::COOKIE_NAME, '', time() - HOUR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN );
+					self::clear_pending_token_cookie();
 
 					self::update_last_used( $user_id );
 
@@ -494,6 +487,37 @@ class WP_Cipher_2FA {
 			array( '%s' ),
 			array( '%d' )
 		);
+	}
+
+	/**
+	 * Set the short-lived pending-login cookie with secure attributes.
+	 *
+	 * @param string $token   Random pending token.
+	 * @param int    $expires Unix timestamp when the cookie expires.
+	 * @return void
+	 */
+	private static function set_pending_token_cookie( string $token, int $expires ): void {
+		setcookie(
+			self::COOKIE_NAME,
+			$token,
+			array(
+				'expires'  => $expires,
+				'path'     => COOKIEPATH,
+				'domain'   => COOKIE_DOMAIN,
+				'secure'   => is_ssl(),
+				'httponly' => true,
+				'samesite' => 'Lax',
+			)
+		);
+	}
+
+	/**
+	 * Expire the pending-login cookie.
+	 *
+	 * @return void
+	 */
+	private static function clear_pending_token_cookie(): void {
+		self::set_pending_token_cookie( '', time() - HOUR_IN_SECONDS );
 	}
 
 	/**

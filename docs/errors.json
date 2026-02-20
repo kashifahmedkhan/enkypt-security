@@ -1,0 +1,2696 @@
+{
+    "generated_at": "2026-02-20 16:54:18",
+    "plugin": "WP Cipher",
+    "results": {
+        ".gitignore": [
+            {
+                "message": "Hidden files are not permitted.",
+                "code": "hidden_files",
+                "link": null,
+                "docs": "",
+                "severity": 8,
+                "type": "WARNING",
+                "line": 0,
+                "column": 0
+            }
+        ],
+        ".claude": [
+            {
+                "message": "AI instruction directory \".claude\" detected. These directories should not be included in production plugins.",
+                "code": "ai_instruction_directory",
+                "link": null,
+                "docs": "",
+                "severity": 9,
+                "type": "WARNING",
+                "line": 0,
+                "column": 0
+            }
+        ],
+        "includes/utils/class-wp-cipher-logger.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Utils&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=48",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 48,
+                "column": 19
+            },
+            {
+                "message": "Unescaped parameter $count_sql used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t$count_sql, \\t\\t\\t\\t\\t...$values\\n\\t\\t\\t\\t))\\n$count_sql assigned unsafely at line 136:\\n $count_sql = &quot;SELECT COUNT(*) FROM {$table}{$where_sql}&quot;\\n$where_sql assigned unsafely at line 131:\\n $where_sql = &#039;&#039;",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=141",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 141,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=141",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 141,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=141",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 141,
+                "column": 28
+            },
+            {
+                "message": "Unescaped parameter $count_sql used in $wpdb-&gt;get_var($count_sql)\\n$count_sql assigned unsafely at line 136:\\n $count_sql = &quot;SELECT COUNT(*) FROM {$table}{$where_sql}&quot;\\n$where_sql assigned unsafely at line 131:\\n $where_sql = &#039;&#039;",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=148",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 148,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=148",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 148,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=148",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 148,
+                "column": 28
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=158",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 158,
+                "column": 17
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=158",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 158,
+                "column": 17
+            },
+            {
+                "message": "Unescaped parameter $prepared_query used in $wpdb-&gt;get_results($prepared_query)\\n$prepared_query assigned unsafely at line 153:\\n $prepared_query = $wpdb-&gt;prepare(\\n\\t\\t\\t$list_sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared with variable placeholders.\\n\\t\\t\\t...$query_values\\n\\t\\t)\\n$list_sql assigned unsafely at line 137:\\n $list_sql  = &quot;SELECT * FROM {$table}{$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d&quot;\\n$where_sql assigned unsafely at line 131:\\n $where_sql = &#039;&#039;",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=158",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 158,
+                "column": 18
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;query(&quot;TRUNCATE TABLE {$table}&quot;)\\n$table assigned unsafely at line 174:\\n $table  = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;logs&#039;\\n$result assigned unsafely at line 175:\\n $result = $wpdb-&gt;query( &quot;TRUNCATE TABLE {$table}&quot; )",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=175",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 175,
+                "column": 20
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=190",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 190,
+                "column": 19
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=190",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 190,
+                "column": 19
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;query($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&quot;DELETE FROM {$table} WHERE created_at &lt; DATE_SUB(NOW(), INTERVAL %d DAY)&quot;, \\t\\t\\t\\t$days\\n\\t\\t\\t))\\n$table assigned unsafely at line 189:\\n $table  = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;logs&#039;\\n$result assigned unsafely at line 190:\\n $result = $wpdb-&gt;query(\\n\\t\\t\\t$wpdb-&gt;prepare(\\n\\t\\t\\t\\t&quot;DELETE FROM {$table} WHERE created_at &lt; DATE_SUB(NOW(), INTERVAL %d DAY)&quot;, // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared\\n\\t\\t\\t\\t$days\\n\\t\\t\\t)\\n\\t\\t)\\n$days used without escaping.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-logger.php&line=190",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 190,
+                "column": 20
+            }
+        ],
+        "includes/modules/class-wp-cipher-health-score.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE scan_id = %s AND status = %s&#039;,\\n\\t\\t\\t\\t\\t\\t$last_scan_id,\\n\\t\\t\\t\\t\\t\\t&#039;infected&#039;\\n\\t\\t\\t\\t\\t))\\n$table assigned unsafely at line 420:\\n $table      = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$scan_meta assigned unsafely at line 421:\\n $scan_meta  = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() )",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=437",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 437,
+                "column": 36
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=437",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 437,
+                "column": 41
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=437",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 437,
+                "column": 41
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;,\\n\\t\\t\\t\\t\\t\\t&#039;infected&#039;\\n\\t\\t\\t\\t\\t))\\n$table assigned unsafely at line 420:\\n $table      = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$scan_meta assigned unsafely at line 421:\\n $scan_meta  = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() )",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=445",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 445,
+                "column": 36
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=445",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 445,
+                "column": 41
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-health-score.php&line=445",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 445,
+                "column": 41
+            }
+        ],
+        "includes/modules/class-wp-cipher-waf.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=227",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 227,
+                "column": 17
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=227",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 227,
+                "column": 17
+            },
+            {
+                "message": "Unescaped parameter $query used in $wpdb-&gt;get_results($query)\\n$query assigned unsafely at line 217:\\n $query       = $wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT * FROM &#039; . $table . &#039; ORDER BY created_at DESC LIMIT %d OFFSET %d&#039;,\\n\\t\\t\\t\\t$limit,\\n\\t\\t\\t\\t$offset\\n\\t\\t\\t)",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=227",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 227,
+                "column": 18
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=229",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 229,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=229",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 229,
+                "column": 24
+            },
+            {
+                "message": "Unescaped parameter $count_query used in $wpdb-&gt;get_var($count_query)\\n$count_query assigned unsafely at line 222:\\n $count_query = &#039;SELECT COUNT(*) FROM &#039; . $table",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=229",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 229,
+                "column": 25
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=252",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 252,
+                "column": 19
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=252",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 252,
+                "column": 19
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_row($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT\\n\\t\\t\\t\\t\\tSUM(CASE WHEN created_at &gt;= %s THEN 1 ELSE 0 END) AS total_today,\\n\\t\\t\\t\\t\\tSUM(CASE WHEN created_at &gt;= %s THEN 1 ELSE 0 END) AS total_week,\\n\\t\\t\\t\\t\\tSUM(CASE WHEN created_at &gt;= %s THEN 1 ELSE 0 END) AS total_month\\n\\t\\t\\t\\tFROM &#039; . $table,\\n\\t\\t\\t\\t$today_start,\\n\\t\\t\\t\\t$week_ago,\\n\\t\\t\\t\\t$month_ago\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=252",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 252,
+                "column": 20
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=266",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 266,
+                "column": 25
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=266",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 266,
+                "column": 25
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT attack_type, COUNT(*) AS count FROM &#039; . $table . &#039; WHERE created_at &gt;= %s GROUP BY attack_type ORDER BY count DESC&#039;,\\n\\t\\t\\t\\t$month_ago\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=266",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 266,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-waf.php&line=530",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 530,
+                "column": 9
+            }
+        ],
+        "includes/modules/class-wp-cipher-2fa.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=272",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 272,
+                "column": 21
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=272",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 272,
+                "column": 21
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=275",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 275,
+                "column": 13
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=275",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 275,
+                "column": 13
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=287",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 287,
+                "column": 13
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=323",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 323,
+                "column": 20
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=323",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 323,
+                "column": 20
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=347",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 347,
+                "column": 16
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=347",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 347,
+                "column": 16
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=355",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 355,
+                "column": 9
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=355",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 355,
+                "column": 9
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=391",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 391,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=391",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 391,
+                "column": 24
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=410",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 410,
+                "column": 18
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=410",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 410,
+                "column": 18
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=441",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 441,
+                "column": 13
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=441",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 441,
+                "column": 13
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=481",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 481,
+                "column": 9
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-2fa.php&line=481",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 481,
+                "column": 9
+            }
+        ],
+        "includes/modules/class-wp-cipher-malware-scanner.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&quot;SELECT * FROM {$table}\\n\\t\\t\\t\\t WHERE status = %s\\n\\t\\t\\t\\t ORDER BY scan_date DESC\\n\\t\\t\\t\\t LIMIT %d OFFSET %d&quot;,\\n\\t\\t\\t\\t\\t$status,\\n\\t\\t\\t\\t\\t$limit,\\n\\t\\t\\t\\t\\t$offset\\n\\t\\t\\t\\t))\\n$table assigned unsafely at line 257:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$status assigned unsafely at line 258:\\n $status = sanitize_key( $status )\\nNote: sanitize_key() is not a safe escaping function.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=264",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 264,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=264",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 264,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=264",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 264,
+                "column": 24
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&quot;SELECT COUNT(*) FROM {$table}\\n\\t\\t\\t\\t WHERE status = %s&quot;,\\n\\t\\t\\t\\t\\t$status\\n\\t\\t\\t\\t))\\n$table assigned unsafely at line 257:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$status assigned unsafely at line 258:\\n $status = sanitize_key( $status )\\nNote: sanitize_key() is not a safe escaping function.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=277",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 277,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=277",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 277,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=277",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 277,
+                "column": 28
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&quot;SELECT * FROM {$table}\\n\\t\\t\\t\\t WHERE status IN (&#039;infected&#039;,&#039;quarantined&#039;,&#039;whitelisted&#039;)\\n\\t\\t\\t\\t ORDER BY scan_date DESC\\n\\t\\t\\t\\t LIMIT %d OFFSET %d&quot;,\\n\\t\\t\\t\\t\\t$limit,\\n\\t\\t\\t\\t\\t$offset\\n\\t\\t\\t\\t))\\n$table assigned unsafely at line 257:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$status assigned unsafely at line 258:\\n $status = sanitize_key( $status )\\nNote: sanitize_key() is not a safe escaping function.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=287",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 287,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=287",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 287,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=287",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 287,
+                "column": 24
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var(&quot;SELECT COUNT(*) FROM {$table}\\n\\t\\t\\t\\t WHERE status IN (&#039;infected&#039;,&#039;quarantined&#039;,&#039;whitelisted&#039;)&quot;)\\n$table assigned unsafely at line 257:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$status assigned unsafely at line 258:\\n $status = sanitize_key( $status )\\nNote: sanitize_key() is not a safe escaping function.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=299",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 299,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=299",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 299,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=299",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 299,
+                "column": 28
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=351",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 351,
+                "column": 9
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=351",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 351,
+                "column": 9
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=392",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 392,
+                "column": 16
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=392",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 392,
+                "column": 16
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_row($wpdb-&gt;prepare( &quot;SELECT * FROM {$table} WHERE id = %d&quot;, $threat_id ))\\n$table assigned unsafely at line 390:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$row assigned unsafely at line 392:\\n $row = $wpdb-&gt;get_row(\\n\\t\\t\\t// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin table names are static/trusted.\\n\\t\\t\\t$wpdb-&gt;prepare( &quot;SELECT * FROM {$table} WHERE id = %d&quot;, $threat_id ),\\n\\t\\t\\tARRAY_A\\n\\t\\t)\\n$threat_id used without escaping.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=392",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 392,
+                "column": 17
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=407",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 407,
+                "column": 20
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=407",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 407,
+                "column": 20
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=432",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 432,
+                "column": 20
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=432",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 432,
+                "column": 20
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;query($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;DELETE FROM &#039; . $table . &#039; WHERE scan_id != %s OR status IN (%s, %s, %s)&#039;,\\n\\t\\t\\t\\t\\t$last_scan_id,\\n\\t\\t\\t\\t\\t&#039;quarantined&#039;,\\n\\t\\t\\t\\t\\t&#039;whitelisted&#039;,\\n\\t\\t\\t\\t\\t&#039;deleted&#039;\\n\\t\\t\\t\\t))\\n$table assigned unsafely at line 470:\\n $table        = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$scan_meta assigned unsafely at line 471:\\n $scan_meta    = get_option( self::LAST_SCAN_OPTION, array() )",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=476",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 476,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=476",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 476,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=476",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 476,
+                "column": 24
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;query($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;DELETE FROM &#039; . $table . &#039; WHERE status IN (%s, %s, %s)&#039;,\\n\\t\\t\\t\\t\\t&#039;quarantined&#039;,\\n\\t\\t\\t\\t\\t&#039;whitelisted&#039;,\\n\\t\\t\\t\\t\\t&#039;deleted&#039;\\n\\t\\t\\t\\t))\\n$table assigned unsafely at line 470:\\n $table        = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$scan_meta assigned unsafely at line 471:\\n $scan_meta    = get_option( self::LAST_SCAN_OPTION, array() )",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=486",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 486,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=486",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 486,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=486",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 486,
+                "column": 24
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=583",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 583,
+                "column": 21
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&quot;SELECT * FROM {$table} WHERE scan_id = %s AND status = &#039;infected&#039; ORDER BY threat_severity DESC LIMIT 20&quot;,\\n\\t\\t\\t\\t\\t$scan_id\\n\\t\\t\\t\\t))\\n$table assigned unsafely at line 731:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;scan_results&#039;\\n$threats assigned unsafely at line 733:\\n $threats = $wpdb-&gt;get_results(\\n\\t\\t\\t\\t$wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&quot;SELECT * FROM {$table} WHERE scan_id = %s AND status = &#039;infected&#039; ORDER BY threat_severity DESC LIMIT 20&quot;,\\n\\t\\t\\t\\t\\t$scan_id\\n\\t\\t\\t\\t),\\n\\t\\t\\t\\tARRAY_A\\n\\t\\t\\t)\\n$scan_id used without escaping.",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=733",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 733,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=733",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 733,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-malware-scanner.php&line=733",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 733,
+                "column": 24
+            }
+        ],
+        "includes/modules/class-wp-cipher-reports.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=475",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 475,
+                "column": 34
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=475",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 475,
+                "column": 34
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;,\\n\\t\\t\\t\\t&#039;infected&#039;\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=475",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 475,
+                "column": 35
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=481",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 481,
+                "column": 34
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=481",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 481,
+                "column": 34
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;,\\n\\t\\t\\t\\t&#039;quarantined&#039;\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=481",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 481,
+                "column": 35
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;SELECT threat_severity, COUNT(*) AS cnt FROM &#039; . $table . &#039; WHERE status IN (%s, %s) GROUP BY threat_severity&#039;,\\n\\t\\t\\t\\t\\t&#039;infected&#039;,\\n\\t\\t\\t\\t\\t&#039;quarantined&#039;\\n\\t\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=487",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 487,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=487",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 487,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=487",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 487,
+                "column": 28
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=520",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 520,
+                "column": 30
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=520",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 520,
+                "column": 30
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE DATE(created_at) = DATE(%s)&#039;,\\n\\t\\t\\t\\t$now\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=520",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 520,
+                "column": 31
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=526",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 526,
+                "column": 30
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=526",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 526,
+                "column": 30
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE created_at &gt;= %s&#039;,\\n\\t\\t\\t\\tgmdate( &#039;Y-m-d H:i:s&#039;, strtotime( &#039;-7 days&#039; ) )\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=526",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 526,
+                "column": 31
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=532",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 532,
+                "column": 30
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=532",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 532,
+                "column": 30
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE created_at &gt;= %s&#039;,\\n\\t\\t\\t\\tgmdate( &#039;Y-m-d H:i:s&#039;, strtotime( &#039;-30 days&#039; ) )\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=532",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 532,
+                "column": 31
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;SELECT attack_type, COUNT(*) AS cnt FROM &#039; . $table . &#039; WHERE created_at &gt;= %s GROUP BY attack_type ORDER BY cnt DESC LIMIT 5&#039;,\\n\\t\\t\\t\\t\\tgmdate( &#039;Y-m-d H:i:s&#039;, strtotime( &#039;-30 days&#039; ) )\\n\\t\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=538",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 538,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=538",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 538,
+                "column": 24
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=538",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 538,
+                "column": 24
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=569",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 569,
+                "column": 29
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=569",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 569,
+                "column": 29
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare( &#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;, &#039;open&#039; ))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=569",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 569,
+                "column": 30
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=570",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 570,
+                "column": 29
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=570",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 570,
+                "column": 29
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare( &#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s AND severity = %s&#039;, &#039;open&#039;, &#039;critical&#039; ))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=570",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 570,
+                "column": 30
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=571",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 571,
+                "column": 29
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=571",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 571,
+                "column": 29
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare( &#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s AND severity = %s&#039;, &#039;open&#039;, &#039;high&#039; ))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=571",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 571,
+                "column": 30
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;SELECT plugin_slug, severity, description, fixed_in FROM &#039; . $table . &#039; WHERE status = %s ORDER BY severity DESC LIMIT 5&#039;,\\n\\t\\t\\t\\t\\t&#039;open&#039;\\n\\t\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=572",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 572,
+                "column": 21
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=572",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 572,
+                "column": 23
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=572",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 572,
+                "column": 23
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=598",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 598,
+                "column": 17
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=598",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 598,
+                "column": 17
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results(&#039;SELECT event_type, ip_address, description, severity, created_at FROM &#039; . $table . &#039; ORDER BY created_at DESC LIMIT 20&#039;)\\n$table assigned unsafely at line 596:\\n $table = $wpdb-&gt;prefix . WPCIPHER_DB_PREFIX . &#039;logs&#039;\\n$rows assigned unsafely at line 598:\\n $rows = $wpdb-&gt;get_results(\\n\\t\\t\\t&#039;SELECT event_type, ip_address, description, severity, created_at FROM &#039; . $table . &#039; ORDER BY created_at DESC LIMIT 20&#039;,\\n\\t\\t\\tARRAY_A\\n\\t\\t)",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-reports.php&line=598",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 598,
+                "column": 18
+            }
+        ],
+        "includes/modules/class-wp-cipher-vulnerability-scanner.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;SELECT * FROM &#039; . $table . &#039; WHERE status = %s ORDER BY severity DESC, detected_at DESC LIMIT %d OFFSET %d&#039;,\\n\\t\\t\\t\\t\\t$status,\\n\\t\\t\\t\\t\\t$limit,\\n\\t\\t\\t\\t\\t$offset\\n\\t\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=142",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 142,
+                "column": 19
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=142",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 142,
+                "column": 21
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=142",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 142,
+                "column": 21
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;,\\n\\t\\t\\t\\t\\t$status\\n\\t\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=152",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 152,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=152",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 152,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=152",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 152,
+                "column": 28
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_results($wpdb-&gt;prepare(\\n\\t\\t\\t\\t\\t&#039;SELECT * FROM &#039; . $table . &#039; ORDER BY severity DESC, detected_at DESC LIMIT %d OFFSET %d&#039;,\\n\\t\\t\\t\\t\\t$limit,\\n\\t\\t\\t\\t\\t$offset\\n\\t\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=161",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 161,
+                "column": 19
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=161",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 161,
+                "column": 21
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=161",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 161,
+                "column": 21
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var(&#039;SELECT COUNT(*) FROM &#039; . $table)",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=170",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 170,
+                "column": 26
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=170",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 170,
+                "column": 28
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=170",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 170,
+                "column": 28
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=193",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 193,
+                "column": 26
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=193",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 193,
+                "column": 26
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;,\\n\\t\\t\\t\\t&#039;open&#039;\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=193",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 193,
+                "column": 27
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=199",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 199,
+                "column": 26
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=199",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 199,
+                "column": 26
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;get_var($wpdb-&gt;prepare(\\n\\t\\t\\t\\t&#039;SELECT COUNT(*) FROM &#039; . $table . &#039; WHERE status = %s&#039;,\\n\\t\\t\\t\\t&#039;ignored&#039;\\n\\t\\t\\t))",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=199",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 199,
+                "column": 27
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=224",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 224,
+                "column": 20
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=224",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 224,
+                "column": 20
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=456",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 456,
+                "column": 9
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=486",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 486,
+                "column": 9
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=486",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 486,
+                "column": 9
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=495",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 495,
+                "column": 9
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-vulnerability-scanner.php&line=495",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 495,
+                "column": 9
+            }
+        ],
+        "uninstall.php": [
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$prefix&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=21",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 21,
+                "column": 1
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$tables&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=24",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 24,
+                "column": 1
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$table&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=32",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 32,
+                "column": 22
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=33",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 33,
+                "column": 5
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=33",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 33,
+                "column": 5
+            },
+            {
+                "message": "Unescaped parameter $table used in $wpdb-&gt;query(&quot;DROP TABLE IF EXISTS {$table}&quot;)",
+                "code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=33",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 33,
+                "column": 9
+            },
+            {
+                "message": "Attempting a database schema change is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.SchemaChange",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=33",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 33,
+                "column": 19
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$options&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=37",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 37,
+                "column": 1
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$option&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=45",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 45,
+                "column": 23
+            },
+            {
+                "message": "Use of a direct database call is discouraged.",
+                "code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=50",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 50,
+                "column": 1
+            },
+            {
+                "message": "Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().",
+                "code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=50",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 50,
+                "column": 1
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$quarantine_dir&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=55",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 55,
+                "column": 1
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$files&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=57",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 57,
+                "column": 5
+            },
+            {
+                "message": "Global variables defined by a theme/plugin should start with the theme/plugin prefix. Found: &quot;$file&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Funinstall.php&line=59",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 59,
+                "column": 29
+            }
+        ],
+        "readme.txt": [
+            {
+                "message": "The plugin name includes a restricted term. Your chosen plugin name - \"WP Cipher\" - contains the restricted term \"wp\" which cannot be used at all in your plugin name.",
+                "code": "trademarked_term",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Freadme.txt",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 0,
+                "column": 0
+            }
+        ],
+        "wp-cipher.php": [
+            {
+                "message": "The plugin name includes a restricted term. Your chosen plugin name - \"WP Cipher\" - contains the restricted term \"wp\" which cannot be used at all in your plugin name.",
+                "code": "trademarked_term",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fwp-cipher.php",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 0,
+                "column": 0
+            },
+            {
+                "message": "The plugin slug includes a restricted term. Your plugin slug - \"wp-cipher\" - contains the restricted term \"wp\" which cannot be used at all in your plugin slug.",
+                "code": "trademarked_term",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fwp-cipher.php",
+                "docs": "",
+                "severity": 5,
+                "type": "WARNING",
+                "line": 0,
+                "column": 0
+            }
+        ],
+        "tests/phpunit/HealthScoreTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FHealthScoreTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/PerformanceBaselineTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FPerformanceBaselineTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/TwoFactorTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FTwoFactorTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/SecurityHardeningTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FSecurityHardeningTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/FileIntegrityTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FFileIntegrityTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/IntegrationWorkflowsTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FIntegrationWorkflowsTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/WafTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FWafTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/QueryOptimizationTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FQueryOptimizationTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/WP_Cipher_Test_Case.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FWP_Cipher_Test_Case.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/MalwareScannerTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FMalwareScannerTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/bootstrap.php": [
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;__&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=514",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 514,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;apply_filters&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=524",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 524,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;add_filter&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=533",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 533,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;remove_filter&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=543",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 543,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;add_action&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=552",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 552,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;sanitize_text_field&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=561",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 561,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;sanitize_user&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=567",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 567,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;sanitize_key&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=573",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 573,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_unslash&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=583",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 583,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_json_encode&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=596",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 596,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_parse_args&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=605",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 605,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_normalize_path&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=615",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 615,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;untrailingslashit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=621",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 621,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;home_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=627",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 627,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;admin_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=638",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 638,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_site_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=645",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 645,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_parse_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=654",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 654,
+                "column": 9
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_option&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=665",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 665,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;update_option&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=674",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 674,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;delete_option&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=681",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 681,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_transient&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=691",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 691,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;set_transient&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=700",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 700,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;delete_transient&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=707",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 707,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_site_transient&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=717",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 717,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;set_site_transient&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=726",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 726,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;is_wp_error&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=736",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 736,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_remote_post&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=746",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 746,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_remote_retrieve_response_code&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=763",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 763,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_remote_retrieve_body&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=772",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 772,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;current_time&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=778",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 778,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;is_ssl&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=788",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 788,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_bloginfo&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=794",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 794,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;current_user_can&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=817",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 817,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_current_user_id&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=823",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 823,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;is_multisite&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=836",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 836,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;get_sites&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=846",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 846,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;status_header&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=852",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 852,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;nocache_headers&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=858",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 858,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;esc_html&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=864",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 864,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;esc_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=870",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 870,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;esc_attr&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=876",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 876,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;add_query_arg&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=885",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 885,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_login_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=904",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 904,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;login_header&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=941",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 941,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;login_footer&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=947",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 947,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;plugins_url&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=953",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 953,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;is_email&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=959",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 959,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_mkdir_p&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=976",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 976,
+                "column": 9
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_delete_file&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=983",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 983,
+                "column": 9
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_schedule_single_event&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=997",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 997,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_next_scheduled&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=1011",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 1011,
+                "column": 5
+            },
+            {
+                "message": "Functions declared in the global namespace by a theme/plugin should start with the theme/plugin prefix. Found: &quot;wp_clear_scheduled_hook&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2Fbootstrap.php&line=1026",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 1026,
+                "column": 5
+            }
+        ],
+        "tests/phpunit/LicenseManagerTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FLicenseManagerTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "tests/phpunit/LoginProtectionTest.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Tests\\PHPUnit&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Ftests%2Fphpunit%2FLoginProtectionTest.php&line=8",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 8,
+                "column": 1
+            }
+        ],
+        "includes/class-wp-cipher-license-manager.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fclass-wp-cipher-license-manager.php&line=15",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 15,
+                "column": 1
+            }
+        ],
+        "includes/class-wp-cipher-activator.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fclass-wp-cipher-activator.php&line=11",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 11,
+                "column": 1
+            }
+        ],
+        "includes/admin/class-wp-cipher-dashboard.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Admin&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fadmin%2Fclass-wp-cipher-dashboard.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/admin/class-wp-cipher-admin.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Admin&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fadmin%2Fclass-wp-cipher-admin.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/admin/class-wp-cipher-settings.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Admin&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fadmin%2Fclass-wp-cipher-settings.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/utils/class-wp-cipher-file-handler.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Utils&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-file-handler.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/utils/class-wp-cipher-validator.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Utils&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-validator.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/utils/class-wp-cipher-crypto.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Utils&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Futils%2Fclass-wp-cipher-crypto.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/class-wp-cipher-deactivator.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fclass-wp-cipher-deactivator.php&line=11",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 11,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-threats-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-threats-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-license-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-license-endpoint.php&line=18",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 18,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-reports-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-reports-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-country-blocking-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-country-blocking-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-file-integrity-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-file-integrity-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-vulnerabilities-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-vulnerabilities-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-scan-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-scan-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-waf-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-waf-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-settings-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-settings-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-logs-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-logs-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/endpoints/class-2fa-endpoint.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API\\Endpoints&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fendpoints%2Fclass-2fa-endpoint.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/api/class-wp-cipher-api.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\API&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fapi%2Fclass-wp-cipher-api.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/class-wp-cipher-core.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fclass-wp-cipher-core.php&line=11",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 11,
+                "column": 1
+            }
+        ],
+        "includes/modules/class-wp-cipher-country-blocker.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-country-blocker.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/modules/class-wp-cipher-login-protection.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-login-protection.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ],
+        "includes/modules/class-wp-cipher-file-integrity.php": [
+            {
+                "message": "Namespaces declared by a theme/plugin should start with the theme/plugin prefix. Found: &quot;WP_Cipher\\Modules&quot;.",
+                "code": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound",
+                "link": "http://localhost:10019/wp-admin/plugin-editor.php?plugin=wp-cipher%2Fwp-cipher.php&file=wp-cipher%2Fincludes%2Fmodules%2Fclass-wp-cipher-file-integrity.php&line=12",
+                "docs": "",
+                "severity": 6,
+                "type": "WARNING",
+                "line": 12,
+                "column": 1
+            }
+        ]
+    }
+}

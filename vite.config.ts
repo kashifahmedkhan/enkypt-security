@@ -5,6 +5,7 @@ import path from 'path';
 export default defineConfig({
 	plugins: [react()],
 	build: {
+		target: 'es2018',
 		outDir: 'admin/dist',
 		emptyOutDir: true,
 		rollupOptions: {
@@ -14,6 +15,7 @@ export default defineConfig({
 			output: {
 				format: 'iife',
 				name: 'WPCipherDashboard',
+				banner: '/* phpcs:ignoreFile */',
 				entryFileNames: '[name].js',
 				chunkFileNames: 'chunks/[name]-[hash].js',
 				assetFileNames: 'assets/[name]-[hash][extname]',

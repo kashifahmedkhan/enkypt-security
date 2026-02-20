@@ -5,7 +5,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit;
+namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 use WP_Cipher\WP_Cipher_License_Manager;
 

@@ -8,7 +8,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher;
+namespace WP_Cipher; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -80,7 +80,9 @@ class WP_Cipher_Activator {
 			KEY created_at (created_at),
 			KEY ip_address (ip_address),
 			KEY user_id (user_id),
-			KEY severity (severity)
+			KEY severity (severity),
+			KEY event_created (event_type, created_at),
+			KEY severity_created (severity, created_at)
 		) $charset_collate;";
 
 		dbDelta( $sql );
@@ -113,7 +115,9 @@ class WP_Cipher_Activator {
 			KEY file_path (file_path(255)),
 			KEY status (status),
 			KEY scan_date (scan_date),
-			KEY threat_severity (threat_severity)
+			KEY threat_severity (threat_severity),
+			KEY scan_status (scan_id, status),
+			KEY status_scan_date (status, scan_date)
 		) $charset_collate;";
 
 		dbDelta( $sql );
@@ -143,7 +147,9 @@ class WP_Cipher_Activator {
 			KEY ip_address (ip_address),
 			KEY attack_type (attack_type),
 			KEY created_at (created_at),
-			KEY severity (severity)
+			KEY severity (severity),
+			KEY attack_severity_created (attack_type, severity, created_at),
+			KEY created_attack (created_at, attack_type)
 		) $charset_collate;";
 
 		dbDelta( $sql );
@@ -200,7 +206,8 @@ class WP_Cipher_Activator {
 			KEY plugin_slug (plugin_slug),
 			KEY severity (severity),
 			KEY status (status),
-			KEY detected_at (detected_at)
+			KEY detected_at (detected_at),
+			KEY status_detected (status, detected_at)
 		) $charset_collate;";
 
 		dbDelta( $sql );

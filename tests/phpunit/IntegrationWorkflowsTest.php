@@ -5,7 +5,11 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit;
+namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
 use WP_Cipher\Modules\WP_Cipher_WAF;

@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
-    "outDir": "../.compiled/admin/src",
+    "outDir": "../../node_modules/.cache/wpcipher-tests/admin/src",
     "rootDir": "../../admin/src",
     "module": "CommonJS",
     "moduleResolution": "node",

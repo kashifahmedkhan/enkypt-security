@@ -9,7 +9,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints;
+namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -83,7 +83,10 @@ class Scan_Endpoint {
 	 */
 	public function trigger_scan( \WP_REST_Request $request ): \WP_REST_Response {
 		$scan_id   = md5( wp_generate_uuid4() );
-		$scan_type = $request->get_param( 'scan_type' ) ?? 'quick';
+		$scan_type = sanitize_key( (string) ( $request->get_param( 'scan_type' ) ?? 'quick' ) );
+		if ( ! in_array( $scan_type, array( 'quick', 'full', 'deep' ), true ) ) {
+			$scan_type = 'quick';
+		}
 
 		$result = WP_Cipher_Malware_Scanner::start_scan( $scan_id, $scan_type );
 
@@ -102,7 +105,7 @@ class Scan_Endpoint {
 	 * @return \WP_REST_Response Progress response.
 	 */
 	public function get_progress( \WP_REST_Request $request ): \WP_REST_Response {
-		$scan_id = $request->get_param( 'scan_id' );
+		$scan_id = sanitize_text_field( (string) $request->get_param( 'scan_id' ) );
 		$state   = WP_Cipher_Malware_Scanner::get_scan_progress( $scan_id );
 
 		if ( empty( $state ) ) {

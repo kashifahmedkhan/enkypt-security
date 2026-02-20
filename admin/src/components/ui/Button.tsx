@@ -11,6 +11,7 @@ export const Button: React.FC<ButtonProps> = ({
 	variant = 'primary',
 	size = 'md',
 	isLoading = false,
+	type,
 	className,
 	children,
 	disabled,
@@ -36,6 +37,7 @@ export const Button: React.FC<ButtonProps> = ({
 
 	return (
 		<button
+			type={type ?? 'button'}
 			className={clsx(
 				baseClasses,
 				variantClasses[variant],

@@ -1,4 +1,4 @@
-=== WP Cipher ===
+=== Cipher Security ===
 Contributors: wpcipher
 Tags: security, malware scanner, firewall, waf, vulnerability scanner
 Requires at least: 6.0
@@ -12,7 +12,7 @@ Advanced WordPress security platform with malware scanning, WAF, and vulnerabili
 
 == Description ==
 
-WP Cipher helps secure WordPress sites with:
+Cipher Security helps secure WordPress sites with:
 
 * Malware scanning and quarantine workflows
 * Web application firewall (WAF) protection
@@ -23,7 +23,7 @@ WP Cipher helps secure WordPress sites with:
 
 1. Upload the plugin files to the `/wp-content/plugins/wp-cipher` directory, or install via the WordPress plugin screen.
 2. Activate the plugin through the `Plugins` screen in WordPress.
-3. Open `WP Cipher` in the admin menu and configure your security settings.
+3. Open `Cipher Security` in the admin menu and configure your security settings.
 
 == Changelog ==
 

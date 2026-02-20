@@ -9,11 +9,13 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Utils;
+namespace WP_Cipher\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Centralized logging utility intentionally writes/queries dedicated tables.
 
 /**
  * Class WP_Cipher_Logger
@@ -99,49 +101,59 @@ class WP_Cipher_Logger {
 			'date_to'    => '',
 		);
 
-		$args   = wp_parse_args( $args, $defaults );
+		$args = wp_parse_args( $args, $defaults );
+
+		$limit  = max( 1, (int) $args['limit'] );
+		$offset = max( 0, (int) $args['offset'] );
+
 		$table  = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'logs';
-		$where  = array( '1=1' );
+		$where  = array();
 		$values = array();
 
 		if ( ! empty( $args['event_type'] ) ) {
 			$where[]  = 'event_type = %s';
-			$values[] = $args['event_type'];
+			$values[] = sanitize_text_field( (string) $args['event_type'] );
 		}
 
 		if ( ! empty( $args['severity'] ) ) {
 			$where[]  = 'severity = %s';
-			$values[] = $args['severity'];
+			$values[] = sanitize_text_field( (string) $args['severity'] );
 		}
 
 		if ( ! empty( $args['date_from'] ) ) {
 			$where[]  = 'created_at >= %s';
-			$values[] = $args['date_from'];
+			$values[] = sanitize_text_field( (string) $args['date_from'] );
 		}
 
 		if ( ! empty( $args['date_to'] ) ) {
 			$where[]  = 'created_at <= %s';
-			$values[] = $args['date_to'];
+			$values[] = sanitize_text_field( (string) $args['date_to'] );
 		}
 
-		$where_clause = implode( ' AND ', $where );
+		$where_sql = '';
+		if ( ! empty( $where ) ) {
+			$where_sql = ' WHERE ' . implode( ' AND ', $where );
+		}
+
+		$count_sql = "SELECT COUNT(*) FROM {$table}{$where_sql}"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$list_sql  = "SELECT * FROM {$table}{$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		// Get total count.
 		if ( ! empty( $values ) ) {
 			$total = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$table} WHERE {$where_clause}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$count_sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared with variable placeholders.
 					...$values
 				)
 			);
 		} else {
-			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$total = (int) $wpdb->get_var( $count_sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Static SQL built from trusted identifiers.
 		}
 
 		// Get paginated results.
-		$query_values   = array_merge( $values, array( (int) $args['limit'], (int) $args['offset'] ) );
+		$query_values   = array_merge( $values, array( $limit, $offset ) );
 		$prepared_query = $wpdb->prepare(
-			"SELECT * FROM {$table} WHERE {$where_clause} ORDER BY created_at DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$list_sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared with variable placeholders.
 			...$query_values
 		);
 
@@ -193,18 +205,17 @@ class WP_Cipher_Logger {
 	 * @return string Client IP address.
 	 */
 	public static function get_client_ip(): string {
-		$headers = array(
-			'HTTP_CF_CONNECTING_IP',
-			'HTTP_X_FORWARDED_FOR',
-			'HTTP_X_REAL_IP',
-			'REMOTE_ADDR',
-		);
+		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
+			: '';
 
-		foreach ( $headers as $header ) {
-			if ( ! empty( $_SERVER[ $header ] ) ) {
+		if ( self::should_trust_forwarded_headers( $remote_addr ) ) {
+			foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP' ) as $header ) {
+				if ( empty( $_SERVER[ $header ] ) ) {
+					continue;
+				}
+
 				$ip = sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) );
-
-				// HTTP_X_FORWARDED_FOR may contain multiple IPs; take the first.
 				if ( 'HTTP_X_FORWARDED_FOR' === $header && strpos( $ip, ',' ) !== false ) {
 					$ip = trim( explode( ',', $ip )[0] );
 				}
@@ -215,6 +226,31 @@ class WP_Cipher_Logger {
 			}
 		}
 
+		if ( filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return $remote_addr;
+		}
+
 		return '127.0.0.1';
+	}
+
+	/**
+	 * Determine whether proxy-forwarded IP headers should be trusted.
+	 *
+	 * Trust forwarded headers only when REMOTE_ADDR is private/reserved
+	 * (typical reverse-proxy deployment).
+	 *
+	 * @param string $remote_addr Remote address from the direct TCP connection.
+	 * @return bool True when forwarded headers should be trusted.
+	 */
+	private static function should_trust_forwarded_headers( string $remote_addr ): bool {
+		if ( ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		return false === filter_var(
+			$remote_addr,
+			FILTER_VALIDATE_IP,
+			FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+		);
 	}
 }

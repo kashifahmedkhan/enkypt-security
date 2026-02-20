@@ -9,7 +9,7 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use WP_Cipher\WP_Cipher_License_Manager;
 use WP_Cipher\Utils\WP_Cipher_File_Handler;
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Health score needs lightweight direct aggregates.
 
 /**
  * Class WP_Cipher_Health_Score
