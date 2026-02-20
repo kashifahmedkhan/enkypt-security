@@ -137,6 +137,10 @@ class WP_Cipher_Core {
 			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::CRON_HOOK,
 			array( 'WP_Cipher\Modules\WP_Cipher_Malware_Scanner', 'run_scan_chunk' )
 		);
+		add_action(
+			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::MULTISITE_RUNNER_HOOK,
+			array( 'WP_Cipher\Modules\WP_Cipher_Malware_Scanner', 'process_multisite_scan_queue' )
+		);
 
 		// Scheduled malware scan.
 		add_action( 'wpcipher_scheduled_malware_scan', array( $this, 'run_scheduled_malware_scan' ) );
@@ -200,7 +204,7 @@ class WP_Cipher_Core {
 	 * @return void
 	 */
 	public static function sync_report_schedule( array $settings ): void {
-		$hook      = \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK;
+		$hook       = \WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK;
 		$recurrence = self::sanitize_recurrence( (string) ( $settings['reports_schedule'] ?? 'weekly' ), 'weekly' );
 		self::sync_event( $hook, $recurrence, ! empty( $settings['reports_enabled'] ) );
 	}

@@ -327,12 +327,28 @@
 
 | # | Task | Dependencies | Est. Hours | Status |
 |---|------|-------------|-----------|--------|
-| 14a.1 | Define explicit per-site scan states (`queued`, `running`, `completed`, `failed`, `not_run`) and state transitions | 11.4, 11.5 | 2h | ⬜ |
-| 14a.2 | Persist per-site scan state + timestamps independently from last completed summary state | 14a.1 | 3h | ⬜ |
-| 14a.3 | Add network-safe queue/runner path so scans for subsites continue reliably when initiated from the main network site | 14a.2 | 5h | ⬜ |
-| 14a.4 | Update multisite bulk-scan API to enqueue idempotently and return per-site execution metadata | 14a.2, 14a.3 | 3h | ⬜ |
-| 14a.5 | Update multisite UI status handling/polling for real-time state clarity and retry actions | 14a.4 | 3h | ⬜ |
-| 14a.6 | Add multisite integration tests for queue, state transitions, and partial-failure handling | 14a.4 | 4h | ⬜ |
+| 14a.0 | Convert Multisite tab to read-only reporting view (remove bulk-scan actions from UI) | 11.5 | 1h | ✅ |
+| 14a.1 | Define explicit per-site scan states (`queued`, `running`, `completed`, `failed`, `not_run`) and state transitions | 11.4, 11.5 | 2h | ✅ |
+| 14a.2 | Persist per-site scan state + timestamps independently from last completed summary state | 14a.1 | 3h | ✅ |
+| 14a.3 | Add network-safe queue/runner path so scans for subsites continue reliably when initiated from the main network site | 14a.2 | 5h | ✅ |
+| 14a.4 | Update multisite bulk-scan API to enqueue idempotently and return per-site execution metadata | 14a.2, 14a.3 | 3h | ✅ |
+| 14a.5 | Update multisite UI status handling/polling for real-time state clarity and retry actions | 14a.4 | 3h | ✅ |
+| 14a.6 | Add multisite integration tests for queue, state transitions, and partial-failure handling | 14a.4 | 4h | ✅ |
+
+**Progress Log (2026-02-20):**
+- Completed 14a.0: Removed bulk-scan controls from `admin/src/pages/MultiSite.tsx` and converted the page to a read-only multisite security reporting view.
+- Added explicit `Scan Result` and `Last Scan Date` columns in the multisite subsite table, with client-side timestamp formatting and `Never` fallback for sites without scan history.
+- Verification: `npm run type-check`, `npm run lint`, `npm run build`, and `npm run test -- --passWithNoTests` all pass after the UI change.
+- Completed 14a.1 + 14a.2: Added per-site scan status model in `WP_Cipher_Malware_Scanner` (`queued`, `running`, `completed`, `failed`, `not_run`) with persisted timestamps/progress independent from `LAST_SCAN_OPTION`.
+- Completed 14a.3: Added centralized multisite queue orchestration (`MULTISITE_QUEUE_OPTION`) and network-safe runner hook (`wpcipher_multisite_scan_runner`) to process queued/running subsite scans from network context.
+- Completed 14a.4: Updated `/wp-cipher/v1/multisite/bulk-scan` to enqueue idempotently per subsite (reuse active scans, avoid duplicates) and return execution metadata (`queued_sites`, `already_active_sites`, runner summary).
+- Completed 14a.5: Updated multisite overview payload with normalized scan states + per-site `scan_progress`; UI now auto-refreshes while scans are `queued`/`running` and renders progress-aware scan result badges.
+- Completed 14a.6: Added integration coverage in `tests/phpunit/MultisiteScanQueueTest.php` for idempotent enqueue, queued→running→completed transitions, and partial-failure isolation (one site failure does not block others).
+- Verification (final 14a pass):
+  - `vendor/bin/phpunit --configuration phpunit.xml` → `36 tests, 107 assertions` passing.
+  - `npm run type-check`, `npm run lint`, `npm run build`, `npm run test -- --passWithNoTests`, and `npm run build:check-size` all passing.
+  - PHPCS targeted check on changed Week 14(a) files: no errors (one pre-existing warning in `includes/class-wp-cipher-core.php` for unused `$from_version`).
+- End-user distribution refresh (2026-02-20): built multisite QA package `releases/wp-cipher-2.0.0-multisite-final-20260220-193530.zip` with dev/docs/tests/tooling excluded and generated checksum `releases/wp-cipher-2.0.0-multisite-final-20260220-193530.zip.sha256`.
 
 **Feasibility Note (2026-02-20):**
 - This is feasible with moderate effort; not a one-line/easy toggle.

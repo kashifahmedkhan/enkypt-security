@@ -518,10 +518,11 @@ export async function getMultisiteOverview(): Promise<
 
 export async function bulkScanMultisite(
 	siteIds: number[],
+	scanType: 'quick' | 'full' | 'deep' = 'quick',
 ): Promise<ApiResponse<MultisiteBulkScanResult>> {
 	return apiFetch<ApiResponse<MultisiteBulkScanResult>>({
 		path: `${BASE_PATH}/multisite/bulk-scan`,
 		method: 'POST',
-		data: { site_ids: siteIds },
+		data: { site_ids: siteIds, scan_type: scanType },
 	});
 }
