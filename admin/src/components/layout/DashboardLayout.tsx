@@ -111,7 +111,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 							) : (
 								<Shield className="h-6 w-6 text-blue-500" />
 							)}
-							<span className="text-lg font-bold text-white">
+							<span className="text-lg font-bold text-text-primary">
 								{pluginName}
 							</span>
 						</div>
@@ -123,7 +123,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 					<div className="flex items-center gap-4">
 						<button
 							onClick={toggleTheme}
-							className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-colors"
+							className="p-2 rounded-lg text-slate-400 hover:text-text-primary hover:bg-slate-700/50 transition-colors"
 							aria-label="Toggle theme"
 						>
 							{theme === 'dark' ? (
@@ -162,7 +162,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 										'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
 										isActive
 											? 'bg-blue-600/10 text-blue-400 border-l-2 border-blue-500 -ml-px'
-											: 'text-slate-400 hover:text-white hover:bg-slate-700/50',
+											: 'text-slate-400 hover:text-text-primary hover:bg-slate-700/50',
 										item.isUpgrade &&
 											!isActive &&
 											'text-emerald-400 hover:text-emerald-300',
@@ -180,7 +180,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 						<p className="text-xs text-slate-500 uppercase tracking-wider mb-1">
 							Current Plan
 						</p>
-						<p className="text-sm font-semibold text-white capitalize">
+						<p className="text-sm font-semibold text-text-primary capitalize">
 							{licenseTier} Tier
 						</p>
 					</div>

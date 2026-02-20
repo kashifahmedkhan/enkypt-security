@@ -18,7 +18,7 @@ export const Button: React.FC<ButtonProps> = ({
 	...props
 }) => {
 	const baseClasses =
-		'inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900';
+		'inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bg-primary';
 
 	const variantClasses = {
 		primary:

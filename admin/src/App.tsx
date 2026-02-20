@@ -37,7 +37,7 @@ export const App: React.FC = () => {
 			setLicenseTier(tier);
 		}
 
-		setTheme('dark');
+		setTheme(useThemeStore.getState().theme);
 	}, [setUser, setLicenseTier, setTheme]);
 
 	const currentPage = window.wpcipherData?.currentPage ?? ROUTES.DASHBOARD;

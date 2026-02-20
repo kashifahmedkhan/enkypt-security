@@ -300,7 +300,7 @@ export const Reports: React.FC = () => {
 										) : (
 											<AlertTriangle className="h-4 w-4 text-yellow-400 shrink-0 mt-0.5" />
 										)}
-										<div>
+										<div className="flex-1 min-w-0">
 											<p className="text-sm text-white font-medium">
 												{check.name}
 											</p>
@@ -309,6 +309,7 @@ export const Reports: React.FC = () => {
 											</p>
 										</div>
 										<Badge
+											className="ml-auto shrink-0"
 											variant={
 												check.status === 'pass'
 													? 'success'
