@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Network, RefreshCw, PlayCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Network, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { getMultisiteOverview, bulkScanMultisite } from '@/api/client';
+import { getMultisiteOverview } from '@/api/client';
 import type { MultisiteOverview } from '@/api/types';
 
 const getScoreVariant = (score: number): 'success' | 'info' | 'warning' | 'danger' => {
@@ -18,20 +18,47 @@ const getScoreVariant = (score: number): 'success' | 'info' | 'warning' | 'dange
 const getScanStatusVariant = (
 	status: string,
 ): 'success' | 'info' | 'warning' | 'danger' | 'neutral' => {
-	if (status === 'complete') return 'success';
+	if (status === 'completed' || status === 'complete') return 'success';
 	if (status === 'running') return 'info';
+	if (status === 'queued') return 'warning';
 	if (status === 'failed') return 'danger';
 	if (status === 'not_run') return 'warning';
 	return 'neutral';
 };
 
+const formatScanResult = (status: string, progress: number): string => {
+	if (status === 'running') {
+		return `running (${Math.max(0, Math.min(100, progress))}%)`;
+	}
+	if (status === 'completed' || status === 'complete') {
+		return 'completed';
+	}
+	if (status === 'not_run') {
+		return 'not run';
+	}
+	return status;
+};
+
+const formatLastScanDate = (value: string): string => {
+	if (!value) {
+		return 'Never';
+	}
+
+	const normalized = value.includes(' ')
+		? value.replace(' ', 'T')
+		: value;
+	const parsedDate = new Date(normalized);
+	if (Number.isNaN(parsedDate.getTime())) {
+		return value;
+	}
+
+	return parsedDate.toLocaleString();
+};
+
 export const MultiSite: React.FC = () => {
 	const [overview, setOverview] = useState<MultisiteOverview | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
-	const [isBulkScanning, setIsBulkScanning] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [message, setMessage] = useState<string | null>(null);
-	const [selectedSites, setSelectedSites] = useState<number[]>([]);
 
 	const isNetworkContext =
 		window.wpcipherData?.isMultisite && window.wpcipherData?.isNetwork;
@@ -43,17 +70,6 @@ export const MultiSite: React.FC = () => {
 			const res = await getMultisiteOverview();
 			if (res.success && res.data) {
 				setOverview(res.data);
-				const allSiteIds = res.data.sites.map((site) => site.blog_id);
-				const limit = res.data.license.site_limit;
-				if (
-					!res.data.license.within_limit &&
-					limit > 0 &&
-					allSiteIds.length > limit
-				) {
-					setSelectedSites(allSiteIds.slice(0, limit));
-				} else {
-					setSelectedSites(allSiteIds);
-				}
 			} else {
 				setError(res.message ?? 'Failed to load multisite overview.');
 			}
@@ -73,66 +89,22 @@ export const MultiSite: React.FC = () => {
 		loadOverview();
 	}, [isNetworkContext, loadOverview]);
 
-	const isAllSelected = useMemo(() => {
-		if (!overview) return false;
-		if (overview.sites.length === 0) return false;
-		return overview.sites.every((site) =>
-			selectedSites.includes(site.blog_id),
-		);
-	}, [overview, selectedSites]);
-
-	const toggleSite = (siteId: number) => {
-		setSelectedSites((prev) =>
-			prev.includes(siteId)
-				? prev.filter((id) => id !== siteId)
-				: [...prev, siteId],
-		);
-	};
-
-	const toggleSelectAll = () => {
+	useEffect(() => {
 		if (!overview) return;
-		if (isAllSelected) {
-			setSelectedSites([]);
-			return;
-		}
-		const allSiteIds = overview.sites.map((site) => site.blog_id);
-		if (
-			!overview.license.within_limit &&
-			overview.license.site_limit > 0 &&
-			allSiteIds.length > overview.license.site_limit
-		) {
-			setSelectedSites(allSiteIds.slice(0, overview.license.site_limit));
-			return;
-		}
-		setSelectedSites(allSiteIds);
-	};
 
-	const handleBulkScan = async () => {
-		if (selectedSites.length === 0) {
-			setMessage('Select at least one subsite before starting a bulk scan.');
-			return;
-		}
+		const hasActiveScan = overview.sites.some(
+			(site) =>
+				site.last_scan_status === 'queued' ||
+				site.last_scan_status === 'running',
+		);
+		if (!hasActiveScan) return;
 
-		setIsBulkScanning(true);
-		setError(null);
-		setMessage(null);
+		const interval = window.setInterval(() => {
+			void loadOverview();
+		}, 8000);
 
-		try {
-			const res = await bulkScanMultisite(selectedSites);
-			if (res.success && res.data) {
-				setMessage(
-					`Bulk scan started for ${res.data.total_sites} subsite(s).`,
-				);
-				await loadOverview();
-			} else {
-				setError(res.message ?? 'Bulk scan failed to start.');
-			}
-		} catch {
-			setError('Bulk scan failed to start.');
-		} finally {
-			setIsBulkScanning(false);
-		}
-	};
+		return () => window.clearInterval(interval);
+	}, [overview, loadOverview]);
 
 	if (!isNetworkContext) {
 		return (
@@ -162,30 +134,14 @@ export const MultiSite: React.FC = () => {
 						Multi-Site Security
 					</h1>
 					<p className="text-slate-400 mt-1">
-						Monitor security posture and run scans across your
-						network subsites.
+						Monitor security posture and latest scan outcomes
+						across all network subsites.
 					</p>
 				</div>
-				<div className="flex gap-2">
-					<Button
-						variant="secondary"
-						size="sm"
-						onClick={() => loadOverview()}
-					>
-						<RefreshCw className="h-4 w-4" />
-						Refresh
-					</Button>
-					<Button
-						variant="primary"
-						size="sm"
-						onClick={handleBulkScan}
-						isLoading={isBulkScanning}
-						disabled={selectedSites.length === 0}
-					>
-						<PlayCircle className="h-4 w-4" />
-						Bulk Scan ({selectedSites.length})
-					</Button>
-				</div>
+				<Button variant="secondary" size="sm" onClick={() => loadOverview()}>
+					<RefreshCw className="h-4 w-4" />
+					Refresh
+				</Button>
 			</div>
 
 			{error && (
@@ -193,8 +149,6 @@ export const MultiSite: React.FC = () => {
 					{error}
 				</Alert>
 			)}
-
-			{message && <Alert variant="info">{message}</Alert>}
 
 			{overview && !overview.license.within_limit && (
 				<Alert variant="warning" title="Subsite Limit Reached">
@@ -237,27 +191,20 @@ export const MultiSite: React.FC = () => {
 
 			<Card
 				title="Subsite Security Status"
-				description="Select subsites and launch bulk malware scans."
+				description="Security and last scan results for each subsite."
 				padding={false}
 			>
 				<div className="overflow-x-auto">
 					<table className="w-full text-left text-sm">
 						<thead className="bg-slate-900/60 text-slate-300">
 							<tr>
-								<th className="px-4 py-3 w-10">
-									<input
-										type="checkbox"
-										checked={isAllSelected}
-										onChange={toggleSelectAll}
-										className="rounded border-slate-600 bg-slate-800"
-									/>
-								</th>
 								<th className="px-4 py-3">Site</th>
 								<th className="px-4 py-3">Health</th>
 								<th className="px-4 py-3">Threats</th>
 								<th className="px-4 py-3">Vulnerabilities</th>
 								<th className="px-4 py-3">WAF Today</th>
-								<th className="px-4 py-3">Last Scan</th>
+								<th className="px-4 py-3">Scan Result</th>
+								<th className="px-4 py-3">Last Scan Date</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -266,18 +213,6 @@ export const MultiSite: React.FC = () => {
 									key={site.blog_id}
 									className="border-t border-slate-700/50 text-slate-200"
 								>
-									<td className="px-4 py-3">
-										<input
-											type="checkbox"
-											checked={selectedSites.includes(
-												site.blog_id,
-											)}
-											onChange={() =>
-												toggleSite(site.blog_id)
-											}
-											className="rounded border-slate-600 bg-slate-800"
-										/>
-									</td>
 									<td className="px-4 py-3">
 										<div className="font-medium text-white">
 											{site.name}
@@ -310,8 +245,14 @@ export const MultiSite: React.FC = () => {
 												site.last_scan_status,
 											)}
 										>
-											{site.last_scan_status}
+											{formatScanResult(
+												site.last_scan_status,
+												site.scan_progress,
+											)}
 										</Badge>
+									</td>
+									<td className="px-4 py-3 text-slate-300">
+										{formatLastScanDate(site.last_scanned_at)}
 									</td>
 								</tr>
 							))}

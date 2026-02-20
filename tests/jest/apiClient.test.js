@@ -352,7 +352,7 @@ describe('api client', () => {
 		expect(apiFetch).toHaveBeenLastCalledWith({
 			path: '/wp-cipher/v1/multisite/bulk-scan',
 			method: 'POST',
-			data: { site_ids: [1, 2, 3] },
+			data: { site_ids: [1, 2, 3], scan_type: 'quick' },
 		});
 	});
 });

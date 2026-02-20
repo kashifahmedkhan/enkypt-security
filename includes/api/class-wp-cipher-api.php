@@ -63,6 +63,10 @@ class WP_Cipher_API {
 	 */
 	public function init(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		add_action(
+			WP_Cipher_Malware_Scanner::MULTISITE_RUNNER_HOOK,
+			array( 'WP_Cipher\Modules\WP_Cipher_Malware_Scanner', 'process_multisite_scan_queue' )
+		);
 	}
 
 	/**
@@ -117,9 +121,14 @@ class WP_Cipher_API {
 				'callback'            => array( $this, 'bulk_scan_multisite' ),
 				'permission_callback' => array( $this, 'check_network_permissions' ),
 				'args'                => array(
-					'site_ids' => array(
+					'site_ids'  => array(
 						'type'    => 'array',
 						'default' => array(),
+					),
+					'scan_type' => array(
+						'type'    => 'string',
+						'default' => 'quick',
+						'enum'    => array( 'quick', 'full', 'deep' ),
 					),
 				),
 			)
@@ -208,17 +217,17 @@ class WP_Cipher_API {
 			);
 		}
 
-		$tier            = $license_manager->get_tier();
-		$site_limit      = $license_manager->get_multisite_limit();
-		$limit_check     = $license_manager->check_multisite_limit();
+		$tier        = $license_manager->get_tier();
+		$site_limit  = $license_manager->get_multisite_limit();
+		$limit_check = $license_manager->check_multisite_limit();
 
 		$overview = array(
 			'generated_at' => current_time( 'mysql' ),
 			'license'      => array(
-				'tier'        => $tier,
-				'site_limit'  => $site_limit >= PHP_INT_MAX ? 0 : $site_limit,
+				'tier'         => $tier,
+				'site_limit'   => $site_limit >= PHP_INT_MAX ? 0 : $site_limit,
 				'within_limit' => ! is_wp_error( $limit_check ),
-				'message'     => is_wp_error( $limit_check ) ? $limit_check->get_error_message() : '',
+				'message'      => is_wp_error( $limit_check ) ? $limit_check->get_error_message() : '',
 			),
 			'totals'       => array(
 				'sites'                => 0,
@@ -240,11 +249,29 @@ class WP_Cipher_API {
 
 			switch_to_blog( $site_id );
 			try {
-				$health         = ( new WP_Cipher_Health_Score() )->calculate_score();
-				$latest_scan    = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
-				$threats        = WP_Cipher_Malware_Scanner::get_threats( 1, 0, 'all' );
+				$health          = ( new WP_Cipher_Health_Score() )->calculate_score();
+				$latest_scan     = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
+				$site_scan_state = WP_Cipher_Malware_Scanner::get_site_scan_status();
+				$threats         = WP_Cipher_Malware_Scanner::get_threats( 1, 0, 'all' );
 				$vulnerabilities = WP_Cipher_Vulnerability_Scanner::get_scan_status();
-				$waf_stats      = WP_Cipher_WAF::get_stats();
+				$waf_stats       = WP_Cipher_WAF::get_stats();
+
+				$scan_status_raw = (string) ( $site_scan_state['status'] ?? '' );
+				if ( '' === $scan_status_raw ) {
+					$scan_status_raw = (string) ( $latest_scan['status'] ?? 'not_run' );
+				}
+				$scan_status     = $this->normalize_multisite_scan_status( $scan_status_raw );
+				$last_scanned_at = (string) ( $site_scan_state['last_scanned_at'] ?? '' );
+				if ( '' === $last_scanned_at ) {
+					$last_scanned_at = (string) ( $site_scan_state['completed_at'] ?? '' );
+				}
+				if ( '' === $last_scanned_at ) {
+					$last_scanned_at = (string) ( $latest_scan['scanned_at'] ?? '' );
+				}
+				$scan_progress = (int) ( $site_scan_state['progress'] ?? 0 );
+				if ( 'completed' === $scan_status ) {
+					$scan_progress = 100;
+				}
 
 				$site_data = array(
 					'blog_id'              => $site_id,
@@ -255,22 +282,23 @@ class WP_Cipher_API {
 					'open_threats'         => (int) ( $threats['total'] ?? 0 ),
 					'open_vulnerabilities' => (int) ( $vulnerabilities['total_open'] ?? 0 ),
 					'waf_blocked_today'    => (int) ( $waf_stats['total_today'] ?? 0 ),
-					'last_scan_status'     => (string) ( $latest_scan['status'] ?? 'not_run' ),
-					'last_scanned_at'      => (string) ( $latest_scan['scanned_at'] ?? '' ),
+					'last_scan_status'     => $scan_status,
+					'last_scanned_at'      => $last_scanned_at,
+					'scan_progress'        => max( 0, min( 100, $scan_progress ) ),
 				);
 			} finally {
 				restore_current_blog();
 			}
 
-			$health_score_total += $site_data['health_score'];
-			$overview['totals']['open_threats'] += $site_data['open_threats'];
+			$health_score_total                         += $site_data['health_score'];
+			$overview['totals']['open_threats']         += $site_data['open_threats'];
 			$overview['totals']['open_vulnerabilities'] += $site_data['open_vulnerabilities'];
-			$overview['totals']['waf_blocked_today'] += $site_data['waf_blocked_today'];
-			$overview['sites'][] = $site_data;
+			$overview['totals']['waf_blocked_today']    += $site_data['waf_blocked_today'];
+			$overview['sites'][]                         = $site_data;
 		}
 
-		$site_count = count( $overview['sites'] );
-		$overview['totals']['sites'] = $site_count;
+		$site_count                                 = count( $overview['sites'] );
+		$overview['totals']['sites']                = $site_count;
 		$overview['totals']['average_health_score'] = $site_count > 0
 			? (int) round( $health_score_total / $site_count )
 			: 0;
@@ -350,34 +378,67 @@ class WP_Cipher_API {
 			);
 		}
 
+		$scan_type = sanitize_key( (string) ( $request->get_param( 'scan_type' ) ?? 'quick' ) );
+		if ( ! in_array( $scan_type, array( 'quick', 'full', 'deep' ), true ) ) {
+			$scan_type = 'quick';
+		}
+
 		$started = array();
+		$queued  = 0;
+		$active  = 0;
 
 		foreach ( $target_site_ids as $site_id ) {
-			switch_to_blog( $site_id );
-			try {
-				$scan_id   = md5( wp_generate_uuid4() );
-				$scan_data = WP_Cipher_Malware_Scanner::start_scan( $scan_id, 'quick' );
-				$started[] = array(
-					'blog_id'  => $site_id,
-					'scan_id'  => $scan_id,
-					'status'   => (string) ( $scan_data['status'] ?? 'running' ),
-					'progress' => (int) ( $scan_data['progress'] ?? 0 ),
-				);
-			} finally {
-				restore_current_blog();
+			$queue_result = WP_Cipher_Malware_Scanner::queue_multisite_scan( $site_id, $scan_type );
+			$started[]    = array(
+				'blog_id'        => (int) ( $queue_result['blog_id'] ?? $site_id ),
+				'scan_id'        => (string) ( $queue_result['scan_id'] ?? '' ),
+				'status'         => (string) ( $queue_result['status'] ?? 'queued' ),
+				'progress'       => (int) ( $queue_result['progress'] ?? 0 ),
+				'enqueued'       => ! empty( $queue_result['enqueued'] ),
+				'already_active' => ! empty( $queue_result['already_active'] ),
+			);
+			if ( ! empty( $queue_result['enqueued'] ) ) {
+				++$queued;
+			}
+			if ( ! empty( $queue_result['already_active'] ) ) {
+				++$active;
 			}
 		}
+		$run_summary = WP_Cipher_Malware_Scanner::process_multisite_scan_queue();
 
 		return new \WP_REST_Response(
 			array(
 				'success' => true,
 				'data'    => array(
-					'started'     => $started,
-					'total_sites' => count( $started ),
+					'started'              => $started,
+					'total_sites'          => count( $started ),
+					'queued_sites'         => $queued,
+					'already_active_sites' => $active,
+					'runner'               => array(
+						'processed' => (int) ( $run_summary['processed'] ?? 0 ),
+						'remaining' => (int) ( $run_summary['remaining'] ?? 0 ),
+					),
 				),
 			),
 			200
 		);
+	}
+
+	/**
+	 * Normalize multisite scan status labels.
+	 *
+	 * @param string $status Raw status.
+	 * @return string Normalized status label.
+	 */
+	private function normalize_multisite_scan_status( string $status ): string {
+		$status = sanitize_key( $status );
+		if ( 'complete' === $status ) {
+			return 'completed';
+		}
+
+		return in_array( $status, array( 'queued', 'running', 'completed', 'failed', 'not_run' ), true )
+			? $status
+			: 'not_run';
 	}
 
 	/**

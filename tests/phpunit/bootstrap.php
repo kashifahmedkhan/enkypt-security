@@ -459,14 +459,27 @@ if ( ! function_exists( 'wpcipher_test_reset_env' ) ) {
 			'siteurl'     => 'https://example.test',
 			'admin_email' => 'admin@example.test',
 		);
+		$GLOBALS['wpcipher_test_options_by_blog']   = array(
+			1 => $GLOBALS['wpcipher_test_options'],
+		);
 		$GLOBALS['wpcipher_test_transients']        = array();
+		$GLOBALS['wpcipher_test_transients_by_blog'] = array();
 		$GLOBALS['wpcipher_test_site_transients']   = array();
+		$GLOBALS['wpcipher_test_network_options']   = array();
 		$GLOBALS['wpcipher_test_filters']           = array();
 		$GLOBALS['wpcipher_test_mail']              = array();
 		$GLOBALS['wpcipher_test_remote_post']       = null;
 		$GLOBALS['wpcipher_test_is_ssl']            = true;
 		$GLOBALS['wpcipher_test_is_multisite']      = false;
 		$GLOBALS['wpcipher_test_sites']             = array( 1 );
+		$GLOBALS['wpcipher_test_current_blog_id']   = 1;
+		$GLOBALS['wpcipher_test_blog_stack']        = array( 1 );
+		$GLOBALS['wpcipher_test_blog_details']      = array(
+			1 => (object) array(
+				'blogname' => 'WP Cipher Test Site',
+				'siteurl'  => 'https://example.test',
+			),
+		);
 		$GLOBALS['wpcipher_test_current_user_id']   = 1;
 		$GLOBALS['wpcipher_test_capabilities']      = array();
 		$GLOBALS['wpcipher_test_last_redirect']     = null;
@@ -577,6 +590,15 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 	}
 }
 
+if ( ! function_exists( 'absint' ) ) {
+	/**
+	 * @param mixed $maybeint
+	 */
+	function absint( $maybeint ): int {
+		return abs( (int) $maybeint );
+	}
+}
+
 if ( ! function_exists( 'wp_unslash' ) ) {
 	/**
 	 * @param mixed $value
@@ -660,12 +682,31 @@ if ( ! function_exists( 'get_site_url' ) ) {
 	}
 
 if ( ! function_exists( 'get_option' ) ) {
+	if ( ! function_exists( 'wpcipher_test_current_blog_id' ) ) {
+		function wpcipher_test_current_blog_id(): int {
+			return (int) ( $GLOBALS['wpcipher_test_current_blog_id'] ?? 1 );
+		}
+	}
+
 	/**
 	 * @param mixed $default
 	 * @return mixed
 	 */
 	function get_option( string $option, $default = false ) {
-		return $GLOBALS['wpcipher_test_options'][ $option ] ?? $default;
+		$blog_id = wpcipher_test_current_blog_id();
+		if ( isset( $GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ] ) ) {
+			if ( array_key_exists( $option, $GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ] ) ) {
+				return $GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ][ $option ];
+			}
+
+			return $default;
+		}
+
+		if ( isset( $GLOBALS['wpcipher_test_options'][ $option ] ) ) {
+			return $GLOBALS['wpcipher_test_options'][ $option ];
+		}
+
+		return $default;
 	}
 }
 
@@ -674,6 +715,11 @@ if ( ! function_exists( 'update_option' ) ) {
 	 * @param mixed $value
 	 */
 	function update_option( string $option, $value, bool $autoload = true ): bool {
+		$blog_id = wpcipher_test_current_blog_id();
+		if ( ! isset( $GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ] ) ) {
+			$GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ] = array();
+		}
+		$GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ][ $option ] = $value;
 		$GLOBALS['wpcipher_test_options'][ $option ] = $value;
 		return true;
 	}
@@ -681,6 +727,8 @@ if ( ! function_exists( 'update_option' ) ) {
 
 if ( ! function_exists( 'delete_option' ) ) {
 	function delete_option( string $option ): bool {
+		$blog_id = wpcipher_test_current_blog_id();
+		unset( $GLOBALS['wpcipher_test_options_by_blog'][ $blog_id ][ $option ] );
 		unset( $GLOBALS['wpcipher_test_options'][ $option ] );
 		return true;
 	}
@@ -691,6 +739,15 @@ if ( ! function_exists( 'get_transient' ) ) {
 	 * @return mixed
 	 */
 	function get_transient( string $key ) {
+		$blog_id = wpcipher_test_current_blog_id();
+		if ( isset( $GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ] ) ) {
+			if ( array_key_exists( $key, $GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ] ) ) {
+				return $GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ][ $key ];
+			}
+
+			return false;
+		}
+
 		return $GLOBALS['wpcipher_test_transients'][ $key ] ?? false;
 	}
 }
@@ -700,6 +757,11 @@ if ( ! function_exists( 'set_transient' ) ) {
 	 * @param mixed $value
 	 */
 	function set_transient( string $key, $value, int $expiration = 0 ): bool {
+		$blog_id = wpcipher_test_current_blog_id();
+		if ( ! isset( $GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ] ) ) {
+			$GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ] = array();
+		}
+		$GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ][ $key ] = $value;
 		$GLOBALS['wpcipher_test_transients'][ $key ] = $value;
 		return true;
 	}
@@ -707,7 +769,36 @@ if ( ! function_exists( 'set_transient' ) ) {
 
 if ( ! function_exists( 'delete_transient' ) ) {
 	function delete_transient( string $key ): bool {
+		$blog_id = wpcipher_test_current_blog_id();
+		unset( $GLOBALS['wpcipher_test_transients_by_blog'][ $blog_id ][ $key ] );
 		unset( $GLOBALS['wpcipher_test_transients'][ $key ] );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_site_option' ) ) {
+	/**
+	 * @param mixed $default
+	 * @return mixed
+	 */
+	function get_site_option( string $option, $default = false ) {
+		return $GLOBALS['wpcipher_test_network_options'][ $option ] ?? $default;
+	}
+}
+
+if ( ! function_exists( 'update_site_option' ) ) {
+	/**
+	 * @param mixed $value
+	 */
+	function update_site_option( string $option, $value ): bool {
+		$GLOBALS['wpcipher_test_network_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_site_option' ) ) {
+	function delete_site_option( string $option ): bool {
+		unset( $GLOBALS['wpcipher_test_network_options'][ $option ] );
 		return true;
 	}
 }
@@ -850,6 +941,75 @@ if ( ! function_exists( 'get_sites' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_current_blog_id' ) ) {
+	function get_current_blog_id(): int {
+		return (int) ( $GLOBALS['wpcipher_test_current_blog_id'] ?? 1 );
+	}
+}
+
+if ( ! function_exists( 'switch_to_blog' ) ) {
+	function switch_to_blog( int $new_blog_id ): bool {
+		$new_blog_id = max( 1, $new_blog_id );
+		$stack       = (array) ( $GLOBALS['wpcipher_test_blog_stack'] ?? array( get_current_blog_id() ) );
+		$stack[]     = $new_blog_id;
+
+		if ( ! isset( $GLOBALS['wpcipher_test_options_by_blog'][ $new_blog_id ] ) ) {
+			$GLOBALS['wpcipher_test_options_by_blog'][ $new_blog_id ] = array(
+				'siteurl'     => 'https://example.test/site-' . $new_blog_id,
+				'admin_email' => 'admin@example.test',
+			);
+		}
+		if ( ! isset( $GLOBALS['wpcipher_test_transients_by_blog'][ $new_blog_id ] ) ) {
+			$GLOBALS['wpcipher_test_transients_by_blog'][ $new_blog_id ] = array();
+		}
+		if ( ! isset( $GLOBALS['wpcipher_test_blog_details'][ $new_blog_id ] ) ) {
+			$GLOBALS['wpcipher_test_blog_details'][ $new_blog_id ] = (object) array(
+				'blogname' => 'Site ' . $new_blog_id,
+				'siteurl'  => 'https://example.test/site-' . $new_blog_id,
+			);
+		}
+
+		$GLOBALS['wpcipher_test_blog_stack']      = $stack;
+		$GLOBALS['wpcipher_test_current_blog_id'] = $new_blog_id;
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'restore_current_blog' ) ) {
+	function restore_current_blog(): bool {
+		$stack = (array) ( $GLOBALS['wpcipher_test_blog_stack'] ?? array( get_current_blog_id() ) );
+		if ( count( $stack ) > 1 ) {
+			array_pop( $stack );
+		}
+
+		$GLOBALS['wpcipher_test_blog_stack']      = $stack;
+		$GLOBALS['wpcipher_test_current_blog_id'] = (int) end( $stack );
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_blog_details' ) ) {
+	/**
+	 * @return object|false
+	 */
+	function get_blog_details( int $blog_id ) {
+		if ( isset( $GLOBALS['wpcipher_test_blog_details'][ $blog_id ] ) ) {
+			return $GLOBALS['wpcipher_test_blog_details'][ $blog_id ];
+		}
+
+		if ( in_array( $blog_id, (array) ( $GLOBALS['wpcipher_test_sites'] ?? array() ), true ) ) {
+			return (object) array(
+				'blogname' => 'Site ' . $blog_id,
+				'siteurl'  => 'https://example.test/site-' . $blog_id,
+			);
+		}
+
+		return false;
+	}
+}
+
 if ( ! function_exists( 'status_header' ) ) {
 	function status_header( int $code ): void {
 		// No-op in tests.
@@ -936,6 +1096,20 @@ if ( ! function_exists( 'wp_verify_nonce' ) ) {
 if ( ! function_exists( 'wp_create_nonce' ) ) {
 	function wp_create_nonce( string $action ): string {
 		return 'valid';
+	}
+}
+
+if ( ! function_exists( 'wp_generate_uuid4' ) ) {
+	function wp_generate_uuid4(): string {
+		$hex = bin2hex( random_bytes( 16 ) );
+		return sprintf(
+			'%s-%s-%s-%s-%s',
+			substr( $hex, 0, 8 ),
+			substr( $hex, 8, 4 ),
+			substr( $hex, 12, 4 ),
+			substr( $hex, 16, 4 ),
+			substr( $hex, 20, 12 )
+		);
 	}
 }
 

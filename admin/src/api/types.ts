@@ -310,6 +310,7 @@ export interface MultisiteSiteOverview {
 	waf_blocked_today: number;
 	last_scan_status: string;
 	last_scanned_at: string;
+	scan_progress: number;
 }
 
 export interface MultisiteOverview {
@@ -335,11 +336,19 @@ export interface MultisiteScanStart {
 	scan_id: string;
 	status: string;
 	progress: number;
+	enqueued?: boolean;
+	already_active?: boolean;
 }
 
 export interface MultisiteBulkScanResult {
 	started: MultisiteScanStart[];
 	total_sites: number;
+	queued_sites?: number;
+	already_active_sites?: number;
+	runner?: {
+		processed: number;
+		remaining: number;
+	};
 }
 
 export interface SettingsExportPayload {

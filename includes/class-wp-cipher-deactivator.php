@@ -55,6 +55,8 @@ class WP_Cipher_Deactivator {
 	private static function clear_scheduled_events(): void {
 		$events = array(
 			'wpcipher_malware_scan',
+			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::CRON_HOOK,
+			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::MULTISITE_RUNNER_HOOK,
 			'wpcipher_scheduled_malware_scan',
 			'wpcipher_file_integrity_check',
 			'wpcipher_vulnerability_scan',
