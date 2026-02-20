@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use WP_Cipher\API\WP_Cipher_API;
 use WP_Cipher\Admin\WP_Cipher_Settings;
+use WP_Cipher\Modules\WP_Cipher_Hardening;
+use WP_Cipher\Utils\WP_Cipher_Logger;
 use WP_Cipher\WP_Cipher_Core;
 use WP_Cipher\WP_Cipher_License_Manager;
 
@@ -153,10 +155,13 @@ class Settings_Endpoint {
 			);
 		}
 
-		$scope    = $this->resolve_scope( $request );
-		$sanitized = $this->sanitize_settings( $params );
+		$scope            = $this->resolve_scope( $request );
+		$current_settings = $this->settings->get_all( $scope );
+		$sanitized        = $this->sanitize_settings( $params );
+		$sanitized        = $this->apply_one_click_hardening_profile( $sanitized, $current_settings );
 		$this->settings->update_many( $sanitized, $scope );
 		$updated_settings = $this->settings->get_all( $scope );
+		$this->log_hardening_toggle( $current_settings, $updated_settings, $scope );
 
 		// Keep cron schedules synchronized after settings changes.
 		if ( 'site' === $scope ) {
@@ -203,7 +208,7 @@ class Settings_Endpoint {
 	 * @return \WP_REST_Response Import result response.
 	 */
 	public function import_settings( \WP_REST_Request $request ): \WP_REST_Response {
-		$scope = $this->resolve_scope( $request );
+		$scope  = $this->resolve_scope( $request );
 		$params = $request->get_json_params();
 
 		if ( ! is_array( $params ) ) {
@@ -227,7 +232,9 @@ class Settings_Endpoint {
 			);
 		}
 
-		$sanitized = $this->sanitize_settings( $incoming );
+		$current_settings = $this->settings->get_all( $scope );
+		$sanitized        = $this->sanitize_settings( $incoming );
+		$sanitized        = $this->apply_one_click_hardening_profile( $sanitized, $current_settings );
 		if ( empty( $sanitized ) ) {
 			return new \WP_REST_Response(
 				array(
@@ -240,6 +247,7 @@ class Settings_Endpoint {
 
 		$this->settings->update_many( $sanitized, $scope );
 		$updated_settings = $this->settings->get_all( $scope );
+		$this->log_hardening_toggle( $current_settings, $updated_settings, $scope );
 
 		if ( 'site' === $scope ) {
 			WP_Cipher_Core::sync_cron_schedules( $updated_settings );
@@ -263,9 +271,9 @@ class Settings_Endpoint {
 	 * @return array<string, mixed> Sanitized settings.
 	 */
 	private function sanitize_settings( array $params ): array {
-		$sanitized = array();
-		$defaults  = $this->settings->get_defaults();
-		$license   = new WP_Cipher_License_Manager();
+		$sanitized       = array();
+		$defaults        = $this->settings->get_defaults();
+		$license         = new WP_Cipher_License_Manager();
 		$can_white_label = $license->has_feature( 'white_label' );
 
 		foreach ( $params as $key => $value ) {
@@ -289,6 +297,9 @@ class Settings_Endpoint {
 				$sanitized[ $key ] = sanitize_email( (string) $value );
 			} elseif ( 'white_label_logo_url' === $key ) {
 				$sanitized[ $key ] = esc_url_raw( (string) $value );
+			} elseif ( 'hardening_profile' === $key ) {
+				$profile           = sanitize_key( (string) $value );
+				$sanitized[ $key ] = in_array( $profile, array( 'baseline' ), true ) ? $profile : 'baseline';
 			} elseif ( in_array( $key, array( 'malware_scan_schedule', 'file_check_schedule', 'reports_schedule', 'log_cleanup_schedule' ), true ) ) {
 				$schedule = sanitize_key( (string) $value );
 				if ( in_array( $schedule, array( 'hourly', 'daily', 'weekly' ), true ) ) {
@@ -302,6 +313,52 @@ class Settings_Endpoint {
 		}
 
 		return $sanitized;
+	}
+
+	/**
+	 * Apply one-click hardening profile updates when the hardening toggle is present.
+	 *
+	 * @param array<string, mixed> $sanitized Sanitized incoming values.
+	 * @param array<string, mixed> $current   Current persisted settings.
+	 * @return array<string, mixed> Updated settings payload.
+	 */
+	private function apply_one_click_hardening_profile( array $sanitized, array $current ): array {
+		if ( ! array_key_exists( WP_Cipher_Hardening::SETTING_ENABLED, $sanitized ) ) {
+			return $sanitized;
+		}
+
+		$enabled = (bool) $sanitized[ WP_Cipher_Hardening::SETTING_ENABLED ];
+		$merged  = array_merge( $current, $sanitized );
+
+		return WP_Cipher_Hardening::apply_one_click_profile( $merged, $enabled );
+	}
+
+	/**
+	 * Log hardening toggle changes for auditability.
+	 *
+	 * @param array<string, mixed> $before Settings before update.
+	 * @param array<string, mixed> $after  Settings after update.
+	 * @param string               $scope  Setting scope.
+	 * @return void
+	 */
+	private function log_hardening_toggle( array $before, array $after, string $scope ): void {
+		$before_enabled = ! empty( $before[ WP_Cipher_Hardening::SETTING_ENABLED ] );
+		$after_enabled  = ! empty( $after[ WP_Cipher_Hardening::SETTING_ENABLED ] );
+		if ( $before_enabled === $after_enabled ) {
+			return;
+		}
+
+		WP_Cipher_Logger::log(
+			'hardening_toggle',
+			$after_enabled
+				? __( 'One-click security hardening enabled.', 'wp-cipher' )
+				: __( 'One-click security hardening disabled.', 'wp-cipher' ),
+			'info',
+			array(
+				'scope'   => $scope,
+				'profile' => (string) ( $after[ WP_Cipher_Hardening::SETTING_PROFILE ] ?? 'baseline' ),
+			)
+		);
 	}
 
 	/**

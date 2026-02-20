@@ -84,6 +84,10 @@ class WP_Cipher_Core {
 		$login_protection = new \WP_Cipher\Modules\WP_Cipher_Login_Protection();
 		$login_protection->init();
 
+		// Security Hardening — one-click baseline hardening controls.
+		$hardening = new \WP_Cipher\Modules\WP_Cipher_Hardening();
+		$hardening->init();
+
 		// Malware Scanner — Growth tier feature; module registers its cron hook.
 		new \WP_Cipher\Modules\WP_Cipher_Malware_Scanner();
 

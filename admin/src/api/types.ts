@@ -118,6 +118,11 @@ export interface PluginSettings {
 	country_blocking_mode: 'block' | 'allow';
 	blocked_countries: string[];
 	allowed_countries: string[];
+	hardening_enabled: boolean;
+	hardening_profile: 'baseline';
+	hardening_disable_xmlrpc: boolean;
+	hardening_hide_wp_version: boolean;
+	hardening_block_user_enumeration: boolean;
 	'2fa_enforcement': string;
 	login_attempts_max: number;
 	login_lockout_duration: number;
