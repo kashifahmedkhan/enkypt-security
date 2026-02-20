@@ -271,10 +271,25 @@ class Settings_Endpoint {
 	 * @return array<string, mixed> Sanitized settings.
 	 */
 	private function sanitize_settings( array $params ): array {
-		$sanitized       = array();
-		$defaults        = $this->settings->get_defaults();
-		$license         = new WP_Cipher_License_Manager();
-		$can_white_label = $license->has_feature( 'white_label' );
+		$sanitized              = array();
+		$defaults               = $this->settings->get_defaults();
+		$license                = new WP_Cipher_License_Manager();
+		$can_white_label        = $license->has_feature( 'white_label' );
+		$can_advanced_hardening = $license->has_feature( 'hardening_advanced_policy' );
+		$is_scale_tier          = 'scale' === $license->get_tier();
+		$advanced_policy_keys   = array(
+			'hardening_xmlrpc_policy',
+			'hardening_enum_block_query_param',
+			'hardening_enum_block_author_archive',
+			'hardening_enum_rest_users_policy',
+			'hardening_exception_ip_allowlist',
+			'hardening_exception_route_allowlist',
+			'hardening_exception_plugin_allowlist',
+			'hardening_exception_bypass_until',
+		);
+		$scale_only_keys        = array(
+			'hardening_advanced_override',
+		);
 
 		foreach ( $params as $key => $value ) {
 			if ( ! array_key_exists( $key, $defaults ) ) {
@@ -282,6 +297,14 @@ class Settings_Endpoint {
 			}
 
 			if ( in_array( $key, array( 'white_label_enabled', 'white_label_plugin_name', 'white_label_logo_url', 'white_label_support_email' ), true ) && ! $can_white_label ) {
+				continue;
+			}
+
+			if ( in_array( $key, $advanced_policy_keys, true ) && ! $can_advanced_hardening ) {
+				continue;
+			}
+
+			if ( in_array( $key, $scale_only_keys, true ) && ! $is_scale_tier ) {
 				continue;
 			}
 
@@ -300,6 +323,15 @@ class Settings_Endpoint {
 			} elseif ( 'hardening_profile' === $key ) {
 				$profile           = sanitize_key( (string) $value );
 				$sanitized[ $key ] = in_array( $profile, array( 'baseline' ), true ) ? $profile : 'baseline';
+			} elseif ( 'hardening_xmlrpc_policy' === $key ) {
+				$policy            = sanitize_key( (string) $value );
+				$sanitized[ $key ] = in_array( $policy, array( 'disabled', 'allow_jetpack', 'allowlist_only' ), true ) ? $policy : 'disabled';
+			} elseif ( 'hardening_enum_rest_users_policy' === $key ) {
+				$policy            = sanitize_key( (string) $value );
+				$sanitized[ $key ] = in_array( $policy, array( 'hide_all', 'hide_directory', 'allow' ), true ) ? $policy : 'hide_all';
+			} elseif ( 'hardening_exception_bypass_until' === $key ) {
+				$raw               = trim( (string) $value );
+				$sanitized[ $key ] = '' === $raw ? '' : sanitize_text_field( $raw );
 			} elseif ( in_array( $key, array( 'malware_scan_schedule', 'file_check_schedule', 'reports_schedule', 'log_cleanup_schedule' ), true ) ) {
 				$schedule = sanitize_key( (string) $value );
 				if ( in_array( $schedule, array( 'hourly', 'daily', 'weekly' ), true ) ) {

@@ -4,7 +4,12 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { Switch } from '@/components/ui/Switch';
+import { Select } from '@/components/ui/Select';
+import { Input } from '@/components/ui/Input';
 import { getSettings, updateSettings } from '@/api/client';
+import type { PluginSettings } from '@/api/types';
+import { useUserStore } from '@/stores/userStore';
 
 type NoticeType = 'success' | 'error';
 
@@ -16,15 +21,44 @@ const NOTICE_STYLES: Record<NoticeType, string> = {
 const DISABLED_PROTECTION_LEVEL = 20;
 const ENABLED_PROTECTION_LEVEL = 100;
 
+const toCommaSeparated = (values: string[] | undefined): string =>
+	Array.isArray(values) ? values.join(', ') : '';
+
+const fromCommaSeparated = (value: string): string[] =>
+	value
+		.split(',')
+		.map((item) => item.trim())
+		.filter((item) => item.length > 0);
+
 export const HardeningCard: React.FC = () => {
 	const settingsScope = window.wpcipherData?.isNetwork ? 'network' : 'site';
+	const isMultisite = Boolean(window.wpcipherData?.isMultisite);
+	const isNetwork = Boolean(window.wpcipherData?.isNetwork);
+	const licenseTier = useUserStore((state) => state.licenseTier);
+	const hasAdvancedPolicy =
+		licenseTier === 'growth' || licenseTier === 'scale';
+	const canUseSiteOverride = hasAdvancedPolicy && licenseTier === 'scale' && isMultisite && !isNetwork;
 	const [isLoading, setIsLoading] = useState(true);
 	const [isApplying, setIsApplying] = useState(false);
+	const [isSavingAdvanced, setIsSavingAdvanced] = useState(false);
 	const [isEnabled, setIsEnabled] = useState(false);
 	const [pendingTargetEnabled, setPendingTargetEnabled] = useState<
 		boolean | null
 	>(null);
 	const [progress, setProgress] = useState(DISABLED_PROTECTION_LEVEL);
+	const [xmlrpcPolicy, setXmlrpcPolicy] = useState<
+		'disabled' | 'allow_jetpack' | 'allowlist_only'
+	>('disabled');
+	const [enumBlockQueryParam, setEnumBlockQueryParam] = useState(true);
+	const [enumBlockAuthorArchive, setEnumBlockAuthorArchive] = useState(false);
+	const [restUsersPolicy, setRestUsersPolicy] = useState<
+		'hide_all' | 'hide_directory' | 'allow'
+	>('hide_all');
+	const [ipAllowlist, setIpAllowlist] = useState('');
+	const [routeAllowlist, setRouteAllowlist] = useState('');
+	const [pluginAllowlist, setPluginAllowlist] = useState('');
+	const [temporaryBypassUntil, setTemporaryBypassUntil] = useState('');
+	const [advancedOverride, setAdvancedOverride] = useState(false);
 	const [notice, setNotice] = useState<{
 		type: NoticeType;
 		text: string;
@@ -54,12 +88,38 @@ export const HardeningCard: React.FC = () => {
 		try {
 			const res = await getSettings(settingsScope);
 			if (res.success) {
-				const enabled = Boolean(res.data.hardening_enabled);
+				const data = res.data;
+				const enabled = Boolean(data.hardening_enabled);
 				setIsEnabled(enabled);
 				setProgress(
 					enabled
 						? ENABLED_PROTECTION_LEVEL
 						: DISABLED_PROTECTION_LEVEL,
+				);
+				setXmlrpcPolicy(data.hardening_xmlrpc_policy ?? 'disabled');
+				setEnumBlockQueryParam(
+					Boolean(data.hardening_enum_block_query_param ?? true),
+				);
+				setEnumBlockAuthorArchive(
+					Boolean(data.hardening_enum_block_author_archive ?? false),
+				);
+				setRestUsersPolicy(
+					data.hardening_enum_rest_users_policy ?? 'hide_all',
+				);
+				setIpAllowlist(
+					toCommaSeparated(data.hardening_exception_ip_allowlist),
+				);
+				setRouteAllowlist(
+					toCommaSeparated(data.hardening_exception_route_allowlist),
+				);
+				setPluginAllowlist(
+					toCommaSeparated(data.hardening_exception_plugin_allowlist),
+				);
+				setTemporaryBypassUntil(
+					data.hardening_exception_bypass_until ?? '',
+				);
+				setAdvancedOverride(
+					Boolean(data.hardening_advanced_override ?? false),
 				);
 			}
 		} finally {
@@ -134,6 +194,51 @@ export const HardeningCard: React.FC = () => {
 				type: 'error',
 				text: 'Could not update hardening. Please try again.',
 			});
+		}
+	};
+
+	const saveAdvancedPolicy = async () => {
+		if (!hasAdvancedPolicy) {
+			return;
+		}
+
+		setNotice(null);
+		setIsSavingAdvanced(true);
+
+		const payload: Partial<PluginSettings> = {
+			hardening_xmlrpc_policy: xmlrpcPolicy,
+			hardening_enum_block_query_param: enumBlockQueryParam,
+			hardening_enum_block_author_archive: enumBlockAuthorArchive,
+			hardening_enum_rest_users_policy: restUsersPolicy,
+			hardening_exception_ip_allowlist: fromCommaSeparated(ipAllowlist),
+			hardening_exception_route_allowlist:
+				fromCommaSeparated(routeAllowlist),
+			hardening_exception_plugin_allowlist:
+				fromCommaSeparated(pluginAllowlist),
+			hardening_exception_bypass_until: temporaryBypassUntil.trim(),
+		};
+
+		if (canUseSiteOverride) {
+			payload.hardening_advanced_override = advancedOverride;
+		}
+
+		try {
+			const res = await updateSettings(payload, settingsScope);
+			if (!res.success) {
+				throw new Error('Unable to save advanced hardening policy.');
+			}
+
+			setNotice({
+				type: 'success',
+				text: 'Advanced hardening policy saved.',
+			});
+		} catch {
+			setNotice({
+				type: 'error',
+				text: 'Could not save advanced hardening policy.',
+			});
+		} finally {
+			setIsSavingAdvanced(false);
 		}
 	};
 
@@ -242,6 +347,177 @@ export const HardeningCard: React.FC = () => {
 							style={barFillStyle}
 						/>
 					</div>
+				</div>
+
+				<div className="rounded-lg border border-slate-700/60 bg-slate-900/40 p-4 space-y-4">
+					<div className="flex items-center justify-between gap-3">
+						<div>
+							<h4 className="text-sm font-semibold text-white">
+								Advanced Policy Controls
+							</h4>
+							<p className="text-xs text-slate-400 mt-1">
+								Granular policy modes, enumeration rules, and
+								exception allowlists.
+							</p>
+						</div>
+						<Badge variant={hasAdvancedPolicy ? 'info' : 'warning'}>
+							{hasAdvancedPolicy
+								? `${licenseTier.toUpperCase()} policy`
+								: 'Growth/Scale required'}
+						</Badge>
+					</div>
+
+					{hasAdvancedPolicy ? (
+						<div className="space-y-4">
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<Select
+									label="XML-RPC Policy"
+									value={xmlrpcPolicy}
+									options={[
+										{
+											value: 'disabled',
+											label: 'Disabled (block all)',
+										},
+										{
+											value: 'allow_jetpack',
+											label: 'Allow Jetpack only',
+										},
+										{
+											value: 'allowlist_only',
+											label: 'Allowlist only',
+										},
+									]}
+									onChange={(event) =>
+										setXmlrpcPolicy(
+											event.target.value as
+												| 'disabled'
+												| 'allow_jetpack'
+												| 'allowlist_only',
+										)
+									}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+								<Select
+									label="REST Users Policy"
+									value={restUsersPolicy}
+									options={[
+										{
+											value: 'hide_all',
+											label: 'Hide all user endpoints',
+										},
+										{
+											value: 'hide_directory',
+											label: 'Hide users list only',
+										},
+										{
+											value: 'allow',
+											label: 'Allow user endpoints',
+										},
+									]}
+									onChange={(event) =>
+										setRestUsersPolicy(
+											event.target.value as
+												| 'hide_all'
+												| 'hide_directory'
+												| 'allow',
+										)
+									}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+							</div>
+
+							<div className="space-y-3">
+								<Switch
+									label="Block author query parameter"
+									description="Block numeric author query-string enumeration (e.g. ?author=1)."
+									checked={enumBlockQueryParam}
+									onChange={setEnumBlockQueryParam}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+								<Switch
+									label="Block author archive enumeration"
+									description="Block author archive slug enumeration routes."
+									checked={enumBlockAuthorArchive}
+									onChange={setEnumBlockAuthorArchive}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+								{canUseSiteOverride && (
+									<Switch
+										label="Override network advanced policy"
+										description="Scale only: apply this site's advanced policy instead of network defaults."
+										checked={advancedOverride}
+										onChange={setAdvancedOverride}
+										disabled={isLoading || isApplying || isSavingAdvanced}
+									/>
+								)}
+							</div>
+
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<Input
+									label="IP Allowlist"
+									placeholder="127.0.0.1, 10.0.0.0/24"
+									value={ipAllowlist}
+									onChange={(event) =>
+										setIpAllowlist(event.target.value)
+									}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+								<Input
+									label="Route Allowlist"
+									placeholder="/xmlrpc.php, /wp-json/*"
+									value={routeAllowlist}
+									onChange={(event) =>
+										setRouteAllowlist(event.target.value)
+									}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+							</div>
+
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+								<Input
+									label="Plugin Allowlist (slugs)"
+									placeholder="jetpack, wp-mobile-app"
+									value={pluginAllowlist}
+									onChange={(event) =>
+										setPluginAllowlist(event.target.value)
+									}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+								<Input
+									label="Temporary Bypass Until (UTC)"
+									placeholder="2026-12-31 23:59:59"
+									value={temporaryBypassUntil}
+									onChange={(event) =>
+										setTemporaryBypassUntil(
+											event.target.value,
+										)
+									}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								/>
+							</div>
+
+							<div className="flex justify-end">
+								<Button
+									variant="secondary"
+									onClick={saveAdvancedPolicy}
+									disabled={isLoading || isApplying || isSavingAdvanced}
+								>
+									{isSavingAdvanced ? (
+										<>
+											<LoadingSpinner size="sm" />
+											Saving policy…
+										</>
+									) : (
+										'Save Advanced Policy'
+									)}
+								</Button>
+							</div>
+						</div>
+					) : (
+						<div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+							Advanced hardening controls are available on Growth and Scale plans.
+						</div>
+					)}
 				</div>
 
 				{isEnabled && (

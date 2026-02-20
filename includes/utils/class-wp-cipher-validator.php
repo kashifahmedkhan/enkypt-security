@@ -110,6 +110,9 @@ class WP_Cipher_Validator {
 			'hardening_disable_xmlrpc',
 			'hardening_hide_wp_version',
 			'hardening_block_user_enumeration',
+			'hardening_enum_block_query_param',
+			'hardening_enum_block_author_archive',
+			'hardening_advanced_override',
 		);
 
 		$integer_keys = array(
@@ -126,6 +129,9 @@ class WP_Cipher_Validator {
 		$array_keys = array(
 			'blocked_countries',
 			'allowed_countries',
+			'hardening_exception_ip_allowlist',
+			'hardening_exception_route_allowlist',
+			'hardening_exception_plugin_allowlist',
 		);
 
 		if ( in_array( $key, $boolean_keys, true ) ) {
@@ -161,6 +167,21 @@ class WP_Cipher_Validator {
 		if ( 'hardening_profile' === $key ) {
 			$profile = sanitize_key( (string) $value );
 			return in_array( $profile, array( 'baseline' ), true ) ? $profile : 'baseline';
+		}
+
+		if ( 'hardening_xmlrpc_policy' === $key ) {
+			$policy = sanitize_key( (string) $value );
+			return in_array( $policy, array( 'disabled', 'allow_jetpack', 'allowlist_only' ), true ) ? $policy : 'disabled';
+		}
+
+		if ( 'hardening_enum_rest_users_policy' === $key ) {
+			$policy = sanitize_key( (string) $value );
+			return in_array( $policy, array( 'hide_all', 'hide_directory', 'allow' ), true ) ? $policy : 'hide_all';
+		}
+
+		if ( 'hardening_exception_bypass_until' === $key ) {
+			$raw = trim( (string) $value );
+			return '' === $raw ? '' : sanitize_text_field( $raw );
 		}
 
 		return sanitize_text_field( (string) $value );

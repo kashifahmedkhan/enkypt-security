@@ -82,4 +82,21 @@ final class LicenseManagerTest extends WP_Cipher_Test_Case {
 
 		$this->assertWpError( $result, 'wpcipher_multisite_limit_exceeded' );
 	}
+
+	public function test_advanced_hardening_policy_feature_is_growth_and_scale_only(): void {
+		$manager = new WP_Cipher_License_Manager();
+
+		update_option( 'wpcipher_license_tier', 'starter' );
+		update_option( 'wpcipher_license_status', 'inactive' );
+		update_option( 'wpcipher_license_key', '' );
+		$this->assertFalse( $manager->has_feature( 'hardening_advanced_policy' ) );
+
+		update_option( 'wpcipher_license_tier', 'growth' );
+		update_option( 'wpcipher_license_status', 'active' );
+		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		$this->assertTrue( $manager->has_feature( 'hardening_advanced_policy' ) );
+
+		update_option( 'wpcipher_license_tier', 'scale' );
+		$this->assertTrue( $manager->has_feature( 'hardening_advanced_policy' ) );
+	}
 }

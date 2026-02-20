@@ -123,6 +123,15 @@ export interface PluginSettings {
 	hardening_disable_xmlrpc: boolean;
 	hardening_hide_wp_version: boolean;
 	hardening_block_user_enumeration: boolean;
+	hardening_xmlrpc_policy: 'disabled' | 'allow_jetpack' | 'allowlist_only';
+	hardening_enum_block_query_param: boolean;
+	hardening_enum_block_author_archive: boolean;
+	hardening_enum_rest_users_policy: 'hide_all' | 'hide_directory' | 'allow';
+	hardening_exception_ip_allowlist: string[];
+	hardening_exception_route_allowlist: string[];
+	hardening_exception_plugin_allowlist: string[];
+	hardening_exception_bypass_until: string;
+	hardening_advanced_override: boolean;
 	'2fa_enforcement': string;
 	login_attempts_max: number;
 	login_lockout_duration: number;
