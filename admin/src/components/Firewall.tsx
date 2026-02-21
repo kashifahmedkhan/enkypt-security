@@ -36,6 +36,24 @@ const SEVERITY_BADGE: Record<
 
 type IpTab = 'blacklist' | 'whitelist';
 
+const ATTACK_TYPE_LABELS: Record<string, string> = {
+	wp_specific: 'WordPress Specific',
+	sql_injection: 'SQL Injection',
+	xss: 'XSS',
+	lfi: 'LFI',
+	rfi: 'RFI',
+};
+
+const formatAttackType = (type: string): string => {
+	if (ATTACK_TYPE_LABELS[type]) {
+		return ATTACK_TYPE_LABELS[type];
+	}
+
+	return type
+		.replace(/_/g, ' ')
+		.replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
 export const Firewall: React.FC = () => {
 	const [stats, setStats] = useState<WafStats | null>(null);
 	const [logs, setLogs] = useState<WafLog[]>([]);
@@ -172,6 +190,13 @@ export const Firewall: React.FC = () => {
 
 	const isBlocking = stats?.mode === 'block';
 	const isEnabled = stats?.enabled ?? false;
+	const attackTypeEntries = stats
+		? Object.entries(stats.by_type).sort(([, a], [, b]) => b - a)
+		: [];
+	const totalAttackEvents = attackTypeEntries.reduce(
+		(total, [, count]) => total + count,
+		0,
+	);
 
 	return (
 		<div className="space-y-6">
@@ -302,33 +327,38 @@ export const Firewall: React.FC = () => {
 			)}
 
 			{/* Attack type breakdown */}
-			{stats && Object.keys(stats.by_type).length > 0 && (
+			{attackTypeEntries.length > 0 && (
 				<Card title="Attack Types (Last 30 Days)">
-					<div className="space-y-2">
-						{Object.entries(stats.by_type)
-							.sort(([, a], [, b]) => b - a)
-							.map(([type, count]) => {
-								const max = Math.max(
-									...Object.values(stats.by_type),
-								);
-								const pct = Math.round((count / max) * 100);
-								return (
-									<div key={type} className="flex items-center gap-3">
-										<span className="text-xs text-slate-400 w-32 shrink-0 capitalize">
-											{type.replace(/_/g, ' ')}
-										</span>
-										<div className="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
-											<div
-												className="h-full bg-red-500 rounded-full transition-all"
-												style={{ width: `${pct}%` }}
-											/>
-										</div>
-										<span className="text-xs text-slate-300 w-8 text-right shrink-0">
-											{count}
-										</span>
+					<div className="space-y-1.5">
+						{attackTypeEntries.map(([type, count]) => {
+							const pct =
+								totalAttackEvents > 0
+									? Math.round((count / totalAttackEvents) * 100)
+									: 0;
+
+							return (
+								<div
+									key={type}
+									className="flex items-start gap-3 py-2 border-b border-slate-700/40 last:border-0"
+								>
+									<Shield className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+									<div className="flex-1 min-w-0">
+										<p className="text-sm text-white font-medium">
+											{formatAttackType(type)}
+										</p>
+										<p className="text-xs text-slate-400 mt-0.5">
+											{count} blocked requests ({pct}% of 30-day WAF events)
+										</p>
 									</div>
-								);
-							})}
+									<Badge
+										variant="danger"
+										className="ml-auto shrink-0"
+									>
+										{count}
+									</Badge>
+								</div>
+							);
+						})}
 					</div>
 				</Card>
 			)}
