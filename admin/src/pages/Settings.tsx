@@ -4,7 +4,6 @@ import {
 	Key,
 	Wrench,
 	Palette,
-	Shield,
 	CheckCircle,
 	AlertCircle,
 	ExternalLink,
@@ -235,6 +234,66 @@ const STATUS_BADGE_VARIANT: Record<string, 'success' | 'warning' | 'danger'> =
 		expired: 'danger',
 	};
 
+type PlanTier = 'starter' | 'growth' | 'scale';
+
+interface PlanFeatureDefinition {
+	name: string;
+	starter: boolean;
+	growth: boolean;
+	scale: boolean;
+	hideForTiers?: PlanTier[];
+}
+
+const PLAN_FEATURES: PlanFeatureDefinition[] = [
+	{ name: 'Security Health Score', starter: true, growth: true, scale: true },
+	{ name: 'Login Protection', starter: true, growth: true, scale: true },
+	{ name: 'Activity Logging', starter: true, growth: true, scale: true },
+	{
+		name: 'One-Click Security Hardening',
+		starter: true,
+		growth: true,
+		scale: true,
+	},
+	{ name: 'File Integrity Checks', starter: true, growth: true, scale: true },
+	{
+		name: 'Advanced Hardening Policies',
+		starter: false,
+		growth: true,
+		scale: true,
+	},
+	{ name: 'Malware Scanner', starter: false, growth: true, scale: true },
+	{
+		name: 'Web Application Firewall',
+		starter: false,
+		growth: true,
+		scale: true,
+	},
+	{ name: 'Vulnerability Scanner', starter: false, growth: true, scale: true },
+	{ name: 'Two-Factor Auth', starter: false, growth: true, scale: true },
+	{ name: 'Country Blocking', starter: false, growth: true, scale: true },
+	{ name: 'Security Reports', starter: false, growth: true, scale: true },
+	{
+		name: 'Multi-Site Dashboard (5 sites)',
+		starter: false,
+		growth: true,
+		scale: false,
+		hideForTiers: ['scale'],
+	},
+	{ name: 'Priority Support', starter: false, growth: true, scale: true },
+	{
+		name: 'Multi-Site Dashboard (25 sites)',
+		starter: false,
+		growth: false,
+		scale: true,
+	},
+	{
+		name: 'White-Label Branding',
+		starter: false,
+		growth: false,
+		scale: true,
+	},
+];
+
 const LicenseSettings: React.FC = () => {
 	const { licenseTier, licenseInfo, setLicenseTier, setLicenseInfo } =
 		useUserStore();
@@ -345,31 +404,16 @@ const LicenseSettings: React.FC = () => {
 
 	const hasActiveLicense =
 		licenseInfo.status === 'active' && licenseTier !== 'starter';
-
-	const planFeatures = [
-		{ name: 'Security Health Score', included: true },
-		{ name: 'Login Protection', included: true },
-		{ name: 'Activity Logging', included: true },
-		{ name: 'One-Click Security Hardening', included: true },
-		{ name: 'File Integrity Checks', included: true },
-		{ name: 'Malware Scanner', included: licenseTier !== 'starter' },
-		{
-			name: 'Web Application Firewall',
-			included: licenseTier !== 'starter',
-		},
-		{
-			name: 'Vulnerability Scanner',
-			included: licenseTier !== 'starter',
-		},
-		{ name: 'Two-Factor Auth', included: licenseTier !== 'starter' },
-		{ name: 'Country Blocking', included: licenseTier !== 'starter' },
-		{ name: 'Security Reports', included: licenseTier !== 'starter' },
-		{ name: 'White-Label', included: licenseTier === 'scale' },
-		{
-			name: 'Multi-Site Dashboard',
-			included: licenseTier === 'growth' || licenseTier === 'scale',
-		},
-	];
+	const currentTier: PlanTier =
+		licenseTier === 'growth' || licenseTier === 'scale'
+			? licenseTier
+			: 'starter';
+	const currentPlanFeatures = PLAN_FEATURES.filter(
+		(feature) => !feature.hideForTiers?.includes(currentTier),
+	).map((feature) => ({
+		name: feature.name,
+		included: feature[currentTier],
+	}));
 
 	if (isLoadingStatus) {
 		return (
@@ -549,12 +593,12 @@ const LicenseSettings: React.FC = () => {
 				description="Features included in your current plan"
 			>
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-					{planFeatures.map((feature) => (
+					{currentPlanFeatures.map((feature) => (
 						<div
 							key={feature.name}
 							className="flex items-center gap-2 text-sm"
 						>
-							<Shield
+							<CheckCircle
 								className={`h-4 w-4 shrink-0 ${
 									feature.included
 										? 'text-green-400'
