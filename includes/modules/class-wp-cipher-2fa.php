@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage Modules
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -34,7 +34,7 @@ use WP_Cipher\Utils\WP_Cipher_Logger;
  *     redirects to the 2FA verification page.
  *  4. User enters code; if valid, login proceeds normally.
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_2FA {
 

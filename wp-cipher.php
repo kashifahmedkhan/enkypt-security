@@ -3,7 +3,7 @@
  * Plugin Name: Cipher Security
  * Plugin URI: https://wpcipher.com
  * Description: Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
- * Version: 2.0.0
+ * Version: 1.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Cipher Security
@@ -28,7 +28,7 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * @var string
  */
-define( 'WPCIPHER_VERSION', '2.0.0' );
+define( 'WPCIPHER_VERSION', '1.0.0' );
 
 /**
  * Plugin file path.

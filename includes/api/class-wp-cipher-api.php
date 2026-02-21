@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage API
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -38,7 +38,7 @@ use WP_Cipher\Utils\WP_Cipher_Logger;
  *
  * Registers all REST API routes and loads endpoint controllers.
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_API {
 

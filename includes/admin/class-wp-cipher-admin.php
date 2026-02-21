@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage Admin
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -23,7 +23,7 @@ use WP_Cipher\WP_Cipher_License_Manager;
  * Handles admin menu registration, script enqueueing,
  * and admin page rendering.
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_Admin {
 
