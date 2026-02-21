@@ -6,7 +6,7 @@
  * Removes all database tables, options, and transients.
  *
  * @package WP_Cipher
- * @since   2.0.0
+ * @since   1.0.0
  */
 
 declare( strict_types=1 );

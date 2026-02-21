@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage Modules
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -26,7 +26,7 @@ use WP_Cipher\Utils\WP_Cipher_File_Handler;
  * Calculates a security health score (0-100) based on 10 checks
  * and converts it to a letter grade (A+ through F).
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_Health_Score {
 

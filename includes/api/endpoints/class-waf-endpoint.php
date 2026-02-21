@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage API\Endpoints
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -30,7 +30,7 @@ use WP_Cipher\Modules\WP_Cipher_WAF;
  *   POST /waf/ip-list/add       — add IP to a list
  *   POST /waf/ip-list/remove    — remove IP from a list
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WAF_Endpoint {
 

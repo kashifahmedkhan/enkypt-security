@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage API\Endpoints
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -27,7 +27,7 @@ use WP_Cipher\Modules\WP_Cipher_Reports;
  *   POST /reports/generate  — generate a new report now
  *   POST /reports/email     — send the latest report via email
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class Reports_Endpoint {
 

@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage Modules
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - One-click baseline mode (all tiers)
  * - Advanced policy mode (Growth/Scale)
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_Hardening {
 

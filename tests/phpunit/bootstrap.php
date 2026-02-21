@@ -29,7 +29,7 @@ if ( ! defined( 'WPCIPHER_PLUGIN_FILE' ) ) {
 }
 
 if ( ! defined( 'WPCIPHER_VERSION' ) ) {
-	define( 'WPCIPHER_VERSION', '2.0.0' );
+	define( 'WPCIPHER_VERSION', '1.0.0' );
 }
 
 if ( ! defined( 'WPCIPHER_DB_PREFIX' ) ) {

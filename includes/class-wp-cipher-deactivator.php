@@ -3,7 +3,7 @@
  * Plugin deactivation logic
  *
  * @package WP_Cipher
- * @since   2.0.0
+ * @since   1.0.0
  */
 
 declare( strict_types=1 );
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Handles plugin deactivation tasks including license deactivation
  * and scheduled event cleanup.
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_Deactivator {
 

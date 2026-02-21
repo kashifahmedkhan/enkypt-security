@@ -116,7 +116,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 							</span>
 						</div>
 						<Badge variant="neutral" size="sm">
-							v{window.wpcipherData?.version ?? '2.0.0'}
+							v{window.wpcipherData?.version ?? '1.0.0'}
 						</Badge>
 					</div>
 

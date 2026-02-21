@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage API\Endpoints
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -28,7 +28,7 @@ use WP_Cipher\Modules\WP_Cipher_2FA;
  *   POST /2fa/disable       — verify code then disable 2FA
  *   POST /2fa/backup-codes  — regenerate backup codes
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class TwoFA_Endpoint {
 

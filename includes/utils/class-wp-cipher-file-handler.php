@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage Utils
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Handles file path sanitization, validation, and directory operations.
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_File_Handler {
 

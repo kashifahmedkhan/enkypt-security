@@ -4,7 +4,7 @@
  *
  * @package WP_Cipher
  * @subpackage Modules
- * @since 2.0.0
+ * @since 1.0.0
  */
 
 declare( strict_types=1 );
@@ -30,7 +30,7 @@ use WP_Cipher\Utils\WP_Cipher_File_Handler;
  *   - wp-includes/ — all PHP files recursively
  *   - wp-admin/    — all PHP files recursively
  *
- * @since 2.0.0
+ * @since 1.0.0
  */
 class WP_Cipher_File_Integrity {
 
