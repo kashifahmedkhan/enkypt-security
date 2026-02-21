@@ -165,6 +165,15 @@ class WP_Cipher_Admin {
 				array( $this->dashboard, 'render' )
 			);
 		}
+
+		// Keep submenu pages registered for direct page slugs, but hide them from
+		// the WordPress admin menu because the React app handles in-app navigation.
+		remove_submenu_page( 'wp-cipher', 'wp-cipher' );
+		remove_submenu_page( 'wp-cipher', 'wp-cipher-protection' );
+		remove_submenu_page( 'wp-cipher', 'wp-cipher-reports' );
+		remove_submenu_page( 'wp-cipher', 'wp-cipher-settings' );
+		remove_submenu_page( 'wp-cipher', 'wp-cipher-multisite' );
+		remove_submenu_page( 'wp-cipher', 'wp-cipher-upgrade' );
 	}
 
 	/**
