@@ -8,6 +8,9 @@ admin/dist/
 # Environment
 .env
 .env.local
+.env.*
+!.env.example
+!.env.sample
 
 # IDE
 .idea/
@@ -28,11 +31,19 @@ npm-debug.log*
 # Testing
 coverage/
 .phpunit.result.cache
+playwright-report/
+test-results/
 
 # PHP Tools
 .php-cs-fixer.cache
 .php_cs.cache
 .phpstan.cache
+.phpunit.cache/
+
+# Build / tooling cache
+.eslintcache
+.vite/
+*.tsbuildinfo
 
 # Misc
 *.map
