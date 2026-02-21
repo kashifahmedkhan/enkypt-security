@@ -157,7 +157,12 @@ export const CountryBlocking: React.FC = () => {
 						<Badge variant={enabled ? 'success' : 'neutral'}>
 							{enabled ? 'Active' : 'Disabled'}
 						</Badge>
-						<Button variant="ghost" size="sm" onClick={fetchConfig}>
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={fetchConfig}
+							aria-label="Refresh country blocking data"
+						>
 							<RefreshCw className="h-4 w-4" />
 						</Button>
 					</div>
@@ -165,24 +170,24 @@ export const CountryBlocking: React.FC = () => {
 
 				{/* DB status */}
 				{!config?.has_database && (
-					<div className="mt-4 flex items-start gap-3 p-3 rounded-lg bg-yellow-900/20 border border-yellow-800/40">
+					<div className="mt-4 flex items-start gap-3 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
 						<Database className="h-5 w-5 text-yellow-400 shrink-0 mt-0.5" />
 						<div>
 							<p className="text-sm text-yellow-300 font-medium">
 								GeoIP Database Not Found
 							</p>
-							<p className="text-xs text-yellow-400/80 mt-0.5">
+							<p className="text-xs text-slate-400 mt-0.5">
 								Download the free <strong>GeoLite2-Country.mmdb</strong> from{' '}
 								<a
 									href="https://www.maxmind.com/en/geolite2/signup"
 									target="_blank"
 									rel="noopener noreferrer"
-									className="text-yellow-300 underline hover:text-yellow-200"
+									className="text-blue-500 underline hover:text-blue-400"
 								>
 									MaxMind (free account)
 								</a>{' '}
 								and place it at{' '}
-								<code className="bg-yellow-900/40 px-1 rounded">
+								<code className="bg-slate-700/40 px-1 rounded text-slate-300">
 									wp-content/plugins/wp-cipher/data/geoip/
 								</code>
 							</p>
@@ -293,13 +298,15 @@ export const CountryBlocking: React.FC = () => {
 				}
 			>
 				<div className="relative mb-4">
-					<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+					<Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
 					<input
 						type="text"
 						value={search}
 						onChange={(e) => setSearch(e.target.value)}
-						placeholder="Search countries..."
+						placeholder="Search Countries..."
+						aria-label="Search countries"
 						className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+						style={{ paddingLeft: '2.75rem' }}
 					/>
 				</div>
 

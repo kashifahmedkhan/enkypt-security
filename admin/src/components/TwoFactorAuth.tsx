@@ -213,6 +213,7 @@ export const TwoFactorAuth: React.FC = () => {
 							variant="ghost"
 							size="sm"
 							onClick={() => fetchStatus()}
+							aria-label="Refresh two-factor status"
 						>
 							<RefreshCw className="h-4 w-4" />
 						</Button>
@@ -225,7 +226,7 @@ export const TwoFactorAuth: React.FC = () => {
 				<Card title="Setup">
 					{status?.enabled ? (
 						<div className="space-y-4">
-							<div className="flex items-center gap-3 p-4 rounded-lg bg-green-900/20 border border-green-800/40">
+							<div className="flex items-center gap-3 p-4 rounded-lg bg-green-500/10 border border-green-500/20">
 								<ShieldCheck className="h-6 w-6 text-green-400 shrink-0" />
 								<p className="text-sm text-slate-300">
 									Two-factor authentication is active for your account.

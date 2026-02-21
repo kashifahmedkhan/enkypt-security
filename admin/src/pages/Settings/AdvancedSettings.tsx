@@ -274,6 +274,7 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
 								type="file"
 								accept="application/json"
 								className="hidden"
+								aria-label="Import settings file"
 								onChange={handleImportFile}
 							/>
 						</div>
