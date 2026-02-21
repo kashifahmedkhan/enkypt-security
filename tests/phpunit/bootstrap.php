@@ -1179,7 +1179,7 @@ if ( ! function_exists( 'add_query_arg' ) ) {
 
 if ( ! function_exists( 'remove_query_arg' ) ) {
 	function remove_query_arg( string $key, string $url ): string {
-		$parts = parse_url( $url );
+		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) ) {
 			return $url;
 		}
