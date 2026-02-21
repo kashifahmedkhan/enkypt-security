@@ -2,51 +2,51 @@
 /**
  * Admin functionality
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Admin
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\WP_Cipher_License_Manager;
+use CipherWiz\CipherWiz_License_Manager;
 
 /**
- * Class WP_Cipher_Admin
+ * Class CipherWiz_Admin
  *
  * Handles admin menu registration, script enqueueing,
  * and admin page rendering.
  *
  * @since 1.0.0
  */
-class WP_Cipher_Admin {
+class CipherWiz_Admin {
 
 	/**
 	 * Dashboard instance.
 	 *
-	 * @var WP_Cipher_Dashboard
+	 * @var CipherWiz_Dashboard
 	 */
-	private WP_Cipher_Dashboard $dashboard;
+	private CipherWiz_Dashboard $dashboard;
 
 	/**
 	 * Settings instance.
 	 *
-	 * @var WP_Cipher_Settings
+	 * @var CipherWiz_Settings
 	 */
-	private WP_Cipher_Settings $settings;
+	private CipherWiz_Settings $settings;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->dashboard = new WP_Cipher_Dashboard();
-		$this->settings  = new WP_Cipher_Settings();
+		$this->dashboard = new CipherWiz_Dashboard();
+		$this->settings  = new CipherWiz_Settings();
 	}
 
 	/**
@@ -94,7 +94,7 @@ class WP_Cipher_Admin {
 	 */
 	private function register_plugin_menu( string $capability ): void {
 		$is_network_context = is_network_admin();
-		$license_tier       = ( new WP_Cipher_License_Manager() )->get_tier();
+		$license_tier       = ( new CipherWiz_License_Manager() )->get_tier();
 		$branding           = $this->get_branding_data();
 		$plugin_name        = $branding['plugin_name'];
 
@@ -102,78 +102,63 @@ class WP_Cipher_Admin {
 			$plugin_name,
 			$plugin_name,
 			$capability,
-			'wp-cipher',
+			'cipherwiz',
 			array( $this->dashboard, 'render' ),
 			'dashicons-shield',
 			65
 		);
 
 		add_submenu_page(
-			'wp-cipher',
-			__( 'Dashboard', 'wp-cipher' ),
-			__( 'Dashboard', 'wp-cipher' ),
+			null,
+			__( 'Protection', 'cipherwiz' ),
+			__( 'Protection', 'cipherwiz' ),
 			$capability,
-			'wp-cipher',
+			'cipherwiz-protection',
 			array( $this->dashboard, 'render' )
 		);
 
 		add_submenu_page(
-			'wp-cipher',
-			__( 'Protection', 'wp-cipher' ),
-			__( 'Protection', 'wp-cipher' ),
+			null,
+			__( 'Reports', 'cipherwiz' ),
+			__( 'Reports', 'cipherwiz' ),
 			$capability,
-			'wp-cipher-protection',
+			'cipherwiz-reports',
 			array( $this->dashboard, 'render' )
 		);
 
 		add_submenu_page(
-			'wp-cipher',
-			__( 'Reports', 'wp-cipher' ),
-			__( 'Reports', 'wp-cipher' ),
+			null,
+			__( 'Settings', 'cipherwiz' ),
+			__( 'Settings', 'cipherwiz' ),
 			$capability,
-			'wp-cipher-reports',
-			array( $this->dashboard, 'render' )
-		);
-
-		add_submenu_page(
-			'wp-cipher',
-			__( 'Settings', 'wp-cipher' ),
-			__( 'Settings', 'wp-cipher' ),
-			$capability,
-			'wp-cipher-settings',
+			'cipherwiz-settings',
 			array( $this->dashboard, 'render' )
 		);
 
 		if ( is_multisite() && $is_network_context && 'starter' !== $license_tier ) {
 			add_submenu_page(
-				'wp-cipher',
-				__( 'Multi-Site', 'wp-cipher' ),
-				__( 'Multi-Site', 'wp-cipher' ),
+				'cipherwiz',
+				__( 'Multi-Site', 'cipherwiz' ),
+				__( 'Multi-Site', 'cipherwiz' ),
 				$capability,
-				'wp-cipher-multisite',
+				'cipherwiz-multisite',
 				array( $this->dashboard, 'render' )
 			);
 		}
 
 		if ( 'scale' !== $license_tier ) {
 			add_submenu_page(
-				'wp-cipher',
-				__( 'Upgrade', 'wp-cipher' ),
-				'<span style="color:#00d1b2">' . esc_html__( 'Upgrade', 'wp-cipher' ) . '</span>',
+				'cipherwiz',
+				__( 'Upgrade', 'cipherwiz' ),
+				'<span style="color:#00d1b2">' . esc_html__( 'Upgrade', 'cipherwiz' ) . '</span>',
 				$capability,
-				'wp-cipher-upgrade',
+				'cipherwiz-upgrade',
 				array( $this->dashboard, 'render' )
 			);
 		}
 
-		// Keep submenu pages registered for direct page slugs, but hide them from
-		// the WordPress admin menu because the React app handles in-app navigation.
-		remove_submenu_page( 'wp-cipher', 'wp-cipher' );
-		remove_submenu_page( 'wp-cipher', 'wp-cipher-protection' );
-		remove_submenu_page( 'wp-cipher', 'wp-cipher-reports' );
-		remove_submenu_page( 'wp-cipher', 'wp-cipher-settings' );
-		remove_submenu_page( 'wp-cipher', 'wp-cipher-multisite' );
-		remove_submenu_page( 'wp-cipher', 'wp-cipher-upgrade' );
+		// Hide the default duplicate Dashboard submenu entry while keeping the top-level menu.
+		remove_submenu_page( 'cipherwiz', 'cipherwiz' );
 	}
 
 	/**
@@ -187,13 +172,13 @@ class WP_Cipher_Admin {
 			return;
 		}
 
-		$asset_dir = WPCIPHER_PLUGIN_DIR . 'admin/dist/';
-		$asset_url = WPCIPHER_PLUGIN_URL . 'admin/dist/';
+		$asset_dir = CIPHERWIZ_PLUGIN_DIR . 'admin/dist/';
+		$asset_url = CIPHERWIZ_PLUGIN_URL . 'admin/dist/';
 		$script    = $asset_dir . 'dashboard.js';
 
 		if ( file_exists( $script ) ) {
 			wp_enqueue_script(
-				'wpcipher-dashboard',
+				'cipherwiz-dashboard',
 				$asset_url . 'dashboard.js',
 				array(),
 				(string) filemtime( $script ),
@@ -206,7 +191,7 @@ class WP_Cipher_Admin {
 			$css_path = $css_files[0];
 			$css_file = basename( $css_path );
 			wp_enqueue_style(
-				'wpcipher-dashboard-styles',
+				'cipherwiz-dashboard-styles',
 				$asset_url . 'assets/' . $css_file,
 				array(),
 				(string) filemtime( $css_path )
@@ -214,8 +199,8 @@ class WP_Cipher_Admin {
 		}
 
 		wp_localize_script(
-			'wpcipher-dashboard',
-			'wpcipherData',
+			'cipherwiz-dashboard',
+			'cipherwizData',
 			$this->get_localized_data()
 		);
 	}
@@ -228,25 +213,28 @@ class WP_Cipher_Admin {
 	 */
 	private function is_plugin_page( string $hook_suffix ): bool {
 		$plugin_pages = array(
-			'toplevel_page_wp-cipher',
-			'wp-cipher_page_wp-cipher-protection',
-			'wp-cipher_page_wp-cipher-reports',
-			'wp-cipher_page_wp-cipher-settings',
-			'wp-cipher_page_wp-cipher-multisite',
-			'wp-cipher_page_wp-cipher-upgrade',
+			'toplevel_page_cipherwiz',
+			'admin_page_cipherwiz-protection',
+			'admin_page_cipherwiz-reports',
+			'admin_page_cipherwiz-settings',
+			'cipherwiz_page_cipherwiz-multisite',
+			'cipherwiz_page_cipherwiz-upgrade',
 		);
 
 		if ( in_array( $hook_suffix, $plugin_pages, true ) ) {
 			return true;
 		}
 
-		if ( 0 === strpos( $hook_suffix, 'toplevel_page_wp-cipher' ) || false !== strpos( $hook_suffix, 'wp-cipher_page_wp-cipher-' ) ) {
+		if ( 0 === strpos( $hook_suffix, 'toplevel_page_cipherwiz' )
+			|| false !== strpos( $hook_suffix, 'cipherwiz_page_cipherwiz-' )
+			|| false !== strpos( $hook_suffix, 'admin_page_cipherwiz-' )
+		) {
 			return true;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page slug check for asset enqueue.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		return 0 === strpos( $page, 'wp-cipher' );
+		return 0 === strpos( $page, 'cipherwiz' );
 	}
 
 	/**
@@ -256,16 +244,16 @@ class WP_Cipher_Admin {
 	 */
 	private function get_localized_data(): array {
 		$current_user = wp_get_current_user();
-		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
+		$license_tier = ( new CipherWiz_License_Manager() )->get_tier();
 		$admin_url    = is_network_admin() ? network_admin_url() : admin_url();
 		$branding     = $this->get_branding_data();
 
 		return array(
 			'restRoot'    => rest_url(),
-			'apiUrl'      => rest_url( 'wp-cipher/v1' ),
+			'apiUrl'      => rest_url( 'cipherwiz/v1' ),
 			'nonce'       => wp_create_nonce( 'wp_rest' ),
-			'pluginUrl'   => WPCIPHER_PLUGIN_URL,
-			'version'     => WPCIPHER_VERSION,
+			'pluginUrl'   => CIPHERWIZ_PLUGIN_URL,
+			'version'     => CIPHERWIZ_VERSION,
 			'adminUrl'    => $admin_url,
 			'licenseTier' => $license_tier,
 			'isMultisite' => is_multisite(),
@@ -277,21 +265,21 @@ class WP_Cipher_Admin {
 				'supportEmail' => $branding['support_email'],
 			),
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading menu slug for page routing only, no form data processed.
-			'currentPage' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'wp-cipher',
+			'currentPage' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'cipherwiz',
 			'user'        => array(
 				'id'          => $current_user->ID,
 				'displayName' => $current_user->display_name,
 				'email'       => $current_user->user_email,
 			),
 			'l10n'        => array(
-				'scanComplete'  => __( 'Scan complete', 'wp-cipher' ),
+				'scanComplete'  => __( 'Scan complete', 'cipherwiz' ),
 				/* translators: %d: number of threats detected */
-				'threatsFound'  => __( 'Threats found: %d', 'wp-cipher' ),
-				'noThreats'     => __( 'No threats detected', 'wp-cipher' ),
-				'confirmDelete' => __( 'Are you sure you want to delete?', 'wp-cipher' ),
-				'error'         => __( 'An error occurred', 'wp-cipher' ),
-				'saving'        => __( 'Saving...', 'wp-cipher' ),
-				'saved'         => __( 'Settings saved', 'wp-cipher' ),
+				'threatsFound'  => __( 'Threats found: %d', 'cipherwiz' ),
+				'noThreats'     => __( 'No threats detected', 'cipherwiz' ),
+				'confirmDelete' => __( 'Are you sure you want to delete?', 'cipherwiz' ),
+				'error'         => __( 'An error occurred', 'cipherwiz' ),
+				'saving'        => __( 'Saving...', 'cipherwiz' ),
+				'saved'         => __( 'Settings saved', 'cipherwiz' ),
 			),
 		);
 	}
@@ -304,10 +292,10 @@ class WP_Cipher_Admin {
 	private function get_branding_data(): array {
 		$scope           = is_network_admin() ? 'network' : 'site';
 		$settings        = $this->settings->get_all( $scope );
-		$license_manager = new WP_Cipher_License_Manager();
+		$license_manager = new CipherWiz_License_Manager();
 		$can_white_label = $license_manager->has_feature( 'white_label' );
 		$enabled         = ! empty( $settings['white_label_enabled'] ) && $can_white_label;
-		$plugin_name     = 'WP Cipher';
+		$plugin_name     = 'CipherWiz';
 		$logo_url        = '';
 		$support_email   = '';
 

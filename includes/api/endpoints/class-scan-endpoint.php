@@ -2,21 +2,21 @@
 /**
  * Scan REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Modules\CipherWiz_Malware_Scanner;
 
 /**
  * Class Scan_Endpoint
@@ -34,7 +34,7 @@ class Scan_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/scan',
 			array(
 				'methods'             => 'POST',
@@ -55,7 +55,7 @@ class Scan_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/scan/(?P<scan_id>[a-zA-Z0-9-]+)/progress',
 			array(
 				'methods'             => 'GET',
@@ -65,7 +65,7 @@ class Scan_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/scan/latest',
 			array(
 				'methods'             => 'GET',
@@ -88,7 +88,7 @@ class Scan_Endpoint {
 			$scan_type = 'quick';
 		}
 
-		$result = WP_Cipher_Malware_Scanner::start_scan( $scan_id, $scan_type );
+		$result = CipherWiz_Malware_Scanner::start_scan( $scan_id, $scan_type );
 
 		return rest_ensure_response(
 			array(
@@ -106,7 +106,7 @@ class Scan_Endpoint {
 	 */
 	public function get_progress( \WP_REST_Request $request ): \WP_REST_Response {
 		$scan_id = sanitize_text_field( (string) $request->get_param( 'scan_id' ) );
-		$state   = WP_Cipher_Malware_Scanner::get_scan_progress( $scan_id );
+		$state   = CipherWiz_Malware_Scanner::get_scan_progress( $scan_id );
 
 		if ( empty( $state ) ) {
 			return new \WP_REST_Response(
@@ -132,7 +132,7 @@ class Scan_Endpoint {
 	 * @return \WP_REST_Response Latest scan metadata.
 	 */
 	public function get_latest_scan(): \WP_REST_Response {
-		$latest = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
+		$latest = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
 		if ( ! is_array( $latest ) ) {
 			$latest = array();
 		}

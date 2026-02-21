@@ -2,41 +2,41 @@
 /**
  * Settings management
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Admin
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class WP_Cipher_Settings
+ * Class CipherWiz_Settings
  *
  * Manages plugin settings via the WordPress Options API.
  *
  * @since 1.0.0
  */
-class WP_Cipher_Settings {
+class CipherWiz_Settings {
 
 	/**
 	 * Option name for site-level settings.
 	 *
 	 * @var string
 	 */
-	private string $site_option_name = 'wpcipher_settings';
+	private string $site_option_name = 'cipherwiz_settings';
 
 	/**
 	 * Option name for network-level settings.
 	 *
 	 * @var string
 	 */
-	private string $network_option_name = 'wpcipher_network_settings';
+	private string $network_option_name = 'cipherwiz_network_settings';
 
 	/**
 	 * Get all settings with defaults applied.
@@ -110,7 +110,7 @@ class WP_Cipher_Settings {
 	 * @return array<string, mixed> Default settings.
 	 */
 	public function get_defaults(): array {
-		return \WP_Cipher\WP_Cipher_Activator::get_default_settings();
+		return \CipherWiz\CipherWiz_Activator::get_default_settings();
 	}
 
 	/**

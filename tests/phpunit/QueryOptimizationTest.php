@@ -5,17 +5,17 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
-use WP_Cipher\Modules\WP_Cipher_WAF;
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\Modules\CipherWiz_WAF;
+use CipherWiz\Utils\CipherWiz_Logger;
 
-final class QueryOptimizationTest extends WP_Cipher_Test_Case {
+final class QueryOptimizationTest extends CipherWiz_Test_Case {
 	public function test_logger_get_logs_returns_total_and_rows_without_filters(): void {
-		WP_Cipher_Logger::log( 'event_a', 'Description A', 'info' );
-		WP_Cipher_Logger::log( 'event_b', 'Description B', 'warning' );
+		CipherWiz_Logger::log( 'event_a', 'Description A', 'info' );
+		CipherWiz_Logger::log( 'event_b', 'Description B', 'warning' );
 
-		$result = WP_Cipher_Logger::get_logs(
+		$result = CipherWiz_Logger::get_logs(
 			array(
 				'limit'  => 50,
 				'offset' => 0,
@@ -47,14 +47,14 @@ final class QueryOptimizationTest extends WP_Cipher_Test_Case {
 		);
 
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array(
 				'waf_mode'    => 'block',
 				'waf_enabled' => true,
 			)
 		);
 
-		$stats = WP_Cipher_WAF::get_stats();
+		$stats = CipherWiz_WAF::get_stats();
 
 		$this->assertSame( 3, $stats['total_today'] );
 		$this->assertSame( 11, $stats['total_week'] );

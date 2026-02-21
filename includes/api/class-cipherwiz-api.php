@@ -2,52 +2,52 @@
 /**
  * REST API handler
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\Endpoints\Scan_Endpoint;
-use WP_Cipher\API\Endpoints\Threats_Endpoint;
-use WP_Cipher\API\Endpoints\Settings_Endpoint;
-use WP_Cipher\API\Endpoints\Logs_Endpoint;
-use WP_Cipher\API\Endpoints\License_Endpoint;
-use WP_Cipher\API\Endpoints\File_Integrity_Endpoint;
-use WP_Cipher\API\Endpoints\WAF_Endpoint;
-use WP_Cipher\API\Endpoints\Vulnerabilities_Endpoint;
-use WP_Cipher\API\Endpoints\TwoFA_Endpoint;
-use WP_Cipher\API\Endpoints\Country_Blocking_Endpoint;
-use WP_Cipher\API\Endpoints\Reports_Endpoint;
-use WP_Cipher\Modules\WP_Cipher_Health_Score;
-use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
-use WP_Cipher\Modules\WP_Cipher_Vulnerability_Scanner;
-use WP_Cipher\Modules\WP_Cipher_WAF;
-use WP_Cipher\WP_Cipher_License_Manager;
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\API\Endpoints\Scan_Endpoint;
+use CipherWiz\API\Endpoints\Threats_Endpoint;
+use CipherWiz\API\Endpoints\Settings_Endpoint;
+use CipherWiz\API\Endpoints\Logs_Endpoint;
+use CipherWiz\API\Endpoints\License_Endpoint;
+use CipherWiz\API\Endpoints\File_Integrity_Endpoint;
+use CipherWiz\API\Endpoints\WAF_Endpoint;
+use CipherWiz\API\Endpoints\Vulnerabilities_Endpoint;
+use CipherWiz\API\Endpoints\TwoFA_Endpoint;
+use CipherWiz\API\Endpoints\Country_Blocking_Endpoint;
+use CipherWiz\API\Endpoints\Reports_Endpoint;
+use CipherWiz\Modules\CipherWiz_Health_Score;
+use CipherWiz\Modules\CipherWiz_Malware_Scanner;
+use CipherWiz\Modules\CipherWiz_Vulnerability_Scanner;
+use CipherWiz\Modules\CipherWiz_WAF;
+use CipherWiz\CipherWiz_License_Manager;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 /**
- * Class WP_Cipher_API
+ * Class CipherWiz_API
  *
  * Registers all REST API routes and loads endpoint controllers.
  *
  * @since 1.0.0
  */
-class WP_Cipher_API {
+class CipherWiz_API {
 
 	/**
 	 * REST API namespace.
 	 *
 	 * @var string
 	 */
-	public const NAMESPACE = 'wp-cipher/v1';
+	public const NAMESPACE = 'cipherwiz/v1';
 
 	/**
 	 * Endpoint instances.
@@ -64,8 +64,8 @@ class WP_Cipher_API {
 	public function init(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_action(
-			WP_Cipher_Malware_Scanner::MULTISITE_RUNNER_HOOK,
-			array( 'WP_Cipher\Modules\WP_Cipher_Malware_Scanner', 'process_multisite_scan_queue' )
+			CipherWiz_Malware_Scanner::MULTISITE_RUNNER_HOOK,
+			array( 'CipherWiz\Modules\CipherWiz_Malware_Scanner', 'process_multisite_scan_queue' )
 		);
 	}
 
@@ -159,14 +159,14 @@ class WP_Cipher_API {
 	 * @return \WP_REST_Response Health score response.
 	 */
 	public function get_health_score(): \WP_REST_Response {
-		$health_score = new WP_Cipher_Health_Score();
+		$health_score = new CipherWiz_Health_Score();
 		$result       = $health_score->calculate_score();
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'health_check',
 			sprintf(
 				/* translators: 1: score, 2: grade */
-				__( 'Health score calculated: %1$d (%2$s)', 'wp-cipher' ),
+				__( 'Health score calculated: %1$d (%2$s)', 'cipherwiz' ),
 				$result['score'],
 				$result['grade']
 			),
@@ -192,7 +192,7 @@ class WP_Cipher_API {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multisite is not enabled.', 'wp-cipher' ),
+					'message' => __( 'Multisite is not enabled.', 'cipherwiz' ),
 				),
 				400
 			);
@@ -206,12 +206,12 @@ class WP_Cipher_API {
 		);
 		$site_ids = array_map( 'intval', $site_ids );
 
-		$license_manager = new WP_Cipher_License_Manager();
+		$license_manager = new CipherWiz_License_Manager();
 		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'wp-cipher' ),
+					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'cipherwiz' ),
 				),
 				403
 			);
@@ -249,12 +249,12 @@ class WP_Cipher_API {
 
 			switch_to_blog( $site_id );
 			try {
-				$health          = ( new WP_Cipher_Health_Score() )->calculate_score();
-				$latest_scan     = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
-				$site_scan_state = WP_Cipher_Malware_Scanner::get_site_scan_status();
-				$threats         = WP_Cipher_Malware_Scanner::get_threats( 1, 0, 'all' );
-				$vulnerabilities = WP_Cipher_Vulnerability_Scanner::get_scan_status();
-				$waf_stats       = WP_Cipher_WAF::get_stats();
+				$health          = ( new CipherWiz_Health_Score() )->calculate_score();
+				$latest_scan     = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
+				$site_scan_state = CipherWiz_Malware_Scanner::get_site_scan_status();
+				$threats         = CipherWiz_Malware_Scanner::get_threats( 1, 0, 'all' );
+				$vulnerabilities = CipherWiz_Vulnerability_Scanner::get_scan_status();
+				$waf_stats       = CipherWiz_WAF::get_stats();
 
 				$scan_status_raw = (string) ( $site_scan_state['status'] ?? '' );
 				if ( '' === $scan_status_raw ) {
@@ -323,18 +323,18 @@ class WP_Cipher_API {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multisite is not enabled.', 'wp-cipher' ),
+					'message' => __( 'Multisite is not enabled.', 'cipherwiz' ),
 				),
 				400
 			);
 		}
 
-		$license_manager = new WP_Cipher_License_Manager();
+		$license_manager = new CipherWiz_License_Manager();
 		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'wp-cipher' ),
+					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'cipherwiz' ),
 				),
 				403
 			);
@@ -360,7 +360,7 @@ class WP_Cipher_API {
 					'success' => false,
 					'message' => sprintf(
 						/* translators: %d: subsite limit */
-						__( 'Your plan supports bulk scans for up to %d subsites at a time.', 'wp-cipher' ),
+						__( 'Your plan supports bulk scans for up to %d subsites at a time.', 'cipherwiz' ),
 						$site_limit
 					),
 				),
@@ -372,7 +372,7 @@ class WP_Cipher_API {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'No eligible subsites found for bulk scan.', 'wp-cipher' ),
+					'message' => __( 'No eligible subsites found for bulk scan.', 'cipherwiz' ),
 				),
 				400
 			);
@@ -388,7 +388,7 @@ class WP_Cipher_API {
 		$active  = 0;
 
 		foreach ( $target_site_ids as $site_id ) {
-			$queue_result = WP_Cipher_Malware_Scanner::queue_multisite_scan( $site_id, $scan_type );
+			$queue_result = CipherWiz_Malware_Scanner::queue_multisite_scan( $site_id, $scan_type );
 			$started[]    = array(
 				'blog_id'        => (int) ( $queue_result['blog_id'] ?? $site_id ),
 				'scan_id'        => (string) ( $queue_result['scan_id'] ?? '' ),
@@ -404,7 +404,7 @@ class WP_Cipher_API {
 				++$active;
 			}
 		}
-		$run_summary = WP_Cipher_Malware_Scanner::process_multisite_scan_queue();
+		$run_summary = CipherWiz_Malware_Scanner::process_multisite_scan_queue();
 
 		return new \WP_REST_Response(
 			array(

@@ -307,7 +307,7 @@ const LicenseSettings: React.FC = () => {
 		text: string;
 	} | null>(null);
 
-	const upgradeUrl = `${window.wpcipherData?.adminUrl ?? ''}admin.php?page=wp-cipher-upgrade`;
+	const upgradeUrl = 'https://cipherwiz.com';
 
 	// Load license status from API on mount.
 	const fetchStatus = useCallback(async () => {
@@ -446,7 +446,7 @@ const LicenseSettings: React.FC = () => {
 			{/* License status card */}
 			<Card
 				title="License Status"
-				description="Manage your WP Cipher license key"
+				description="Manage your CipherWiz license key"
 			>
 				<div className="space-y-5">
 					{/* Current plan + status */}
@@ -575,7 +575,7 @@ const LicenseSettings: React.FC = () => {
 							)}
 
 							{licenseTier === 'starter' && (
-								<a href={upgradeUrl}>
+									<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
 									<Button variant="secondary">
 										<ExternalLink className="h-4 w-4" />
 										View Plans
@@ -620,7 +620,7 @@ const LicenseSettings: React.FC = () => {
 
 				{licenseTier === 'starter' && (
 					<div className="mt-5 pt-5 border-t border-slate-700/50">
-						<a href={upgradeUrl}>
+							<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
 							<Button variant="primary" className="w-full sm:w-auto">
 								Upgrade to Growth — $19/month or $199/year
 							</Button>
@@ -640,7 +640,7 @@ export const Settings: React.FC = () => {
 	const [activeTab, setActiveTab] = useState('general');
 	const [saveStatus, setSaveStatus] =
 		useState<SaveStatusProps['status']>('idle');
-	const settingsScope = window.wpcipherData?.isNetwork ? 'network' : 'site';
+	const settingsScope = window.cipherwizData?.isNetwork ? 'network' : 'site';
 	const licenseTier = useUserStore((state) => state.licenseTier);
 
 	const { settings, setSettings, updateSetting, isLoading, setLoading } =

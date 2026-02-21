@@ -1,10 +1,10 @@
 export const ROUTES = {
-	DASHBOARD: 'wp-cipher',
-	PROTECTION: 'wp-cipher-protection',
-	REPORTS: 'wp-cipher-reports',
-	SETTINGS: 'wp-cipher-settings',
-	MULTISITE: 'wp-cipher-multisite',
-	UPGRADE: 'wp-cipher-upgrade',
+	DASHBOARD: 'cipherwiz',
+	PROTECTION: 'cipherwiz-protection',
+	REPORTS: 'cipherwiz-reports',
+	SETTINGS: 'cipherwiz-settings',
+	MULTISITE: 'cipherwiz-multisite',
+	UPGRADE: 'cipherwiz-upgrade',
 } as const;
 
 export const SEVERITY_COLORS = {

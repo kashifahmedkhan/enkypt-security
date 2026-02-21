@@ -65,7 +65,7 @@ export const Dashboard: React.FC = () => {
 	const [error, setError] = useState<string | null>(null);
 	const [activeThreatsCount, setActiveThreatsCount] = useState(0);
 	const [blockedAttacksCount, setBlockedAttacksCount] = useState(0);
-	const adminUrl = window.wpcipherData?.adminUrl ?? '';
+	const adminUrl = window.cipherwizData?.adminUrl ?? '';
 
 	const fetchHealthScore = useCallback(async () => {
 		setLoadingHealthScore(true);
@@ -109,17 +109,17 @@ export const Dashboard: React.FC = () => {
 	const hasScore = grade !== 'F' || healthScore > 0;
 
 	const handleViewActivityLog = useCallback(() => {
-		const section = document.getElementById('wpcipher-recent-activity');
+		const section = document.getElementById('cipherwiz-recent-activity');
 		if (section) {
 			section.scrollIntoView({ behavior: 'smooth', block: 'start' });
 			return;
 		}
 
-		window.location.href = `${adminUrl}admin.php?page=wp-cipher#wpcipher-recent-activity`;
+		window.location.href = `${adminUrl}admin.php?page=cipherwiz#cipherwiz-recent-activity`;
 	}, [adminUrl]);
 
 	const handleCheckVulnerabilities = useCallback(() => {
-		window.location.href = `${adminUrl}admin.php?page=wp-cipher-protection&wpc_tab=vulnerabilities`;
+		window.location.href = `${adminUrl}admin.php?page=cipherwiz-protection&wpc_tab=vulnerabilities`;
 	}, [adminUrl]);
 
 	return (
@@ -215,7 +215,7 @@ export const Dashboard: React.FC = () => {
 			/>
 
 			{/* Recent Activity */}
-			<div id="wpcipher-recent-activity">
+			<div id="cipherwiz-recent-activity">
 				<Card
 					title="Recent Activity"
 					description="Latest security events and actions"

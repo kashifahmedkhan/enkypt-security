@@ -1,5 +1,5 @@
 {
-	"name": "wp-cipher/wp-cipher",
+	"name": "cipherwiz/cipherwiz",
 	"description": "Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
@@ -21,7 +21,7 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"WP_Cipher\\Tests\\": "tests/phpunit/"
+			"CipherWiz\\Tests\\": "tests/phpunit/"
 		}
 	},
 	"scripts": {

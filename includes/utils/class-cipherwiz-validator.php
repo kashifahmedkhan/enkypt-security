@@ -2,27 +2,27 @@
 /**
  * Validator utility class
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Utils
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class WP_Cipher_Validator
+ * Class CipherWiz_Validator
  *
  * Provides input validation methods for the plugin.
  *
  * @since 1.0.0
  */
-class WP_Cipher_Validator {
+class CipherWiz_Validator {
 
 	/**
 	 * Valid severity levels.

@@ -7,23 +7,23 @@
  * - 24-hour transient caching (Task 6.2)
  * - Feature gating per tier via has_feature() (Task 6.3)
  *
- * @package WP_Cipher
+ * @package CipherWiz
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 /**
- * Class WP_Cipher_License_Manager
+ * Class CipherWiz_License_Manager
  */
-class WP_Cipher_License_Manager {
+class CipherWiz_License_Manager {
 
 	/**
 	 * LemonSqueezy Licenses API base URL.
@@ -44,7 +44,7 @@ class WP_Cipher_License_Manager {
 	 *
 	 * @var string
 	 */
-	private const CACHE_PREFIX = 'wpcipher_license_cache_';
+	private const CACHE_PREFIX = 'cipherwiz_license_cache_';
 
 	/**
 	 * Features available per tier.
@@ -121,7 +121,7 @@ class WP_Cipher_License_Manager {
 		$license_key = sanitize_text_field( trim( $license_key ) );
 
 		if ( empty( $license_key ) ) {
-			return $this->error( __( 'License key cannot be empty.', 'wp-cipher' ) );
+			return $this->error( __( 'License key cannot be empty.', 'cipherwiz' ) );
 		}
 
 		$response = $this->api_request(
@@ -139,7 +139,7 @@ class WP_Cipher_License_Manager {
 		if ( empty( $response['activated'] ) ) {
 			$msg = isset( $response['error'] ) ? (string) $response['error'] : '';
 			return $this->error(
-				'' !== $msg ? $msg : __( 'License activation failed. Please check your key and try again.', 'wp-cipher' )
+				'' !== $msg ? $msg : __( 'License activation failed. Please check your key and try again.', 'cipherwiz' )
 			);
 		}
 
@@ -166,11 +166,11 @@ class WP_Cipher_License_Manager {
 			)
 		);
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'license_activate',
 			sprintf(
 				/* translators: %s: license tier */
-				__( 'License activated successfully. Tier: %s', 'wp-cipher' ),
+				__( 'License activated successfully. Tier: %s', 'cipherwiz' ),
 				$tier
 			),
 			'info'
@@ -178,7 +178,7 @@ class WP_Cipher_License_Manager {
 
 		return array(
 			'success' => true,
-			'message' => __( 'License activated successfully.', 'wp-cipher' ),
+			'message' => __( 'License activated successfully.', 'cipherwiz' ),
 			'data'    => array(
 				'tier'             => $tier,
 				'status'           => $status,
@@ -198,14 +198,14 @@ class WP_Cipher_License_Manager {
 	 * @return array{success: bool, message: string}
 	 */
 	public function deactivate(): array {
-		$license_key = (string) get_option( 'wpcipher_license_key', '' );
-		$instance_id = (string) get_option( 'wpcipher_license_instance_id', '' );
+		$license_key = (string) get_option( 'cipherwiz_license_key', '' );
+		$instance_id = (string) get_option( 'cipherwiz_license_instance_id', '' );
 
 		if ( empty( $license_key ) ) {
 			$this->clear_license();
 			return array(
 				'success' => true,
-				'message' => __( 'No active license found.', 'wp-cipher' ),
+				'message' => __( 'No active license found.', 'cipherwiz' ),
 			);
 		}
 
@@ -222,15 +222,15 @@ class WP_Cipher_License_Manager {
 
 		$this->clear_license();
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'license_deactivate',
-			__( 'License deactivated.', 'wp-cipher' ),
+			__( 'License deactivated.', 'cipherwiz' ),
 			'info'
 		);
 
 		return array(
 			'success' => true,
-			'message' => __( 'License deactivated successfully.', 'wp-cipher' ),
+			'message' => __( 'License deactivated successfully.', 'cipherwiz' ),
 		);
 	}
 
@@ -242,8 +242,8 @@ class WP_Cipher_License_Manager {
 	 * @return array{valid: bool, tier: string, status: string, expires_at: string|null}
 	 */
 	public function validate(): array {
-		$license_key = (string) get_option( 'wpcipher_license_key', '' );
-		$instance_id = (string) get_option( 'wpcipher_license_instance_id', '' );
+		$license_key = (string) get_option( 'cipherwiz_license_key', '' );
+		$instance_id = (string) get_option( 'cipherwiz_license_instance_id', '' );
 
 		if ( empty( $license_key ) || empty( $instance_id ) ) {
 			return array(
@@ -288,7 +288,7 @@ class WP_Cipher_License_Manager {
 			);
 
 			// Refresh stored tier if it changed.
-			update_option( 'wpcipher_license_tier', $result['tier'] );
+			update_option( 'cipherwiz_license_tier', $result['tier'] );
 		}
 
 		// Cache for 24 hours.
@@ -313,12 +313,12 @@ class WP_Cipher_License_Manager {
 	 * }
 	 */
 	public function get_status(): array {
-		$license_key      = (string) get_option( 'wpcipher_license_key', '' );
+		$license_key      = (string) get_option( 'cipherwiz_license_key', '' );
 		$tier             = $this->get_tier();
-		$status           = (string) get_option( 'wpcipher_license_status', 'inactive' );
-		$expires_at       = get_option( 'wpcipher_license_expires', null );
-		$activations      = (int) get_option( 'wpcipher_license_activations', 0 );
-		$activation_limit = (int) get_option( 'wpcipher_license_activation_limit', 1 );
+		$status           = (string) get_option( 'cipherwiz_license_status', 'inactive' );
+		$expires_at       = get_option( 'cipherwiz_license_expires', null );
+		$activations      = (int) get_option( 'cipherwiz_license_activations', 0 );
+		$activation_limit = (int) get_option( 'cipherwiz_license_activation_limit', 1 );
 
 		$has_license = ! empty( $license_key );
 
@@ -352,7 +352,7 @@ class WP_Cipher_License_Manager {
 	 * @return string 'starter' | 'growth' | 'scale'
 	 */
 	public function get_tier(): string {
-		$tier = (string) get_option( 'wpcipher_license_tier', 'starter' );
+		$tier = (string) get_option( 'cipherwiz_license_tier', 'starter' );
 		if ( ! in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ) {
 			return 'starter';
 		}
@@ -362,8 +362,8 @@ class WP_Cipher_License_Manager {
 			return 'starter';
 		}
 
-		$status      = (string) get_option( 'wpcipher_license_status', 'inactive' );
-		$license_key = (string) get_option( 'wpcipher_license_key', '' );
+		$status      = (string) get_option( 'cipherwiz_license_status', 'inactive' );
+		$license_key = (string) get_option( 'cipherwiz_license_key', '' );
 
 		// Harden against option-only tier tampering: paid tiers require active status + key.
 		if ( 'active' !== $status || '' === $license_key ) {
@@ -398,8 +398,8 @@ class WP_Cipher_License_Manager {
 
 		if ( $limit <= 0 ) {
 			return new \WP_Error(
-				'wpcipher_multisite_not_available',
-				__( 'Multi-site management requires a Growth or Scale plan.', 'wp-cipher' )
+				'cipherwiz_multisite_not_available',
+				__( 'Multi-site management requires a Growth or Scale plan.', 'cipherwiz' )
 			);
 		}
 
@@ -414,12 +414,12 @@ class WP_Cipher_License_Manager {
 
 		if ( $subsite_count > $limit ) {
 			return new \WP_Error(
-				'wpcipher_multisite_limit_exceeded',
+				'cipherwiz_multisite_limit_exceeded',
 				sprintf(
 					/* translators: 1: plan name, 2: site limit, 3: current subsite count */
 					__(
 						'Your %1$s plan supports up to %2$d subsites. You currently have %3$d subsites.',
-						'wp-cipher'
+						'cipherwiz'
 					),
 					ucfirst( $tier ),
 					$limit,
@@ -466,10 +466,10 @@ class WP_Cipher_License_Manager {
 
 		if ( ! is_array( $data ) ) {
 			return new \WP_Error(
-				'wpcipher_license_invalid_response',
+				'cipherwiz_license_invalid_response',
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Invalid response from license server (HTTP %d).', 'wp-cipher' ),
+					__( 'Invalid response from license server (HTTP %d).', 'cipherwiz' ),
 					$http_code
 				)
 			);
@@ -506,7 +506,7 @@ class WP_Cipher_License_Manager {
 		 * @param string               $tier Default resolved tier ('growth' for any paid license).
 		 * @param array<string, mixed> $meta LemonSqueezy meta block.
 		 */
-		return (string) apply_filters( 'wpcipher_license_resolve_tier', 'growth', $meta );
+		return (string) apply_filters( 'cipherwiz_license_resolve_tier', 'growth', $meta );
 	}
 
 	/**
@@ -515,20 +515,20 @@ class WP_Cipher_License_Manager {
 	 * @param array<string, mixed> $data License data.
 	 */
 	private function persist_license( array $data ): void {
-		update_option( 'wpcipher_license_key', $data['key'] );
-		update_option( 'wpcipher_license_instance_id', $data['instance_id'] );
-		update_option( 'wpcipher_license_tier', $data['tier'] );
-		update_option( 'wpcipher_license_status', $data['status'] );
-		update_option( 'wpcipher_license_expires', $data['expires_at'] );
-		update_option( 'wpcipher_license_activations', $data['activations'] );
-		update_option( 'wpcipher_license_activation_limit', $data['activation_limit'] );
+		update_option( 'cipherwiz_license_key', $data['key'] );
+		update_option( 'cipherwiz_license_instance_id', $data['instance_id'] );
+		update_option( 'cipherwiz_license_tier', $data['tier'] );
+		update_option( 'cipherwiz_license_status', $data['status'] );
+		update_option( 'cipherwiz_license_expires', $data['expires_at'] );
+		update_option( 'cipherwiz_license_activations', $data['activations'] );
+		update_option( 'cipherwiz_license_activation_limit', $data['activation_limit'] );
 
 		// Keep the main settings option in sync.
-		$core_settings = get_option( 'wpcipher_settings', array() );
+		$core_settings = get_option( 'cipherwiz_settings', array() );
 		if ( is_array( $core_settings ) ) {
 			$core_settings['license_tier']    = $data['tier'];
 			$core_settings['license_expires'] = $data['expires_at'];
-			update_option( 'wpcipher_settings', $core_settings );
+			update_option( 'cipherwiz_settings', $core_settings );
 		}
 
 		// Bust any existing cache for this key.
@@ -539,25 +539,25 @@ class WP_Cipher_License_Manager {
 	 * Remove all stored license options and reset tier to 'starter'.
 	 */
 	private function clear_license(): void {
-		$license_key = (string) get_option( 'wpcipher_license_key', '' );
+		$license_key = (string) get_option( 'cipherwiz_license_key', '' );
 		if ( ! empty( $license_key ) ) {
 			delete_transient( self::CACHE_PREFIX . md5( $license_key ) );
 		}
 
-		delete_option( 'wpcipher_license_key' );
-		delete_option( 'wpcipher_license_instance_id' );
-		delete_option( 'wpcipher_license_expires' );
-		delete_option( 'wpcipher_license_activations' );
-		delete_option( 'wpcipher_license_activation_limit' );
-		update_option( 'wpcipher_license_tier', 'starter' );
-		update_option( 'wpcipher_license_status', 'inactive' );
+		delete_option( 'cipherwiz_license_key' );
+		delete_option( 'cipherwiz_license_instance_id' );
+		delete_option( 'cipherwiz_license_expires' );
+		delete_option( 'cipherwiz_license_activations' );
+		delete_option( 'cipherwiz_license_activation_limit' );
+		update_option( 'cipherwiz_license_tier', 'starter' );
+		update_option( 'cipherwiz_license_status', 'inactive' );
 
 		// Keep the main settings option in sync.
-		$core_settings = get_option( 'wpcipher_settings', array() );
+		$core_settings = get_option( 'cipherwiz_settings', array() );
 		if ( is_array( $core_settings ) ) {
 			$core_settings['license_tier']    = 'starter';
 			$core_settings['license_expires'] = null;
-			update_option( 'wpcipher_settings', $core_settings );
+			update_option( 'cipherwiz_settings', $core_settings );
 		}
 	}
 

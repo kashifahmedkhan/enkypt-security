@@ -1,18 +1,18 @@
 <?php
 /**
- * Base PHPUnit test case for WP Cipher.
+ * Base PHPUnit test case for CipherWiz.
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 use PHPUnit\Framework\TestCase;
 
-abstract class WP_Cipher_Test_Case extends TestCase {
+abstract class CipherWiz_Test_Case extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
-		\wpcipher_test_reset_env();
+		\cipherwiz_test_reset_env();
 	}
 
 	/**

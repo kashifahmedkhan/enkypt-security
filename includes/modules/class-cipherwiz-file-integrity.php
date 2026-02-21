@@ -2,24 +2,24 @@
 /**
  * File Integrity Monitor module
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Utils\WP_Cipher_Logger;
-use WP_Cipher\Utils\WP_Cipher_File_Handler;
+use CipherWiz\Utils\CipherWiz_Logger;
+use CipherWiz\Utils\CipherWiz_File_Handler;
 
 /**
- * Class WP_Cipher_File_Integrity
+ * Class CipherWiz_File_Integrity
  *
  * Monitors core WordPress files for unexpected changes. Stores a SHA-256
  * hash baseline and compares it on each scheduled or manual check.
@@ -32,17 +32,17 @@ use WP_Cipher\Utils\WP_Cipher_File_Handler;
  *
  * @since 1.0.0
  */
-class WP_Cipher_File_Integrity {
+class CipherWiz_File_Integrity {
 
 	/**
 	 * Option key for the stored baseline.
 	 */
-	const BASELINE_OPTION = 'wpcipher_fim_baseline';
+	const BASELINE_OPTION = 'cipherwiz_fim_baseline';
 
 	/**
 	 * Option key for the last check result.
 	 */
-	const RESULTS_OPTION = 'wpcipher_fim_last_result';
+	const RESULTS_OPTION = 'cipherwiz_fim_last_result';
 
 	/**
 	 * Root-level files (relative to ABSPATH) always included in monitoring.
@@ -112,7 +112,7 @@ class WP_Cipher_File_Integrity {
 		// Clear any stale check result so the UI shows "not checked" state.
 		delete_option( self::RESULTS_OPTION );
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'file_integrity_baseline',
 			sprintf(
 				/* translators: 1: number of files, 2: WordPress version */
@@ -205,7 +205,7 @@ class WP_Cipher_File_Integrity {
 		update_option( self::RESULTS_OPTION, $result );
 
 		if ( 'changed' === $status ) {
-			WP_Cipher_Logger::log(
+			CipherWiz_Logger::log(
 				'file_integrity_changed',
 				sprintf(
 					/* translators: %d: number of changed files */
@@ -217,7 +217,7 @@ class WP_Cipher_File_Integrity {
 			);
 			$this->send_alert_email( $changed );
 		} else {
-			WP_Cipher_Logger::log(
+			CipherWiz_Logger::log(
 				'file_integrity_clean',
 				'File integrity check passed — no changes detected',
 				'info',
@@ -281,7 +281,7 @@ class WP_Cipher_File_Integrity {
 		foreach ( self::$monitored_dirs as $dir ) {
 			$dir_path = ABSPATH . $dir;
 			if ( is_dir( $dir_path ) ) {
-				$dir_files = WP_Cipher_File_Handler::get_file_list(
+				$dir_files = CipherWiz_File_Handler::get_file_list(
 					$dir_path,
 					array( 'php' ),
 					true
@@ -347,7 +347,7 @@ class WP_Cipher_File_Integrity {
 	 * @return void
 	 */
 	private function send_alert_email( array $changed ): void {
-		$settings = get_option( 'wpcipher_settings', array() );
+		$settings = get_option( 'cipherwiz_settings', array() );
 		$email    = ! empty( $settings['reports_email'] )
 			? $settings['reports_email']
 			: get_option( 'admin_email' );
@@ -361,7 +361,7 @@ class WP_Cipher_File_Integrity {
 
 		$subject = sprintf(
 			/* translators: 1: site name, 2: number of changed files */
-			'[%1$s] WP Cipher: %2$d core file(s) changed',
+			'[%1$s] CipherWiz: %2$d core file(s) changed',
 			$site_name,
 			$count
 		);
@@ -385,7 +385,7 @@ class WP_Cipher_File_Integrity {
 
 		$body = '<html><body style="font-family:sans-serif;color:#333;max-width:700px;">'
 			. '<h2 style="color:#c0392b;">&#9888; File Integrity Alert</h2>'
-			. '<p>WP Cipher detected <strong>' . $count . ' change(s)</strong> to core WordPress files on <strong>' . esc_html( $site_name ) . '</strong>.</p>'
+			. '<p>CipherWiz detected <strong>' . $count . ' change(s)</strong> to core WordPress files on <strong>' . esc_html( $site_name ) . '</strong>.</p>'
 			. '<table style="width:100%;border-collapse:collapse;">'
 			. '<thead><tr style="background:#f7f7f7;">'
 			. '<th style="padding:6px 10px;text-align:left;">File</th>'
@@ -395,10 +395,10 @@ class WP_Cipher_File_Integrity {
 			. '</table>'
 			. $more_note
 			. '<p style="margin-top:20px;">'
-			. '<a href="' . esc_url( admin_url( 'admin.php?page=wp-cipher' ) ) . '" '
+			. '<a href="' . esc_url( admin_url( 'admin.php?page=cipherwiz' ) ) . '" '
 			. 'style="background:#2c3e50;color:#fff;padding:8px 16px;text-decoration:none;border-radius:4px;">'
-			. 'Open WP Cipher Dashboard</a></p>'
-			. '<p style="color:#999;font-size:11px;">Sent by WP Cipher &middot; ' . current_time( 'mysql' ) . '</p>'
+			. 'Open CipherWiz Dashboard</a></p>'
+			. '<p style="color:#999;font-size:11px;">Sent by CipherWiz &middot; ' . current_time( 'mysql' ) . '</p>'
 			. '</body></html>';
 
 		// Set content type to HTML for this email only.

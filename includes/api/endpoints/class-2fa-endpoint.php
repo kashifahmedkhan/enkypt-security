@@ -2,21 +2,21 @@
 /**
  * Two-Factor Authentication REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Modules\WP_Cipher_2FA;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Modules\CipherWiz_2FA;
 
 /**
  * Class TwoFA_Endpoint
@@ -40,7 +40,7 @@ class TwoFA_Endpoint {
 	public function register_routes(): void {
 		// GET /2fa/status.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/2fa/status',
 			array(
 				'methods'             => 'GET',
@@ -51,7 +51,7 @@ class TwoFA_Endpoint {
 
 		// POST /2fa/setup.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/2fa/setup',
 			array(
 				'methods'             => 'POST',
@@ -62,7 +62,7 @@ class TwoFA_Endpoint {
 
 		// POST /2fa/confirm.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/2fa/confirm',
 			array(
 				'methods'             => 'POST',
@@ -80,7 +80,7 @@ class TwoFA_Endpoint {
 
 		// POST /2fa/disable.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/2fa/disable',
 			array(
 				'methods'             => 'POST',
@@ -98,7 +98,7 @@ class TwoFA_Endpoint {
 
 		// POST /2fa/backup-codes.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/2fa/backup-codes',
 			array(
 				'methods'             => 'POST',
@@ -119,7 +119,7 @@ class TwoFA_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => true,
-				'data'    => WP_Cipher_2FA::get_status( $user_id ),
+				'data'    => CipherWiz_2FA::get_status( $user_id ),
 			)
 		);
 	}
@@ -134,7 +134,7 @@ class TwoFA_Endpoint {
 	 */
 	public function setup(): \WP_REST_Response {
 		$user_id = get_current_user_id();
-		$data    = WP_Cipher_2FA::setup( $user_id );
+		$data    = CipherWiz_2FA::setup( $user_id );
 
 		return rest_ensure_response(
 			array(
@@ -154,7 +154,7 @@ class TwoFA_Endpoint {
 		$user_id = get_current_user_id();
 		$code    = (string) $request->get_param( 'code' );
 
-		$result = WP_Cipher_2FA::confirm( $user_id, $code );
+		$result = CipherWiz_2FA::confirm( $user_id, $code );
 
 		if ( ! $result['success'] ) {
 			return new \WP_REST_Response(
@@ -186,7 +186,7 @@ class TwoFA_Endpoint {
 		$user_id = get_current_user_id();
 		$code    = (string) $request->get_param( 'code' );
 
-		$disabled = WP_Cipher_2FA::disable( $user_id, $code );
+		$disabled = CipherWiz_2FA::disable( $user_id, $code );
 
 		if ( ! $disabled ) {
 			return new \WP_REST_Response(
@@ -213,7 +213,7 @@ class TwoFA_Endpoint {
 	 */
 	public function regenerate_backup_codes(): \WP_REST_Response {
 		$user_id = get_current_user_id();
-		$codes   = WP_Cipher_2FA::regenerate_backup_codes( $user_id );
+		$codes   = CipherWiz_2FA::regenerate_backup_codes( $user_id );
 
 		if ( false === $codes ) {
 			return new \WP_REST_Response(

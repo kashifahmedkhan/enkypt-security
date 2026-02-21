@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 type Theme = 'dark' | 'light';
-const THEME_STORAGE_KEY = 'wpcipher-theme';
+const THEME_STORAGE_KEY = 'cipherwiz-theme';
 
 const parseCssColor = (color: string): [number, number, number] | null => {
 	const value = color.trim().toLowerCase();

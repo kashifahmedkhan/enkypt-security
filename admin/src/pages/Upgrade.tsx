@@ -135,13 +135,15 @@ const PricingCard: React.FC<PricingCardProps> = ({
 			<Button variant="secondary" className="w-full mb-6" disabled>
 				Current Plan
 			</Button>
-		) : canUpgrade ? (
-			<Button
-				variant={isPopular ? 'primary' : 'secondary'}
-				className="w-full mb-6"
-			>
-				Upgrade
-			</Button>
+			) : canUpgrade ? (
+				<a href="https://cipherwiz.com" target="_blank" rel="noopener noreferrer">
+					<Button
+						variant={isPopular ? 'primary' : 'secondary'}
+						className="w-full mb-6"
+					>
+						Upgrade
+					</Button>
+				</a>
 		) : (
 			<Button variant="ghost" className="w-full mb-6" disabled>
 				Included

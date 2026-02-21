@@ -113,7 +113,7 @@ export const Reports: React.FC = () => {
 			const url = window.URL.createObjectURL(blob);
 			const link = document.createElement('a');
 			link.href = url;
-			link.download = `wp-cipher-security-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+			link.download = `cipherwiz-report-${new Date().toISOString().slice(0, 10)}.pdf`;
 			document.body.appendChild(link);
 			link.click();
 			link.remove();
@@ -149,9 +149,11 @@ export const Reports: React.FC = () => {
 								<Lock className="h-4 w-4 text-yellow-400" />
 								<Badge variant="warning">Growth Tier Required</Badge>
 							</div>
-							<a
-								href={`${window.wpcipherData?.adminUrl ?? ''}admin.php?page=wp-cipher-upgrade`}
-							>
+								<a
+									href="https://cipherwiz.com"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
 								<Button variant="primary" size="sm">
 									<Rocket className="h-4 w-4" />
 									Upgrade to Growth

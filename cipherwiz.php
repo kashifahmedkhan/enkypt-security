@@ -1,19 +1,19 @@
 <?php
 /**
- * Plugin Name: Cipher Security
- * Plugin URI: https://wpcipher.com
+ * Plugin Name: CipherWiz
+ * Plugin URI: https://cipherwiz.com
  * Description: Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
  * Version: 1.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Author: Cipher Security
- * Author URI: https://wpcipher.com
+ * Author: CipherWiz
+ * Author URI: https://cipherwiz.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: wp-cipher
+ * Text Domain: cipherwiz
  * Domain Path: /languages
  *
- * @package WP_Cipher
+ * @package CipherWiz
  */
 
 declare( strict_types=1 );
@@ -28,64 +28,64 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * @var string
  */
-define( 'WPCIPHER_VERSION', '1.0.0' );
+define( 'CIPHERWIZ_VERSION', '1.0.0' );
 
 /**
  * Plugin file path.
  *
  * @var string
  */
-define( 'WPCIPHER_PLUGIN_FILE', __FILE__ );
+define( 'CIPHERWIZ_PLUGIN_FILE', __FILE__ );
 
 /**
  * Plugin directory path.
  *
  * @var string
  */
-define( 'WPCIPHER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'CIPHERWIZ_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
 /**
  * Plugin directory URL.
  *
  * @var string
  */
-define( 'WPCIPHER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'CIPHERWIZ_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 /**
  * Plugin basename.
  *
  * @var string
  */
-define( 'WPCIPHER_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+define( 'CIPHERWIZ_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 /**
  * Minimum PHP version required.
  *
  * @var string
  */
-define( 'WPCIPHER_MIN_PHP_VERSION', '7.4' );
+define( 'CIPHERWIZ_MIN_PHP_VERSION', '7.4' );
 
 /**
  * Minimum WordPress version required.
  *
  * @var string
  */
-define( 'WPCIPHER_MIN_WP_VERSION', '6.0' );
+define( 'CIPHERWIZ_MIN_WP_VERSION', '6.0' );
 
 /**
  * Database table prefix for plugin tables.
  *
  * @var string
  */
-define( 'WPCIPHER_DB_PREFIX', 'wpcipher_security_' );
+define( 'CIPHERWIZ_DB_PREFIX', 'cipherwiz_' );
 
 /**
  * Check minimum PHP version.
  *
  * @return bool True if PHP version meets requirement.
  */
-function wpcipher_check_php_version(): bool {
-	return version_compare( PHP_VERSION, WPCIPHER_MIN_PHP_VERSION, '>=' );
+function cipherwiz_check_php_version(): bool {
+	return version_compare( PHP_VERSION, CIPHERWIZ_MIN_PHP_VERSION, '>=' );
 }
 
 /**
@@ -93,8 +93,8 @@ function wpcipher_check_php_version(): bool {
  *
  * @return bool True if WordPress version meets requirement.
  */
-function wpcipher_check_wp_version(): bool {
-	return version_compare( get_bloginfo( 'version' ), WPCIPHER_MIN_WP_VERSION, '>=' );
+function cipherwiz_check_wp_version(): bool {
+	return version_compare( get_bloginfo( 'version' ), CIPHERWIZ_MIN_WP_VERSION, '>=' );
 }
 
 /**
@@ -102,29 +102,29 @@ function wpcipher_check_wp_version(): bool {
  *
  * @return void
  */
-function wpcipher_requirements_notice(): void {
-	if ( ! wpcipher_check_php_version() ) {
+function cipherwiz_requirements_notice(): void {
+	if ( ! cipherwiz_check_php_version() ) {
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
 			esc_html(
 				sprintf(
 					/* translators: 1: Required PHP version, 2: Current PHP version */
-					__( 'WP Cipher requires PHP %1$s or higher. You are running PHP %2$s.', 'wp-cipher' ),
-					WPCIPHER_MIN_PHP_VERSION,
+					__( 'CipherWiz requires PHP %1$s or higher. You are running PHP %2$s.', 'cipherwiz' ),
+					CIPHERWIZ_MIN_PHP_VERSION,
 					PHP_VERSION
 				)
 			)
 		);
 	}
 
-	if ( ! wpcipher_check_wp_version() ) {
+	if ( ! cipherwiz_check_wp_version() ) {
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
 			esc_html(
 				sprintf(
 					/* translators: 1: Required WordPress version, 2: Current WordPress version */
-					__( 'WP Cipher requires WordPress %1$s or higher. You are running WordPress %2$s.', 'wp-cipher' ),
-					WPCIPHER_MIN_WP_VERSION,
+					__( 'CipherWiz requires WordPress %1$s or higher. You are running WordPress %2$s.', 'cipherwiz' ),
+					CIPHERWIZ_MIN_WP_VERSION,
 					get_bloginfo( 'version' )
 				)
 			)
@@ -133,14 +133,14 @@ function wpcipher_requirements_notice(): void {
 }
 
 // Check version requirements before proceeding.
-if ( ! wpcipher_check_php_version() || ! wpcipher_check_wp_version() ) {
-	add_action( 'admin_notices', 'wpcipher_requirements_notice' );
+if ( ! cipherwiz_check_php_version() || ! cipherwiz_check_wp_version() ) {
+	add_action( 'admin_notices', 'cipherwiz_requirements_notice' );
 	return;
 }
 
 // Load Composer autoloader.
-if ( file_exists( WPCIPHER_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
-	require_once WPCIPHER_PLUGIN_DIR . 'vendor/autoload.php';
+if ( file_exists( CIPHERWIZ_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
+	require_once CIPHERWIZ_PLUGIN_DIR . 'vendor/autoload.php';
 }
 
 /**
@@ -149,8 +149,8 @@ if ( file_exists( WPCIPHER_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
  * @param bool $network_wide Whether the plugin is being activated network-wide.
  * @return void
  */
-function wpcipher_activate( bool $network_wide ): void {
-	require_once WPCIPHER_PLUGIN_DIR . 'includes/class-wp-cipher-activator.php';
+function cipherwiz_activate( bool $network_wide ): void {
+	require_once CIPHERWIZ_PLUGIN_DIR . 'includes/class-cipherwiz-activator.php';
 
 	if ( is_multisite() && $network_wide ) {
 		$site_ids = get_sites(
@@ -162,14 +162,14 @@ function wpcipher_activate( bool $network_wide ): void {
 
 		foreach ( $site_ids as $site_id ) {
 			switch_to_blog( (int) $site_id );
-			\WP_Cipher\WP_Cipher_Activator::activate();
+			\CipherWiz\CipherWiz_Activator::activate();
 			restore_current_blog();
 		}
 
 		return;
 	}
 
-	\WP_Cipher\WP_Cipher_Activator::activate();
+	\CipherWiz\CipherWiz_Activator::activate();
 }
 
 /**
@@ -178,8 +178,8 @@ function wpcipher_activate( bool $network_wide ): void {
  * @param bool $network_wide Whether the plugin is being deactivated network-wide.
  * @return void
  */
-function wpcipher_deactivate( bool $network_wide ): void {
-	require_once WPCIPHER_PLUGIN_DIR . 'includes/class-wp-cipher-deactivator.php';
+function cipherwiz_deactivate( bool $network_wide ): void {
+	require_once CIPHERWIZ_PLUGIN_DIR . 'includes/class-cipherwiz-deactivator.php';
 
 	if ( is_multisite() && $network_wide ) {
 		$site_ids = get_sites(
@@ -191,26 +191,26 @@ function wpcipher_deactivate( bool $network_wide ): void {
 
 		foreach ( $site_ids as $site_id ) {
 			switch_to_blog( (int) $site_id );
-			\WP_Cipher\WP_Cipher_Deactivator::deactivate();
+			\CipherWiz\CipherWiz_Deactivator::deactivate();
 			restore_current_blog();
 		}
 
 		return;
 	}
 
-	\WP_Cipher\WP_Cipher_Deactivator::deactivate();
+	\CipherWiz\CipherWiz_Deactivator::deactivate();
 }
 
-register_activation_hook( __FILE__, 'wpcipher_activate' );
-register_deactivation_hook( __FILE__, 'wpcipher_deactivate' );
+register_activation_hook( __FILE__, 'cipherwiz_activate' );
+register_deactivation_hook( __FILE__, 'cipherwiz_deactivate' );
 
 /**
- * Set up WP Cipher for a newly created site in a multisite network.
+ * Set up CipherWiz for a newly created site in a multisite network.
  *
  * @param int $blog_id New site ID.
  * @return void
  */
-function wpcipher_activate_new_site( int $blog_id ): void {
+function cipherwiz_activate_new_site( int $blog_id ): void {
 	if ( ! is_multisite() ) {
 		return;
 	}
@@ -219,25 +219,25 @@ function wpcipher_activate_new_site( int $blog_id ): void {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 	}
 
-	if ( ! is_plugin_active_for_network( WPCIPHER_PLUGIN_BASENAME ) ) {
+	if ( ! is_plugin_active_for_network( CIPHERWIZ_PLUGIN_BASENAME ) ) {
 		return;
 	}
 
-	require_once WPCIPHER_PLUGIN_DIR . 'includes/class-wp-cipher-activator.php';
+	require_once CIPHERWIZ_PLUGIN_DIR . 'includes/class-cipherwiz-activator.php';
 
 	switch_to_blog( $blog_id );
-	\WP_Cipher\WP_Cipher_Activator::activate();
+	\CipherWiz\CipherWiz_Activator::activate();
 	restore_current_blog();
 }
-add_action( 'wpmu_new_blog', 'wpcipher_activate_new_site', 10, 1 );
+add_action( 'wpmu_new_blog', 'cipherwiz_activate_new_site', 10, 1 );
 
 /**
  * Initialize the plugin.
  *
  * @return void
  */
-function wpcipher_init(): void {
-	$core = \WP_Cipher\WP_Cipher_Core::get_instance();
+function cipherwiz_init(): void {
+	$core = \CipherWiz\CipherWiz_Core::get_instance();
 	$core->init();
 }
-add_action( 'plugins_loaded', 'wpcipher_init' );
+add_action( 'plugins_loaded', 'cipherwiz_init' );

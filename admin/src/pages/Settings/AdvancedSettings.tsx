@@ -67,7 +67,7 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
 			const url = URL.createObjectURL(blob);
 			const a = document.createElement('a');
 			a.href = url;
-			a.download = `wpcipher-settings-${payload.scope}-${payload.exported_at.replace(
+			a.download = `cipherwiz-settings-${payload.scope}-${payload.exported_at.replace(
 				/[^0-9]/g,
 				'',
 			)}.json`;

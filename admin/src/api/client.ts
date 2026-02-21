@@ -26,7 +26,7 @@ import type {
 	SettingsExportPayload,
 } from './types';
 
-const BASE_PATH = '/wp-cipher/v1';
+const BASE_PATH = '/cipherwiz/v1';
 type SettingsScope = 'site' | 'network';
 
 export async function getHealthScore(): Promise<ApiResponse<HealthScore>> {
@@ -435,16 +435,31 @@ export async function updateCountryBlockingConfig(params: {
 	enabled?: boolean;
 	mode?: 'block' | 'allow';
 	countries?: string[];
-}): Promise<
-	ApiResponse<
-		Omit<CountryBlockingConfig, 'has_database' | 'stats' | 'countries'>
-	>
-> {
+}): Promise<ApiResponse<CountryBlockingConfig>> {
 	return apiFetch({
 		path: `${BASE_PATH}/country-blocking`,
 		method: 'POST',
 		data: params,
 	});
+}
+
+export async function uploadCountryBlockingDatabase(
+	file: File,
+): Promise<ApiResponse<CountryBlockingConfig>> {
+	const formData = new FormData();
+	formData.append('database', file);
+
+	const payload = await apiFetch<ApiResponse<CountryBlockingConfig>>({
+		path: `${BASE_PATH}/country-blocking/database`,
+		method: 'POST',
+		body: formData,
+	});
+
+	if (!payload.success) {
+		throw new Error(payload?.message ?? 'Failed to upload GeoIP database.');
+	}
+
+	return payload;
 }
 
 // ─── Reports ──────────────────────────────────────────────────────────────────

@@ -2,24 +2,24 @@
 /**
  * Country Blocking module
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 use GeoIp2\Database\Reader;
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 /**
- * Class WP_Cipher_Country_Blocker
+ * Class CipherWiz_Country_Blocker
  *
  * Blocks or allows requests based on the visitor's country using the
  * MaxMind GeoLite2-Country database (MMDB format).
@@ -28,24 +28,39 @@ use WP_Cipher\Utils\WP_Cipher_Logger;
  *  - 'block'  — deny access from countries in the `blocked_countries` list.
  *  - 'allow'  — deny access from every country NOT in `allowed_countries`.
  *
- * Requires the GeoLite2-Country.mmdb file to be placed at:
+ * Preferred location for GeoLite2-Country.mmdb:
+ *   wp-content/uploads/cipherwiz/GeoLite2-Country.mmdb
+ *
+ * Legacy fallback location (still supported):
  *   {plugin_dir}/data/geoip/GeoLite2-Country.mmdb
  *
  * Download free from: https://dev.maxmind.com/geoip/geolite2-free-geolocation-data
  *
  * @since 1.0.0
  */
-class WP_Cipher_Country_Blocker {
+class CipherWiz_Country_Blocker {
 
 	/**
-	 * Path to the MaxMind GeoLite2-Country database.
+	 * GeoIP database filename.
 	 */
-	const DB_PATH = WPCIPHER_PLUGIN_DIR . 'data/geoip/GeoLite2-Country.mmdb';
+	const DB_FILENAME = 'GeoLite2-Country.mmdb';
+
+	/**
+	 * Uploads subdirectory used by CipherWiz.
+	 */
+	const UPLOADS_SUBDIR = 'cipherwiz';
+
+	/**
+	 * Legacy path to the MaxMind GeoLite2-Country database in plugin directory.
+	 *
+	 * Kept for backward compatibility.
+	 */
+	const DB_PATH = CIPHERWIZ_PLUGIN_DIR . 'data/geoip/GeoLite2-Country.mmdb';
 
 	/**
 	 * Option key for block-stats counter.
 	 */
-	const STATS_OPTION = 'wpcipher_country_block_stats';
+	const STATS_OPTION = 'cipherwiz_country_block_stats';
 
 	// -------------------------------------------------------------------------
 	// Hooks
@@ -67,7 +82,7 @@ class WP_Cipher_Country_Blocker {
 	 * @return void
 	 */
 	private function ensure_geoip_dir(): void {
-		$dir = WPCIPHER_PLUGIN_DIR . 'data/geoip/';
+		$dir = rtrim( dirname( self::get_preferred_database_path() ), '/\\' ) . '/';
 
 		if ( ! is_dir( $dir ) ) {
 			wp_mkdir_p( $dir );
@@ -84,7 +99,7 @@ class WP_Cipher_Country_Blocker {
 	 * @return void
 	 */
 	public function inspect_request(): void {
-		$settings = get_option( 'wpcipher_settings', array() );
+		$settings = get_option( 'cipherwiz_settings', array() );
 
 		if ( empty( $settings['country_blocking_enabled'] ) ) {
 			return;
@@ -135,7 +150,88 @@ class WP_Cipher_Country_Blocker {
 	 * @return bool True if the database is present and readable.
 	 */
 	public static function has_database(): bool {
-		return file_exists( self::DB_PATH ) && is_readable( self::DB_PATH );
+		$db_path = self::get_active_database_path();
+		return file_exists( $db_path ) && is_readable( $db_path );
+	}
+
+	/**
+	 * Get preferred uploads path for the GeoIP database.
+	 *
+	 * @return string Absolute preferred database path.
+	 */
+	public static function get_preferred_database_path(): string {
+		$upload_dir = wp_upload_dir();
+		$base_dir   = '';
+
+		if ( is_array( $upload_dir ) && ! empty( $upload_dir['basedir'] ) ) {
+			$base_dir = (string) $upload_dir['basedir'];
+		}
+
+		if ( '' === $base_dir ) {
+			$base_dir = WP_CONTENT_DIR . '/uploads';
+		}
+
+		return rtrim( $base_dir, '/\\' ) . '/' . self::UPLOADS_SUBDIR . '/' . self::DB_FILENAME;
+	}
+
+	/**
+	 * Get preferred relative WordPress-content path for the GeoIP database.
+	 *
+	 * @return string Relative preferred database path.
+	 */
+	public static function get_preferred_database_relative_path(): string {
+		return 'wp-content/uploads/' . self::UPLOADS_SUBDIR . '/' . self::DB_FILENAME;
+	}
+
+	/**
+	 * Get the active GeoIP database path in use.
+	 *
+	 * Prefers uploads path and falls back to legacy plugin path if present.
+	 *
+	 * @return string Absolute active (or expected preferred) database path.
+	 */
+	public static function get_active_database_path(): string {
+		$preferred_path = self::get_preferred_database_path();
+		if ( file_exists( $preferred_path ) && is_readable( $preferred_path ) ) {
+			return $preferred_path;
+		}
+
+		if ( file_exists( self::DB_PATH ) && is_readable( self::DB_PATH ) ) {
+			return self::DB_PATH;
+		}
+
+		return $preferred_path;
+	}
+
+	/**
+	 * Describe the current database source.
+	 *
+	 * @return string One of: uploads, legacy, missing.
+	 */
+	public static function get_database_source(): string {
+		$preferred_path = self::get_preferred_database_path();
+		if ( file_exists( $preferred_path ) && is_readable( $preferred_path ) ) {
+			return 'uploads';
+		}
+
+		if ( file_exists( self::DB_PATH ) && is_readable( self::DB_PATH ) ) {
+			return 'legacy';
+		}
+
+		return 'missing';
+	}
+
+	/**
+	 * Get active database display path for admin UI.
+	 *
+	 * @return string Relative path suitable for user-facing display.
+	 */
+	public static function get_active_database_display_path(): string {
+		if ( 'legacy' === self::get_database_source() ) {
+			return 'wp-content/plugins/cipherwiz/data/geoip/' . self::DB_FILENAME;
+		}
+
+		return self::get_preferred_database_relative_path();
 	}
 
 	/**
@@ -158,7 +254,7 @@ class WP_Cipher_Country_Blocker {
 	 * @return array<array{code: string, name: string}> Country list.
 	 */
 	public static function get_countries(): array {
-		$file = WPCIPHER_PLUGIN_DIR . 'data/countries.json';
+		$file = CIPHERWIZ_PLUGIN_DIR . 'data/countries.json';
 
 		if ( ! file_exists( $file ) ) {
 			return array();
@@ -183,7 +279,8 @@ class WP_Cipher_Country_Blocker {
 	 * @return string|null Two-letter country code, or null on failure.
 	 */
 	private function get_country_code( string $ip ): ?string {
-		if ( ! self::has_database() ) {
+		$db_path = self::get_active_database_path();
+		if ( ! file_exists( $db_path ) || ! is_readable( $db_path ) ) {
 			return null;
 		}
 
@@ -193,7 +290,7 @@ class WP_Cipher_Country_Blocker {
 		}
 
 		try {
-			$reader = new Reader( self::DB_PATH );
+			$reader = new Reader( $db_path );
 			$record = $reader->country( $ip );
 			$reader->close();
 
@@ -274,7 +371,7 @@ class WP_Cipher_Country_Blocker {
 		update_option( self::STATS_OPTION, $stats, false );
 
 		// Log the event.
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'country_blocked',
 			sprintf( 'Request blocked from country %s (IP: %s)', $country_code, $ip ),
 			'warning',
@@ -287,8 +384,8 @@ class WP_Cipher_Country_Blocker {
 		status_header( 403 );
 		nocache_headers();
 		wp_die(
-			esc_html__( 'Access from your country is restricted.', 'wp-cipher' ),
-			esc_html__( 'Access Denied', 'wp-cipher' ),
+			esc_html__( 'Access from your country is restricted.', 'cipherwiz' ),
+			esc_html__( 'Access Denied', 'cipherwiz' ),
 			array( 'response' => 403 )
 		);
 	}

@@ -5,15 +5,15 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
+use CipherWiz\Modules\CipherWiz_Malware_Scanner;
 
-final class MultisiteScanQueueTest extends WP_Cipher_Test_Case {
+final class MultisiteScanQueueTest extends CipherWiz_Test_Case {
 	private function create_scan_fixture_files( int $count ): void {
 		for ( $i = 0; $i < $count; ++$i ) {
 			$path = WP_CONTENT_DIR . '/plugins/multisite-fixture-' . $i . '.php';
@@ -27,18 +27,18 @@ final class MultisiteScanQueueTest extends WP_Cipher_Test_Case {
 	private function get_site_status( int $blog_id ): array {
 		switch_to_blog( $blog_id );
 		try {
-			return WP_Cipher_Malware_Scanner::get_site_scan_status();
+			return CipherWiz_Malware_Scanner::get_site_scan_status();
 		} finally {
 			restore_current_blog();
 		}
 	}
 
 	public function test_queue_multisite_scan_is_idempotent_for_active_scan(): void {
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
-		$GLOBALS['wpcipher_test_sites']        = array( 1, 2 );
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_sites']        = array( 1, 2 );
 
-		$first  = WP_Cipher_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
-		$second = WP_Cipher_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
+		$first  = CipherWiz_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
+		$second = CipherWiz_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
 
 		$this->assertTrue( (bool) $first['enqueued'] );
 		$this->assertFalse( (bool) $first['already_active'] );
@@ -52,18 +52,18 @@ final class MultisiteScanQueueTest extends WP_Cipher_Test_Case {
 	}
 
 	public function test_process_multisite_queue_transitions_to_completed_state(): void {
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
-		$GLOBALS['wpcipher_test_sites']        = array( 1, 2 );
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_sites']        = array( 1, 2 );
 		$this->create_scan_fixture_files( 140 );
 
-		$queued = WP_Cipher_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
+		$queued = CipherWiz_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
 		$this->assertTrue( (bool) $queued['enqueued'] );
 
 		$status = $this->get_site_status( 2 );
 		$tries  = 0;
 
 		while ( in_array( (string) ( $status['status'] ?? '' ), array( 'queued', 'running' ), true ) && $tries < 12 ) {
-			WP_Cipher_Malware_Scanner::process_multisite_scan_queue();
+			CipherWiz_Malware_Scanner::process_multisite_scan_queue();
 			$status = $this->get_site_status( 2 );
 			++$tries;
 		}
@@ -74,22 +74,22 @@ final class MultisiteScanQueueTest extends WP_Cipher_Test_Case {
 	}
 
 	public function test_process_multisite_queue_handles_partial_failure_per_site(): void {
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
-		$GLOBALS['wpcipher_test_sites']        = array( 1, 2, 3 );
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_sites']        = array( 1, 2, 3 );
 		$this->create_scan_fixture_files( 140 );
 
-		$site2 = WP_Cipher_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
-		$site3 = WP_Cipher_Malware_Scanner::queue_multisite_scan( 3, 'quick' );
+		$site2 = CipherWiz_Malware_Scanner::queue_multisite_scan( 2, 'quick' );
+		$site3 = CipherWiz_Malware_Scanner::queue_multisite_scan( 3, 'quick' );
 
-		WP_Cipher_Malware_Scanner::process_multisite_scan_queue();
+		CipherWiz_Malware_Scanner::process_multisite_scan_queue();
 
 		switch_to_blog( 3 );
 		try {
-			delete_option( 'wpcipher_scan_' . (string) $site3['scan_id'] );
+			delete_option( 'cipherwiz_scan_' . (string) $site3['scan_id'] );
 			update_option(
-				WP_Cipher_Malware_Scanner::SITE_SCAN_STATUS_OPTION,
+				CipherWiz_Malware_Scanner::SITE_SCAN_STATUS_OPTION,
 				array_merge(
-					WP_Cipher_Malware_Scanner::get_site_scan_status(),
+					CipherWiz_Malware_Scanner::get_site_scan_status(),
 					array(
 						'scan_id' => (string) $site3['scan_id'],
 						'status'  => 'running',
@@ -112,7 +112,7 @@ final class MultisiteScanQueueTest extends WP_Cipher_Test_Case {
 			) &&
 			$tries < 14
 		) {
-			WP_Cipher_Malware_Scanner::process_multisite_scan_queue();
+			CipherWiz_Malware_Scanner::process_multisite_scan_queue();
 			$site2_status = $this->get_site_status( 2 );
 			$site3_status = $this->get_site_status( 3 );
 			++$tries;

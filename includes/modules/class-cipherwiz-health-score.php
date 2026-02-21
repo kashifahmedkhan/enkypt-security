@@ -2,33 +2,33 @@
 /**
  * Security Health Score calculator
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\WP_Cipher_License_Manager;
-use WP_Cipher\Utils\WP_Cipher_File_Handler;
+use CipherWiz\CipherWiz_License_Manager;
+use CipherWiz\Utils\CipherWiz_File_Handler;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Health score needs lightweight direct aggregates.
 
 /**
- * Class WP_Cipher_Health_Score
+ * Class CipherWiz_Health_Score
  *
  * Calculates a security health score (0-100) based on 10 checks
  * and converts it to a letter grade (A+ through F).
  *
  * @since 1.0.0
  */
-class WP_Cipher_Health_Score {
+class CipherWiz_Health_Score {
 
 	/**
 	 * Calculate the complete security health score.
@@ -121,17 +121,17 @@ class WP_Cipher_Health_Score {
 		}
 
 		return array(
-			'name'       => __( 'WordPress Version', 'wp-cipher' ),
+			'name'       => __( 'WordPress Version', 'cipherwiz' ),
 			'score'      => $is_current ? 15 : 0,
 			'max_score'  => 15,
 			'status'     => $is_current ? 'pass' : 'fail',
 			'message'    => $is_current
 				? sprintf(
 					/* translators: %s: WordPress version */
-					__( 'WordPress %s is up to date', 'wp-cipher' ),
+					__( 'WordPress %s is up to date', 'cipherwiz' ),
 					$wp_version
 				)
-				: __( 'A WordPress update is available', 'wp-cipher' ),
+				: __( 'A WordPress update is available', 'cipherwiz' ),
 			'action_url' => $is_current ? null : admin_url( 'update-core.php' ),
 		);
 	}
@@ -151,21 +151,21 @@ class WP_Cipher_Health_Score {
 			$score  = 10;
 			$status = 'pass';
 			/* translators: %s: PHP version */
-			$message = sprintf( __( 'PHP %s meets recommended version', 'wp-cipher' ), $php_version );
+			$message = sprintf( __( 'PHP %s meets recommended version', 'cipherwiz' ), $php_version );
 		} elseif ( $is_minimum ) {
 			$score  = 5;
 			$status = 'warning';
 			/* translators: %s: PHP version */
-			$message = sprintf( __( 'PHP %s is supported but upgrading to 8.0+ is recommended', 'wp-cipher' ), $php_version );
+			$message = sprintf( __( 'PHP %s is supported but upgrading to 8.0+ is recommended', 'cipherwiz' ), $php_version );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %s: PHP version */
-			$message = sprintf( __( 'PHP %s is outdated and unsupported', 'wp-cipher' ), $php_version );
+			$message = sprintf( __( 'PHP %s is outdated and unsupported', 'cipherwiz' ), $php_version );
 		}
 
 		return array(
-			'name'       => __( 'PHP Version', 'wp-cipher' ),
+			'name'       => __( 'PHP Version', 'cipherwiz' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,
@@ -184,13 +184,13 @@ class WP_Cipher_Health_Score {
 		$is_ssl = is_ssl() || ( 0 === strpos( get_option( 'siteurl' ), 'https://' ) );
 
 		return array(
-			'name'       => __( 'SSL Certificate', 'wp-cipher' ),
+			'name'       => __( 'SSL Certificate', 'cipherwiz' ),
 			'score'      => $is_ssl ? 10 : 0,
 			'max_score'  => 10,
 			'status'     => $is_ssl ? 'pass' : 'fail',
 			'message'    => $is_ssl
-				? __( 'Site is using HTTPS', 'wp-cipher' )
-				: __( 'Site is not using HTTPS — SSL certificate required', 'wp-cipher' ),
+				? __( 'Site is using HTTPS', 'cipherwiz' )
+				: __( 'Site is not using HTTPS — SSL certificate required', 'cipherwiz' ),
 			'action_url' => null,
 		);
 	}
@@ -202,27 +202,27 @@ class WP_Cipher_Health_Score {
 	 * @return array Check result.
 	 */
 	private function check_file_permissions(): array {
-		$permission_checks = WP_Cipher_File_Handler::check_critical_permissions();
+		$permission_checks = CipherWiz_File_Handler::check_critical_permissions();
 		$issues            = array_filter( $permission_checks, fn( $check ) => ! $check['ok'] );
 		$issue_count       = count( $issues );
 
 		if ( 0 === $issue_count ) {
 			$score   = 10;
 			$status  = 'pass';
-			$message = __( 'All critical file permissions are secure', 'wp-cipher' );
+			$message = __( 'All critical file permissions are secure', 'cipherwiz' );
 		} elseif ( 1 === $issue_count ) {
 			$score   = 5;
 			$status  = 'warning';
-			$message = __( '1 file has insecure permissions', 'wp-cipher' );
+			$message = __( '1 file has insecure permissions', 'cipherwiz' );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %d: Number of files with issues */
-			$message = sprintf( __( '%d files have insecure permissions', 'wp-cipher' ), $issue_count );
+			$message = sprintf( __( '%d files have insecure permissions', 'cipherwiz' ), $issue_count );
 		}
 
 		return array(
-			'name'       => __( 'File Permissions', 'wp-cipher' ),
+			'name'       => __( 'File Permissions', 'cipherwiz' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,
@@ -243,13 +243,13 @@ class WP_Cipher_Health_Score {
 		$is_custom = 'wp_' !== $wpdb->prefix;
 
 		return array(
-			'name'       => __( 'Database Prefix', 'wp-cipher' ),
+			'name'       => __( 'Database Prefix', 'cipherwiz' ),
 			'score'      => $is_custom ? 5 : 0,
 			'max_score'  => 5,
 			'status'     => $is_custom ? 'pass' : 'fail',
 			'message'    => $is_custom
-				? __( 'Custom database prefix is set', 'wp-cipher' )
-				: __( 'Default database prefix "wp_" is in use', 'wp-cipher' ),
+				? __( 'Custom database prefix is set', 'cipherwiz' )
+				: __( 'Default database prefix "wp_" is in use', 'cipherwiz' ),
 			'action_url' => null,
 		);
 	}
@@ -265,13 +265,13 @@ class WP_Cipher_Health_Score {
 		$is_safe    = false === $admin_user || ! in_array( 'administrator', $admin_user->roles, true );
 
 		return array(
-			'name'       => __( 'Admin Username', 'wp-cipher' ),
+			'name'       => __( 'Admin Username', 'cipherwiz' ),
 			'score'      => $is_safe ? 5 : 0,
 			'max_score'  => 5,
 			'status'     => $is_safe ? 'pass' : 'fail',
 			'message'    => $is_safe
-				? __( 'No administrator account uses the "admin" username', 'wp-cipher' )
-				: __( 'An administrator account uses the default "admin" username', 'wp-cipher' ),
+				? __( 'No administrator account uses the "admin" username', 'cipherwiz' )
+				: __( 'An administrator account uses the default "admin" username', 'cipherwiz' ),
 			'action_url' => $is_safe ? null : admin_url( 'users.php' ),
 		);
 	}
@@ -293,21 +293,21 @@ class WP_Cipher_Health_Score {
 		if ( 0 === $updates_needed ) {
 			$score   = 15;
 			$status  = 'pass';
-			$message = __( 'All plugins are up to date', 'wp-cipher' );
+			$message = __( 'All plugins are up to date', 'cipherwiz' );
 		} elseif ( $updates_needed <= 2 ) {
 			$score  = 10;
 			$status = 'warning';
 			/* translators: %d: Number of plugin updates */
-			$message = sprintf( __( '%d plugin update(s) available', 'wp-cipher' ), $updates_needed );
+			$message = sprintf( __( '%d plugin update(s) available', 'cipherwiz' ), $updates_needed );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %d: Number of plugin updates */
-			$message = sprintf( __( '%d plugin updates available — update immediately', 'wp-cipher' ), $updates_needed );
+			$message = sprintf( __( '%d plugin updates available — update immediately', 'cipherwiz' ), $updates_needed );
 		}
 
 		return array(
-			'name'       => __( 'Plugin Updates', 'wp-cipher' ),
+			'name'       => __( 'Plugin Updates', 'cipherwiz' ),
 			'score'      => $score,
 			'max_score'  => 15,
 			'status'     => $status,
@@ -333,20 +333,20 @@ class WP_Cipher_Health_Score {
 		if ( 0 === $updates_needed ) {
 			$score   = 10;
 			$status  = 'pass';
-			$message = __( 'All themes are up to date', 'wp-cipher' );
+			$message = __( 'All themes are up to date', 'cipherwiz' );
 		} elseif ( 1 === $updates_needed ) {
 			$score   = 5;
 			$status  = 'warning';
-			$message = __( '1 theme update available', 'wp-cipher' );
+			$message = __( '1 theme update available', 'cipherwiz' );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %d: Number of theme updates */
-			$message = sprintf( __( '%d theme updates available', 'wp-cipher' ), $updates_needed );
+			$message = sprintf( __( '%d theme updates available', 'cipherwiz' ), $updates_needed );
 		}
 
 		return array(
-			'name'       => __( 'Theme Updates', 'wp-cipher' ),
+			'name'       => __( 'Theme Updates', 'cipherwiz' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,
@@ -386,13 +386,13 @@ class WP_Cipher_Health_Score {
 		}
 
 		return array(
-			'name'       => __( 'Backup Solution', 'wp-cipher' ),
+			'name'       => __( 'Backup Solution', 'cipherwiz' ),
 			'score'      => $has_backup ? 10 : 0,
 			'max_score'  => 10,
 			'status'     => $has_backup ? 'pass' : 'fail',
 			'message'    => $has_backup
-				? __( 'A backup plugin is active', 'wp-cipher' )
-				: __( 'No backup plugin detected — install a backup solution', 'wp-cipher' ),
+				? __( 'A backup plugin is active', 'cipherwiz' )
+				: __( 'No backup plugin detected — install a backup solution', 'cipherwiz' ),
 			'action_url' => $has_backup ? null : admin_url( 'plugin-install.php?s=backup&tab=search&type=term' ),
 		);
 	}
@@ -404,23 +404,23 @@ class WP_Cipher_Health_Score {
 	 * @return array Check result.
 	 */
 	private function check_malware_status(): array {
-		$license_tier = ( new WP_Cipher_License_Manager() )->get_tier();
+		$license_tier = ( new CipherWiz_License_Manager() )->get_tier();
 
 		if ( 'starter' === $license_tier ) {
 			return array(
-				'name'       => __( 'Malware Scan', 'wp-cipher' ),
+				'name'       => __( 'Malware Scan', 'cipherwiz' ),
 				'score'      => 10,
 				'max_score'  => 10,
 				'status'     => 'skipped',
-				'message'    => __( 'Upgrade to Growth tier for malware scanning', 'wp-cipher' ),
+				'message'    => __( 'Upgrade to Growth tier for malware scanning', 'cipherwiz' ),
 				'action_url' => null,
 			);
 		}
 
 		global $wpdb;
 
-		$table      = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'scan_results';
-		$scan_meta  = get_option( WP_Cipher_Malware_Scanner::LAST_SCAN_OPTION, array() );
+		$table      = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
+		$scan_meta  = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
 		$last_scan  = is_array( $scan_meta ) ? (string) ( $scan_meta['scanned_at'] ?? '' ) : '';
 		$last_scan_id = is_array( $scan_meta ) ? (string) ( $scan_meta['scan_id'] ?? '' ) : '';
 		$last_state = is_array( $scan_meta ) ? (string) ( $scan_meta['status'] ?? '' ) : '';
@@ -428,11 +428,11 @@ class WP_Cipher_Health_Score {
 		if ( '' === $last_scan ) {
 			$score   = 0;
 			$status  = 'fail';
-			$message = __( 'No malware scan has been run yet', 'wp-cipher' );
+			$message = __( 'No malware scan has been run yet', 'cipherwiz' );
 		} elseif ( 'failed' === $last_state ) {
 			$score   = 0;
 			$status  = 'fail';
-			$message = __( 'Last malware scan failed — run a new scan', 'wp-cipher' );
+			$message = __( 'Last malware scan failed — run a new scan', 'cipherwiz' );
 		} else {
 			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 			if ( '' !== $last_scan_id ) {
@@ -456,16 +456,16 @@ class WP_Cipher_Health_Score {
 			if ( $infected_count > 0 ) {
 				$score   = 5;
 				$status  = 'warning';
-				$message = __( 'Active threats detected — quarantine or remove them', 'wp-cipher' );
+				$message = __( 'Active threats detected — quarantine or remove them', 'cipherwiz' );
 			} else {
 				$score   = 10;
 				$status  = 'pass';
-				$message = __( 'No malware detected in last scan', 'wp-cipher' );
+				$message = __( 'No malware detected in last scan', 'cipherwiz' );
 			}
 		}
 
 		return array(
-			'name'       => __( 'Malware Scan', 'wp-cipher' ),
+			'name'       => __( 'Malware Scan', 'cipherwiz' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,

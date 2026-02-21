@@ -2,42 +2,42 @@
 /**
  * Login Protection module
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 /**
- * Class WP_Cipher_Login_Protection
+ * Class CipherWiz_Login_Protection
  *
  * Rate-limits login attempts per IP address. Once an IP exceeds the
  * configured threshold it is locked out for the configured duration.
- * All significant events are recorded via WP_Cipher_Logger.
+ * All significant events are recorded via CipherWiz_Logger.
  *
  * @since 1.0.0
  */
-class WP_Cipher_Login_Protection {
+class CipherWiz_Login_Protection {
 
 	/**
 	 * Transient key prefix for per-IP failed attempt counts.
 	 * IPs are stored as MD5 hashes so plain-text addresses never sit in the options table.
 	 */
-	const ATTEMPTS_KEY_PREFIX = 'wpcipher_lattempts_';
+	const ATTEMPTS_KEY_PREFIX = 'cipherwiz_lattempts_';
 
 	/**
 	 * Transient key prefix for locked-out IPs.
 	 */
-	const LOCKOUT_KEY_PREFIX = 'wpcipher_llockout_';
+	const LOCKOUT_KEY_PREFIX = 'cipherwiz_llockout_';
 
 	/**
 	 * Register all WordPress hooks.
@@ -72,19 +72,19 @@ class WP_Cipher_Login_Protection {
 			return $user;
 		}
 
-		$ip          = WP_Cipher_Logger::get_client_ip();
+		$ip          = CipherWiz_Logger::get_client_ip();
 		$lockout_key = self::LOCKOUT_KEY_PREFIX . md5( $ip );
 
 		if ( false !== get_transient( $lockout_key ) ) {
-			$settings         = get_option( 'wpcipher_settings', array() );
+			$settings         = get_option( 'cipherwiz_settings', array() );
 			$lockout_duration = (int) ( $settings['login_lockout_duration'] ?? 900 );
 			$minutes          = (int) ceil( $lockout_duration / 60 );
 
 			return new \WP_Error(
-				'wpcipher_lockout',
+				'cipherwiz_lockout',
 				sprintf(
 					/* translators: %d: lock duration in minutes */
-					__( 'Too many failed login attempts. Your IP has been temporarily blocked for %d minutes.', 'wp-cipher' ),
+					__( 'Too many failed login attempts. Your IP has been temporarily blocked for %d minutes.', 'cipherwiz' ),
 					$minutes
 				)
 			);
@@ -103,9 +103,9 @@ class WP_Cipher_Login_Protection {
 	 * @return void
 	 */
 	public function record_failed_attempt( string $username ): void {
-		$ip = WP_Cipher_Logger::get_client_ip();
+		$ip = CipherWiz_Logger::get_client_ip();
 
-		$settings         = get_option( 'wpcipher_settings', array() );
+		$settings         = get_option( 'cipherwiz_settings', array() );
 		$max_attempts     = (int) ( $settings['login_attempts_max'] ?? 5 );
 		$lockout_duration = (int) ( $settings['login_lockout_duration'] ?? 900 );
 
@@ -117,7 +117,7 @@ class WP_Cipher_Login_Protection {
 		++$attempts;
 		set_transient( $attempts_key, $attempts, HOUR_IN_SECONDS );
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'login_failed',
 			sprintf(
 				/* translators: 1: username, 2: attempt number, 3: max attempts */
@@ -145,7 +145,7 @@ class WP_Cipher_Login_Protection {
 				$lockout_duration
 			);
 
-			WP_Cipher_Logger::log(
+			CipherWiz_Logger::log(
 				'login_lockout',
 				sprintf(
 					/* translators: 1: IP address, 2: attempt count, 3: lockout duration in minutes */
@@ -170,12 +170,12 @@ class WP_Cipher_Login_Protection {
 	 * @return void
 	 */
 	public function clear_attempts_on_success( string $user_login ): void {
-		$ip           = WP_Cipher_Logger::get_client_ip();
+		$ip           = CipherWiz_Logger::get_client_ip();
 		$attempts_key = self::ATTEMPTS_KEY_PREFIX . md5( $ip );
 
 		delete_transient( $attempts_key );
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'login_success',
 			sprintf(
 				/* translators: %s: username */
@@ -221,7 +221,7 @@ class WP_Cipher_Login_Protection {
 		delete_transient( self::ATTEMPTS_KEY_PREFIX . md5( $ip ) );
 		delete_transient( self::LOCKOUT_KEY_PREFIX . md5( $ip ) );
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'login_unlocked',
 			sprintf( 'IP %s manually unlocked.', $ip ),
 			'info',

@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
-<ruleset name="WP Cipher Coding Standards">
-	<description>PHP CodeSniffer configuration for WP Cipher.</description>
+<ruleset name="CipherWiz Coding Standards">
+	<description>PHP CodeSniffer configuration for CipherWiz.</description>
 
 	<!-- Scan these files -->
 	<file>includes/</file>
-	<file>wp-cipher.php</file>
+	<file>cipherwiz.php</file>
 	<file>uninstall.php</file>
 
 	<!-- Exclude vendor -->
@@ -26,7 +26,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="wp-cipher" />
+				<element value="cipherwiz" />
 			</property>
 		</properties>
 	</rule>
@@ -35,8 +35,8 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="wpcipher" />
-				<element value="WP_Cipher" />
+				<element value="cipherwiz" />
+				<element value="CipherWiz" />
 			</property>
 		</properties>
 	</rule>
