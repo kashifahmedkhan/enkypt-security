@@ -14,7 +14,7 @@ import { useUserStore } from '@/stores/userStore';
 type NoticeType = 'success' | 'error';
 
 const NOTICE_STYLES: Record<NoticeType, string> = {
-	success: 'border-green-500/30 bg-green-500/10 text-green-300',
+	success: 'border-green-500/30 bg-green-500/10 text-green-400',
 	error: 'border-red-500/30 bg-red-500/10 text-red-300',
 };
 
@@ -514,14 +514,14 @@ export const HardeningCard: React.FC = () => {
 							</div>
 						</div>
 					) : (
-						<div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+						<div className="rounded-md border border-yellow-500/20 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-400">
 							Advanced hardening controls are available on Growth and Scale plans.
 						</div>
 					)}
 				</div>
 
 				{isEnabled && (
-					<div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+					<div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3 text-xs text-yellow-400">
 						<div className="flex items-start gap-2">
 							<AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
 							<p>

@@ -102,7 +102,13 @@ const PricingCard: React.FC<PricingCardProps> = ({
 	>
 		{isPopular && (
 			<div className="absolute -top-3 left-1/2 -translate-x-1/2">
-				<Badge variant="info" size="md">Most Popular</Badge>
+				<Badge
+					variant="info"
+					size="md"
+					className="bg-blue-600 text-white ring-blue-600/40 shadow-sm"
+				>
+					Most Popular
+				</Badge>
 			</div>
 		)}
 

@@ -266,6 +266,7 @@ export const Firewall: React.FC = () => {
 							variant="ghost"
 							size="sm"
 							onClick={fetchAll}
+							aria-label="Refresh WAF data"
 						>
 							<RefreshCw className="h-4 w-4" />
 						</Button>
@@ -501,6 +502,7 @@ export const Firewall: React.FC = () => {
 						onChange={(e) => setNewIp(e.target.value)}
 						onKeyDown={(e) => e.key === 'Enter' && handleAddIp()}
 						placeholder="Enter IP address (e.g. 192.168.1.1)"
+						aria-label={`Add IP to ${ipTab}`}
 						className="flex-1 px-3 py-2 rounded-lg bg-slate-700 border border-slate-600 text-white text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
 					/>
 					<Button
