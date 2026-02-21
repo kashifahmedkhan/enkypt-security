@@ -14,7 +14,7 @@ export default defineConfig({
 			},
 			output: {
 				format: 'iife',
-				name: 'WPCipherDashboard',
+				name: 'CipherWizDashboard',
 				banner: '/* phpcs:ignoreFile */',
 				entryFileNames: '[name].js',
 				chunkFileNames: 'chunks/[name]-[hash].js',

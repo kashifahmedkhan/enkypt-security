@@ -251,6 +251,9 @@ export interface CountryBlockingConfig {
 	blocked_countries: string[];
 	allowed_countries: string[];
 	has_database: boolean;
+	database_source?: 'uploads' | 'legacy' | 'missing';
+	database_path?: string;
+	expected_path?: string;
 	stats: {
 		total: number;
 		by_country: Record<string, number>;
@@ -372,7 +375,7 @@ export interface SettingsExportPayload {
 	settings: PluginSettings;
 }
 
-export interface WPCipherData {
+export interface CipherWizData {
 	restRoot: string;
 	apiUrl: string;
 	nonce: string;
@@ -399,6 +402,6 @@ export interface WPCipherData {
 
 declare global {
 	interface Window {
-		wpcipherData: WPCipherData;
+		cipherwizData: CipherWizData;
 	}
 }

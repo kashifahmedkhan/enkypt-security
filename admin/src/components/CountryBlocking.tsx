@@ -7,6 +7,7 @@ import {
 	Search,
 	X,
 	Database,
+	Upload,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +17,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import {
 	getCountryBlockingConfig,
 	updateCountryBlockingConfig,
+	uploadCountryBlockingDatabase,
 } from '@/api/client';
 import type { CountryBlockingConfig, Country } from '@/api/types';
 
@@ -28,6 +30,8 @@ export const CountryBlocking: React.FC = () => {
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<string | null>(null);
 	const [search, setSearch] = useState('');
+	const [selectedDbFile, setSelectedDbFile] = useState<File | null>(null);
+	const [uploadingDb, setUploadingDb] = useState(false);
 
 	// Local editable state
 	const [enabled, setEnabled] = useState(false);
@@ -64,22 +68,46 @@ export const CountryBlocking: React.FC = () => {
 		setError(null);
 		setSuccess(null);
 		try {
-			await updateCountryBlockingConfig({
+			const res = await updateCountryBlockingConfig({
 				enabled,
 				mode,
 				countries: selectedCodes,
 			});
-			// Sync mode-specific lists
-			const patch =
-				mode === 'block'
-					? { enabled, mode, blocked_countries: selectedCodes }
-					: { enabled, mode, allowed_countries: selectedCodes };
-			setConfig((prev) => (prev ? { ...prev, ...patch } : prev));
+			if (res.success) {
+				setConfig(res.data);
+			}
 			setSuccess('Country blocking settings saved.');
 		} catch (err: unknown) {
 			setError(err instanceof Error ? err.message : 'Failed to save.');
 		} finally {
 			setSaving(false);
+		}
+	};
+
+	const handleDatabaseUpload = async () => {
+		if (!selectedDbFile) {
+			return;
+		}
+
+		setUploadingDb(true);
+		setError(null);
+		setSuccess(null);
+
+		try {
+			const res = await uploadCountryBlockingDatabase(selectedDbFile);
+			if (res.success) {
+				setConfig(res.data);
+			}
+			setSelectedDbFile(null);
+			setSuccess('GeoIP database uploaded successfully.');
+		} catch (err: unknown) {
+			setError(
+				err instanceof Error
+					? err.message
+					: 'Failed to upload GeoIP database.',
+			);
+		} finally {
+			setUploadingDb(false);
 		}
 	};
 
@@ -127,6 +155,12 @@ export const CountryBlocking: React.FC = () => {
 	const selectedCountryNames = selectedCodes
 		.map((code) => allCountries.find((c) => c.code === code))
 		.filter(Boolean) as Country[];
+	const geoipUploadDirectory = (() => {
+		const expectedPath =
+			config?.expected_path ?? 'wp-content/uploads/cipherwiz/GeoLite2-Country.mmdb';
+		const lastSlash = expectedPath.lastIndexOf('/');
+		return lastSlash >= 0 ? expectedPath.slice(0, lastSlash + 1) : expectedPath;
+	})();
 
 	return (
 		<div className="space-y-6">
@@ -172,25 +206,58 @@ export const CountryBlocking: React.FC = () => {
 				{!config?.has_database && (
 					<div className="mt-4 flex items-start gap-3 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
 						<Database className="h-5 w-5 text-yellow-400 shrink-0 mt-0.5" />
-						<div>
-							<p className="text-sm text-yellow-300 font-medium">
+						<div className="w-full">
+							<p className="text-sm text-yellow-300 font-semibold">
 								GeoIP Database Not Found
 							</p>
-							<p className="text-xs text-slate-400 mt-0.5">
-								Download the free <strong>GeoLite2-Country.mmdb</strong> from{' '}
-								<a
-									href="https://www.maxmind.com/en/geolite2/signup"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="text-blue-500 underline hover:text-blue-400"
+							<div className="mt-1.5 space-y-1">
+								<p className="text-sm leading-5 text-slate-200">
+									Download the free{' '}
+									<strong className="font-semibold text-white">
+										GeoLite2-Country.mmdb
+									</strong>{' '}
+									from{' '}
+									<a
+										href="https://www.maxmind.com/en/geolite2/signup"
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-blue-500 underline hover:text-blue-400"
+									>
+										MaxMind (free account)
+									</a>
+									.
+								</p>
+								<p className="text-sm leading-5 text-slate-200">
+									You can upload it directly here, or place it at{' '}
+									<code className="rounded border border-slate-600 bg-slate-900/60 px-1.5 py-0.5 text-slate-200">
+										{geoipUploadDirectory}
+									</code>
+									.
+								</p>
+								<p className="text-sm leading-5 text-slate-200">
+									This uploads path is persistent across plugin updates.
+								</p>
+							</div>
+							<div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
+								<input
+									type="file"
+									accept=".mmdb"
+									onChange={(event) =>
+										setSelectedDbFile(event.target.files?.[0] ?? null)
+									}
+									className="w-full sm:max-w-sm text-xs text-slate-300 file:mr-3 file:rounded file:border-0 file:bg-slate-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-200 hover:file:bg-slate-600"
+								/>
+								<Button
+									variant="secondary"
+									size="sm"
+									onClick={handleDatabaseUpload}
+									isLoading={uploadingDb}
+									disabled={!selectedDbFile}
 								>
-									MaxMind (free account)
-								</a>{' '}
-								and place it at{' '}
-								<code className="bg-slate-700/40 px-1 rounded text-slate-300">
-									wp-content/plugins/wp-cipher/data/geoip/
-								</code>
-							</p>
+									<Upload className="h-4 w-4" />
+									Upload Database
+								</Button>
+							</div>
 						</div>
 					</div>
 				)}

@@ -77,13 +77,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
 	const { theme, toggleTheme } = useThemeStore();
 	const { displayName, licenseTier } = useUserStore();
-	const adminUrl = window.wpcipherData?.adminUrl ?? '';
-	const branding = window.wpcipherData?.branding;
-	const pluginName = branding?.pluginName || 'WP Cipher';
+	const adminUrl = window.cipherwizData?.adminUrl ?? '';
+	const branding = window.cipherwizData?.branding;
+	const pluginName = branding?.pluginName || 'CipherWiz';
 	const logoUrl = branding?.logoUrl || '';
 	const showMultisite =
-		window.wpcipherData?.isMultisite &&
-		window.wpcipherData?.isNetwork &&
+		window.cipherwizData?.isMultisite &&
+		window.cipherwizData?.isNetwork &&
 		licenseTier !== 'starter';
 
 	const navWithMultisite = showMultisite
@@ -116,7 +116,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 							</span>
 						</div>
 						<Badge variant="neutral" size="sm">
-							v{window.wpcipherData?.version ?? '1.0.0'}
+							v{window.cipherwizData?.version ?? '1.0.0'}
 						</Badge>
 					</div>
 

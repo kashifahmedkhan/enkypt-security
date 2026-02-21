@@ -1,4 +1,4 @@
-# WP Cipher — Phase 2 Backlog (Post-Week 14)
+# CipherWiz — Phase 2 Backlog (Post-Week 14)
 
 **Created:** February 20, 2026  
 **Scope:** Deferred architecture and agency-platform expansion items split from `docs/plan.md`.

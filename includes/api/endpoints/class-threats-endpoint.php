@@ -2,21 +2,21 @@
 /**
  * Threats REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Modules\WP_Cipher_Malware_Scanner;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Modules\CipherWiz_Malware_Scanner;
 
 /**
  * Class Threats_Endpoint
@@ -35,7 +35,7 @@ class Threats_Endpoint {
 	public function register_routes(): void {
 		// GET /threats — list threats.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/threats',
 			array(
 				'methods'             => 'GET',
@@ -61,7 +61,7 @@ class Threats_Endpoint {
 
 		// DELETE /threats/{id} — delete a threat record.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/threats/(?P<id>[\d]+)',
 			array(
 				'methods'             => 'DELETE',
@@ -72,7 +72,7 @@ class Threats_Endpoint {
 
 		// POST /threats/{id}/whitelist — whitelist a file.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/threats/(?P<id>[\d]+)/whitelist',
 			array(
 				'methods'             => 'POST',
@@ -89,7 +89,7 @@ class Threats_Endpoint {
 
 		// POST /quarantine — quarantine a file.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/quarantine',
 			array(
 				'methods'             => 'POST',
@@ -110,7 +110,7 @@ class Threats_Endpoint {
 
 		// POST /threats/clear-old — clear old/resolved threat rows.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/threats/clear-old',
 			array(
 				'methods'             => 'POST',
@@ -131,7 +131,7 @@ class Threats_Endpoint {
 		$offset = (int) $request->get_param( 'offset' );
 		$status = (string) $request->get_param( 'status' );
 
-		$result = WP_Cipher_Malware_Scanner::get_threats( $limit, $offset, $status );
+		$result = CipherWiz_Malware_Scanner::get_threats( $limit, $offset, $status );
 		$threats = array_map(
 			static function ( array $row ): array {
 				return array(
@@ -170,7 +170,7 @@ class Threats_Endpoint {
 		$file_path = $request->get_param( 'file_path' );
 		$threat_id = (int) $request->get_param( 'threat_id' );
 
-		$result = WP_Cipher_Malware_Scanner::quarantine_file( $file_path, $threat_id );
+		$result = CipherWiz_Malware_Scanner::quarantine_file( $file_path, $threat_id );
 
 		return rest_ensure_response(
 			array(
@@ -188,7 +188,7 @@ class Threats_Endpoint {
 	 */
 	public function delete_threat( \WP_REST_Request $request ): \WP_REST_Response {
 		$threat_id = (int) $request['id'];
-		$deleted   = WP_Cipher_Malware_Scanner::delete_threat( $threat_id );
+		$deleted   = CipherWiz_Malware_Scanner::delete_threat( $threat_id );
 
 		return rest_ensure_response(
 			array(
@@ -208,7 +208,7 @@ class Threats_Endpoint {
 		$threat_id = (int) $request['id'];
 		$file_path = (string) $request->get_param( 'file_path' );
 
-		$whitelisted = WP_Cipher_Malware_Scanner::whitelist_file( $file_path, $threat_id );
+		$whitelisted = CipherWiz_Malware_Scanner::whitelist_file( $file_path, $threat_id );
 
 		return rest_ensure_response(
 			array(
@@ -224,7 +224,7 @@ class Threats_Endpoint {
 	 * @return \WP_REST_Response Clear response.
 	 */
 	public function clear_old_threats(): \WP_REST_Response {
-		$deleted = WP_Cipher_Malware_Scanner::clear_old_threats();
+		$deleted = CipherWiz_Malware_Scanner::clear_old_threats();
 
 		return rest_ensure_response(
 			array(

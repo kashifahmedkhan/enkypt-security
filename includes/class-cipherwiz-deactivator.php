@@ -2,27 +2,27 @@
 /**
  * Plugin deactivation logic
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class WP_Cipher_Deactivator
+ * Class CipherWiz_Deactivator
  *
  * Handles plugin deactivation tasks including license deactivation
  * and scheduled event cleanup.
  *
  * @since 1.0.0
  */
-class WP_Cipher_Deactivator {
+class CipherWiz_Deactivator {
 
 	/**
 	 * Run deactivation tasks.
@@ -37,13 +37,13 @@ class WP_Cipher_Deactivator {
 	/**
 	 * Deactivate license via the License Manager.
 	 *
-	 * Uses WP_Cipher_License_Manager::deactivate() which handles the
+	 * Uses CipherWiz_License_Manager::deactivate() which handles the
 	 * LemonSqueezy API call and clears all stored license options.
 	 *
 	 * @return void
 	 */
 	private static function deactivate_license(): void {
-		$license_manager = new WP_Cipher_License_Manager();
+		$license_manager = new CipherWiz_License_Manager();
 		$license_manager->deactivate();
 	}
 
@@ -54,15 +54,15 @@ class WP_Cipher_Deactivator {
 	 */
 	private static function clear_scheduled_events(): void {
 		$events = array(
-			'wpcipher_malware_scan',
-			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::CRON_HOOK,
-			\WP_Cipher\Modules\WP_Cipher_Malware_Scanner::MULTISITE_RUNNER_HOOK,
-			'wpcipher_scheduled_malware_scan',
-			'wpcipher_file_integrity_check',
-			'wpcipher_vulnerability_scan',
-			'wpcipher_log_cleanup',
-			'wpcipher_generate_report',
-			\WP_Cipher\Modules\WP_Cipher_Reports::CRON_HOOK,
+			'cipherwiz_malware_scan',
+			\CipherWiz\Modules\CipherWiz_Malware_Scanner::CRON_HOOK,
+			\CipherWiz\Modules\CipherWiz_Malware_Scanner::MULTISITE_RUNNER_HOOK,
+			'cipherwiz_scheduled_malware_scan',
+			'cipherwiz_file_integrity_check',
+			'cipherwiz_vulnerability_scan',
+			'cipherwiz_log_cleanup',
+			'cipherwiz_generate_report',
+			\CipherWiz\Modules\CipherWiz_Reports::CRON_HOOK,
 		);
 
 		foreach ( $events as $event ) {

@@ -1,4 +1,4 @@
-# WP Cipher - Technical Requirements Document (TRD)
+# CipherWiz - Technical Requirements Document (TRD)
 ## WordPress Security Platform - Version 2.0
 
 **Document Type:** Technical Specification  
@@ -10,7 +10,7 @@
 
 ## Document Purpose
 
-This TRD is optimized for **Claude Code** (command-line coding agent) to build WP Cipher from scratch. Every section includes exact specifications, code examples, and implementation details.
+This TRD is optimized for **Claude Code** (command-line coding agent) to build CipherWiz from scratch. Every section includes exact specifications, code examples, and implementation details.
 
 ---
 
@@ -18,12 +18,12 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build W
 
 | Attribute | Value |
 |-----------|-------|
-| **Plugin Name** | WP Cipher |
-| **Slug** | `wp-cipher` |
-| **Text Domain** | `wp-cipher` |
-| **Namespace** | `WP_Cipher\` |
-| **Function Prefix** | `wpcipher_` |
-| **Database Prefix** | `wpcipher_security_` |
+| **Plugin Name** | CipherWiz |
+| **Slug** | `cipherwiz` |
+| **Text Domain** | `cipherwiz` |
+| **Namespace** | `CipherWiz\` |
+| **Function Prefix** | `cipherwiz_` |
+| **Database Prefix** | `cipherwiz_` |
 | **Min PHP Version** | 7.4 |
 | **Min WordPress Version** | 6.0 |
 | **License** | GPL v2 or later |
@@ -55,7 +55,7 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build W
 
 ### 1.1 Project Overview
 
-**WP Cipher** is a modern WordPress security platform targeting small-to-medium businesses and agencies. Built with React + TypeScript frontend and WordPress PHP backend.
+**CipherWiz** is a modern WordPress security platform targeting small-to-medium businesses and agencies. Built with React + TypeScript frontend and WordPress PHP backend.
 
 **Timeline:** 16 weeks (4 months) to production launch
 
@@ -91,7 +91,7 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build W
 3. **Dated UI:** Most plugins use WordPress admin styling
 4. **Limited Transparency:** Users don't understand what's protected
 
-**WP Cipher Solution:**
+**CipherWiz Solution:**
 - Visual security health score (A-F grade)
 - One-click scans
 - Modern dashboard
@@ -105,7 +105,7 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build W
 | **Sucuri** | $199 | CDN + WAF combo | Expensive, overkill for SMBs |
 | **Solid Security** | $99 | User-friendly | Limited features |
 | **All-In-One (Free)** | $0 | Completely free | Dated, no support |
-| **WP Cipher** | **$99** | **Modern UI, affordable, vulnerability scanner** | **New to market** |
+| **CipherWiz** | **$99** | **Modern UI, affordable, vulnerability scanner** | **New to market** |
 
 ### 2.3 Target User Personas
 
@@ -294,7 +294,7 @@ Plugin unlocks features
  */
 public function validate_license( $license_key ) {
     // Check cache first (24-hour TTL)
-    $cached = get_transient( 'wpcipher_license_' . md5( $license_key ) );
+    $cached = get_transient( 'cipherwiz_license_' . md5( $license_key ) );
     if ( false !== $cached ) {
         return $cached;
     }
@@ -317,7 +317,7 @@ public function validate_license( $license_key ) {
     if ( is_wp_error( $response ) ) {
         return new WP_Error(
             'api_error',
-            __( 'Could not connect to license server', 'wp-cipher' )
+            __( 'Could not connect to license server', 'cipherwiz' )
         );
     }
     
@@ -326,14 +326,14 @@ public function validate_license( $license_key ) {
     if ( ! isset( $data['valid'] ) || ! $data['valid'] ) {
         return new WP_Error(
             'invalid_license',
-            __( 'Invalid license key', 'wp-cipher' )
+            __( 'Invalid license key', 'cipherwiz' )
         );
     }
     
     if ( ! $data['activated'] ) {
         return new WP_Error(
             'not_activated',
-            __( 'License not activated for this site', 'wp-cipher' )
+            __( 'License not activated for this site', 'cipherwiz' )
         );
     }
     
@@ -347,7 +347,7 @@ public function validate_license( $license_key ) {
     
     // Cache for 24 hours
     set_transient(
-        'wpcipher_license_' . md5( $license_key ),
+        'cipherwiz_license_' . md5( $license_key ),
         $license_data,
         DAY_IN_SECONDS
     );
@@ -384,7 +384,7 @@ public function activate_license( $license_key ) {
                 'activation_limit',
                 __(
                     'License activation limit reached. Please deactivate another site first.',
-                    'wp-cipher'
+                    'cipherwiz'
                 )
             );
         }
@@ -394,16 +394,16 @@ public function activate_license( $license_key ) {
     
     if ( $data['activated'] ) {
         // Store license locally
-        update_option( 'wpcipher_license_key', $license_key );
-        update_option( 'wpcipher_license_tier', $data['meta']['tier'] );
+        update_option( 'cipherwiz_license_key', $license_key );
+        update_option( 'cipherwiz_license_tier', $data['meta']['tier'] );
         
         // Clear cache
-        delete_transient( 'wpcipher_license_' . md5( $license_key ) );
+        delete_transient( 'cipherwiz_license_' . md5( $license_key ) );
         
         return true;
     }
     
-    return new WP_Error( 'unknown_error', __( 'Activation failed', 'wp-cipher' ) );
+    return new WP_Error( 'unknown_error', __( 'Activation failed', 'cipherwiz' ) );
 }
 ```
 
@@ -413,10 +413,10 @@ public function activate_license( $license_key ) {
 /**
  * Deactivate license (runs on plugin deactivation)
  */
-register_deactivation_hook( __FILE__, 'wpcipher_deactivate_license' );
+register_deactivation_hook( __FILE__, 'cipherwiz_deactivate_license' );
 
-function wpcipher_deactivate_license() {
-    $license_key = get_option( 'wpcipher_license_key' );
+function cipherwiz_deactivate_license() {
+    $license_key = get_option( 'cipherwiz_license_key' );
     
     if ( empty( $license_key ) ) {
         return;
@@ -434,9 +434,9 @@ function wpcipher_deactivate_license() {
     );
     
     // Clear local data
-    delete_option( 'wpcipher_license_key' );
-    delete_option( 'wpcipher_license_tier' );
-    delete_transient( 'wpcipher_license_' . md5( $license_key ) );
+    delete_option( 'cipherwiz_license_key' );
+    delete_option( 'cipherwiz_license_tier' );
+    delete_transient( 'cipherwiz_license_' . md5( $license_key ) );
 }
 ```
 
@@ -450,7 +450,7 @@ function wpcipher_deactivate_license() {
  * @return bool True if available, false otherwise.
  */
 public function has_feature( $feature ) {
-    $license_key = get_option( 'wpcipher_license_key' );
+    $license_key = get_option( 'cipherwiz_license_key' );
     
     // Free tier features
     $free_features = array(
@@ -511,7 +511,7 @@ public function has_feature( $feature ) {
 
 **LemonSqueezy Configuration:**
 
-1. Go to LemonSqueezy Dashboard → Products → WP Cipher
+1. Go to LemonSqueezy Dashboard → Products → CipherWiz
 2. Set activation limits per tier:
    - Growth: 1 activation (OR 5 if multisite network)
    - Scale: 999 activations (effectively unlimited)
@@ -529,7 +529,7 @@ public function check_multisite_limit() {
         return true; // Single site, no limit
     }
     
-    $tier = get_option( 'wpcipher_license_tier' );
+    $tier = get_option( 'cipherwiz_license_tier' );
     $subsite_count = get_blog_count();
     
     $limits = array(
@@ -546,7 +546,7 @@ public function check_multisite_limit() {
                 /* translators: %1$d: current sites, %2$d: limit */
                 __(
                     'Your %1$s plan supports up to %2$d subsites. You have %3$d subsites. Please upgrade to Scale or select which %2$d sites to protect.',
-                    'wp-cipher'
+                    'cipherwiz'
                 ),
                 ucfirst( $tier ),
                 $limit,
@@ -592,7 +592,7 @@ public function check_multisite_limit() {
 
 ```php
 // All settings stored as array in wp_options
-$wpcipher_settings = array(
+$cipherwiz_settings = array(
     // General
     'plugin_version' => '2.0.0',
     'setup_complete' => false,
@@ -633,17 +633,17 @@ $wpcipher_settings = array(
     
     // White-Label (Scale tier only)
     'white_label_enabled' => false,
-    'white_label_plugin_name' => 'WP Cipher',
+    'white_label_plugin_name' => 'CipherWiz',
     'white_label_support_email' => '',
 );
 
-update_option( 'wpcipher_settings', $wpcipher_settings );
+update_option( 'cipherwiz_settings', $cipherwiz_settings );
 ```
 
 ### 6.2 Activity Logs Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}wpcipher_security_logs (
+CREATE TABLE {$wpdb->prefix}cipherwiz_logs (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     event_type VARCHAR(50) NOT NULL,
     user_id BIGINT(20) UNSIGNED DEFAULT 0,
@@ -680,7 +680,7 @@ CREATE TABLE {$wpdb->prefix}wpcipher_security_logs (
 ### 6.3 Malware Scan Results Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}wpcipher_security_scan_results (
+CREATE TABLE {$wpdb->prefix}cipherwiz_scan_results (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     scan_id VARCHAR(32) NOT NULL,
     file_path VARCHAR(500) NOT NULL,
@@ -704,7 +704,7 @@ CREATE TABLE {$wpdb->prefix}wpcipher_security_scan_results (
 ### 6.4 WAF Logs Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}wpcipher_security_waf_logs (
+CREATE TABLE {$wpdb->prefix}cipherwiz_waf_logs (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     ip_address VARCHAR(45) NOT NULL,
     attack_type VARCHAR(50) NOT NULL,
@@ -725,7 +725,7 @@ CREATE TABLE {$wpdb->prefix}wpcipher_security_waf_logs (
 ### 6.5 Two-Factor Authentication Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}wpcipher_security_2fa (
+CREATE TABLE {$wpdb->prefix}cipherwiz_2fa (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id BIGINT(20) UNSIGNED NOT NULL,
     secret_key VARCHAR(64) NOT NULL,
@@ -741,7 +741,7 @@ CREATE TABLE {$wpdb->prefix}wpcipher_security_2fa (
 ### 6.6 Vulnerability Scanner Results
 
 ```sql
-CREATE TABLE {$wpdb->prefix}wpcipher_security_vulnerabilities (
+CREATE TABLE {$wpdb->prefix}cipherwiz_vulnerabilities (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     plugin_slug VARCHAR(255),
     plugin_version VARCHAR(50),
@@ -766,8 +766,8 @@ CREATE TABLE {$wpdb->prefix}wpcipher_security_vulnerabilities (
 ## 7. File Structure
 
 ```
-wp-cipher/
-├── wp-cipher.php                          # Main plugin file
+cipherwiz/
+├── cipherwiz.php                          # Main plugin file
 ├── uninstall.php                          # Uninstall cleanup
 ├── README.md                              # Developer documentation
 ├── LICENSE.txt                            # GPL v2 license
@@ -785,27 +785,27 @@ wp-cipher/
 ├── postcss.config.js                      # PostCSS config
 │
 ├── includes/                              # PHP backend
-│   ├── class-wp-cipher-core.php          # Main plugin class
-│   ├── class-wp-cipher-activator.php     # Activation logic
-│   ├── class-wp-cipher-deactivator.php   # Deactivation logic
+│   ├── class-cipherwiz-core.php          # Main plugin class
+│   ├── class-cipherwiz-activator.php     # Activation logic
+│   ├── class-cipherwiz-deactivator.php   # Deactivation logic
 │   │
 │   ├── modules/                           # Feature modules
-│   │   ├── class-wp-cipher-malware-scanner.php
-│   │   ├── class-wp-cipher-waf.php
-│   │   ├── class-wp-cipher-vulnerability-scanner.php
-│   │   ├── class-wp-cipher-2fa.php
-│   │   ├── class-wp-cipher-country-blocker.php
-│   │   ├── class-wp-cipher-file-integrity.php
-│   │   ├── class-wp-cipher-auto-healing.php
-│   │   └── class-wp-cipher-login-protection.php
+│   │   ├── class-cipherwiz-malware-scanner.php
+│   │   ├── class-cipherwiz-waf.php
+│   │   ├── class-cipherwiz-vulnerability-scanner.php
+│   │   ├── class-cipherwiz-2fa.php
+│   │   ├── class-cipherwiz-country-blocker.php
+│   │   ├── class-cipherwiz-file-integrity.php
+│   │   ├── class-cipherwiz-auto-healing.php
+│   │   └── class-cipherwiz-login-protection.php
 │   │
 │   ├── admin/                             # Admin functionality
-│   │   ├── class-wp-cipher-admin.php
-│   │   ├── class-wp-cipher-settings.php
-│   │   └── class-wp-cipher-dashboard.php
+│   │   ├── class-cipherwiz-admin.php
+│   │   ├── class-cipherwiz-settings.php
+│   │   └── class-cipherwiz-dashboard.php
 │   │
 │   ├── api/                               # REST API
-│   │   ├── class-wp-cipher-api.php
+│   │   ├── class-cipherwiz-api.php
 │   │   └── endpoints/
 │   │       ├── class-scan-endpoint.php
 │   │       ├── class-threats-endpoint.php
@@ -814,13 +814,13 @@ wp-cipher/
 │   │       └── class-license-endpoint.php
 │   │
 │   ├── utils/                             # Utility classes
-│   │   ├── class-wp-cipher-logger.php
-│   │   ├── class-wp-cipher-file-handler.php
-│   │   ├── class-wp-cipher-crypto.php
-│   │   └── class-wp-cipher-validator.php
+│   │   ├── class-cipherwiz-logger.php
+│   │   ├── class-cipherwiz-file-handler.php
+│   │   ├── class-cipherwiz-crypto.php
+│   │   └── class-cipherwiz-validator.php
 │   │
 │   └── license/                           # License management
-│       └── class-wp-cipher-license-manager.php
+│       └── class-cipherwiz-license-manager.php
 │
 ├── admin/                                 # Admin assets
 │   ├── src/                               # React source (TypeScript)
@@ -902,9 +902,9 @@ wp-cipher/
 │   └── countries.json                     # Country list for blocking
 │
 ├── languages/                             # Translation files
-│   ├── wp-cipher.pot                      # Template
-│   ├── wp-cipher-en_US.po
-│   └── wp-cipher-en_US.mo
+│   ├── cipherwiz.pot                      # Template
+│   ├── cipherwiz-en_US.po
+│   └── cipherwiz-en_US.mo
 │
 └── tests/                                 # Test files
     ├── phpunit/                           # PHP unit tests
@@ -941,15 +941,15 @@ wp-cipher/
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 /**
  * Security Health Score Calculator
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_Health_Score {
+class CipherWiz_Health_Score {
     
     /**
      * Calculate security health score
@@ -1033,13 +1033,13 @@ class WP_Cipher_Health_Score {
         $is_current = version_compare( $wp_version, get_bloginfo( 'version' ), '>=' );
         
         return array(
-            'name'        => __( 'WordPress Version', 'wp-cipher' ),
+            'name'        => __( 'WordPress Version', 'cipherwiz' ),
             'score'       => $is_current ? 15 : 0,
             'max_score'   => 15,
             'status'      => $is_current ? 'pass' : 'fail',
             'message'     => $is_current 
-                ? __( 'WordPress is up to date', 'wp-cipher' )
-                : __( 'WordPress update available', 'wp-cipher' ),
+                ? __( 'WordPress is up to date', 'cipherwiz' )
+                : __( 'WordPress update available', 'cipherwiz' ),
             'action_url'  => admin_url( 'update-core.php' ),
         );
     }
@@ -1053,13 +1053,13 @@ class WP_Cipher_Health_Score {
         $is_ssl = is_ssl();
         
         return array(
-            'name'       => __( 'SSL Certificate', 'wp-cipher' ),
+            'name'       => __( 'SSL Certificate', 'cipherwiz' ),
             'score'      => $is_ssl ? 10 : 0,
             'max_score'  => 10,
             'status'     => $is_ssl ? 'pass' : 'fail',
             'message'    => $is_ssl
-                ? __( 'Site uses HTTPS', 'wp-cipher' )
-                : __( 'Site does not use HTTPS', 'wp-cipher' ),
+                ? __( 'Site uses HTTPS', 'cipherwiz' )
+                : __( 'Site does not use HTTPS', 'cipherwiz' ),
             'action_url' => null,
         );
     }
@@ -1181,15 +1181,15 @@ export const HealthScoreCard: React.FC<HealthScoreCardProps> = ({
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 /**
  * Malware Scanner
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_Malware_Scanner {
+class CipherWiz_Malware_Scanner {
     
     /**
      * Scan files for malware
@@ -1320,7 +1320,7 @@ class WP_Cipher_Malware_Scanner {
  * @return bool|WP_Error True on success, WP_Error on failure.
  */
 public function quarantine_file( string $file_path ) {
-    $quarantine_dir = WP_CONTENT_DIR . '/wpcipher-quarantine/';
+    $quarantine_dir = WP_CONTENT_DIR . '/cipherwiz-quarantine/';
     
     // Create quarantine directory if it doesn't exist
     if ( ! file_exists( $quarantine_dir ) ) {
@@ -1344,7 +1344,7 @@ public function quarantine_file( string $file_path ) {
         return true;
     }
     
-    return new WP_Error( 'quarantine_failed', __( 'Failed to quarantine file', 'wp-cipher' ) );
+    return new WP_Error( 'quarantine_failed', __( 'Failed to quarantine file', 'cipherwiz' ) );
 }
 ```
 
@@ -1398,15 +1398,15 @@ public function quarantine_file( string $file_path ) {
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 /**
  * Web Application Firewall
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_WAF {
+class CipherWiz_WAF {
     
     /**
      * Initialize WAF
@@ -1503,8 +1503,8 @@ class WP_Cipher_WAF {
         if ( $rule['action'] === 'block' ) {
             status_header( 403 );
             wp_die(
-                esc_html__( 'Access Forbidden', 'wp-cipher' ),
-                esc_html__( 'Security Alert', 'wp-cipher' ),
+                esc_html__( 'Access Forbidden', 'cipherwiz' ),
+                esc_html__( 'Security Alert', 'cipherwiz' ),
                 array( 'response' => 403 )
             );
         }
@@ -1521,7 +1521,7 @@ class WP_Cipher_WAF {
         global $wpdb;
         
         $wpdb->insert(
-            $wpdb->prefix . 'wpcipher_security_waf_logs',
+            $wpdb->prefix . 'cipherwiz_waf_logs',
             array(
                 'ip_address'    => $request_data['ip'],
                 'attack_type'   => $rule['id'],
@@ -1554,15 +1554,15 @@ class WP_Cipher_WAF {
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 /**
  * Vulnerability Scanner
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_Vulnerability_Scanner {
+class CipherWiz_Vulnerability_Scanner {
     
     /**
      * WPScan API endpoint
@@ -1612,7 +1612,7 @@ class WP_Cipher_Vulnerability_Scanner {
      */
     private function check_plugin_vulnerabilities( string $slug, string $version ): array {
         // Check cache first
-        $cache_key = 'wpcipher_vuln_' . md5( $slug . $version );
+        $cache_key = 'cipherwiz_vuln_' . md5( $slug . $version );
         $cached = get_transient( $cache_key );
         
         if ( false !== $cached ) {
@@ -1629,7 +1629,7 @@ class WP_Cipher_Vulnerability_Scanner {
             $this->api_url . 'plugins/' . $slug,
             array(
                 'headers' => array(
-                    'Authorization' => 'Token ' . get_option( 'wpcipher_wpscan_api_key', '' ),
+                    'Authorization' => 'Token ' . get_option( 'cipherwiz_wpscan_api_key', '' ),
                 ),
                 'timeout' => 10,
             )
@@ -1679,14 +1679,14 @@ class WP_Cipher_Vulnerability_Scanner {
      */
     private function check_api_rate_limit(): bool {
         $today = date( 'Y-m-d' );
-        $count_key = 'wpcipher_wpscan_count_' . $today;
+        $count_key = 'cipherwiz_wpscan_count_' . $today;
         $count = (int) get_transient( $count_key );
         
         // Free tier: 25 requests/day
         $limit = 25;
         
         if ( $count >= $limit ) {
-            error_log( 'WP Cipher: WPScan API rate limit reached for today' );
+            error_log( 'CipherWiz: WPScan API rate limit reached for today' );
             return false;
         }
         
@@ -1700,7 +1700,7 @@ class WP_Cipher_Vulnerability_Scanner {
      */
     private function increment_api_usage(): void {
         $today = date( 'Y-m-d' );
-        $count_key = 'wpcipher_wpscan_count_' . $today;
+        $count_key = 'cipherwiz_wpscan_count_' . $today;
         $count = (int) get_transient( $count_key );
         
         set_transient( $count_key, $count + 1, DAY_IN_SECONDS );
@@ -1722,17 +1722,17 @@ class WP_Cipher_Vulnerability_Scanner {
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 use OTPHP\TOTP;
 
 /**
  * Two-Factor Authentication
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_2FA {
+class CipherWiz_2FA {
     
     /**
      * Generate 2FA secret for user
@@ -1750,7 +1750,7 @@ class WP_Cipher_2FA {
         // Generate TOTP secret
         $totp = TOTP::create();
         $totp->setLabel( $user->user_email );
-        $totp->setIssuer( 'WP Cipher' );
+        $totp->setIssuer( 'CipherWiz' );
         
         $secret = $totp->getSecret();
         
@@ -1785,7 +1785,7 @@ class WP_Cipher_2FA {
         
         // Get user's secret
         $secret = $wpdb->get_var( $wpdb->prepare(
-            "SELECT secret_key FROM {$wpdb->prefix}wpcipher_security_2fa WHERE user_id = %d",
+            "SELECT secret_key FROM {$wpdb->prefix}cipherwiz_2fa WHERE user_id = %d",
             $user_id
         ) );
         
@@ -1799,7 +1799,7 @@ class WP_Cipher_2FA {
         if ( $totp->verify( $code, null, 2 ) ) { // Allow 2 time steps (±60 seconds)
             // Update last used timestamp
             $wpdb->update(
-                $wpdb->prefix . 'wpcipher_security_2fa',
+                $wpdb->prefix . 'cipherwiz_2fa',
                 array( 'last_used' => current_time( 'mysql' ) ),
                 array( 'user_id' => $user_id ),
                 array( '%s' ),
@@ -1833,7 +1833,7 @@ class WP_Cipher_2FA {
         global $wpdb;
         
         $backup_codes_json = $wpdb->get_var( $wpdb->prepare(
-            "SELECT recovery_codes FROM {$wpdb->prefix}wpcipher_security_2fa WHERE user_id = %d",
+            "SELECT recovery_codes FROM {$wpdb->prefix}cipherwiz_2fa WHERE user_id = %d",
             $user_id
         ) );
         
@@ -1849,7 +1849,7 @@ class WP_Cipher_2FA {
                 unset( $backup_codes[ $index ] );
                 
                 $wpdb->update(
-                    $wpdb->prefix . 'wpcipher_security_2fa',
+                    $wpdb->prefix . 'cipherwiz_2fa',
                     array( 'recovery_codes' => wp_json_encode( array_values( $backup_codes ) ) ),
                     array( 'user_id' => $user_id ),
                     array( '%s' ),
@@ -1883,10 +1883,10 @@ public function authenticate_2fa( $user, $username, $password ) {
         
         if ( $is_2fa_enabled ) {
             // Store user ID in session for 2FA verification page
-            set_transient( 'wpcipher_2fa_user_' . session_id(), $user->ID, 5 * MINUTE_IN_SECONDS );
+            set_transient( 'cipherwiz_2fa_user_' . session_id(), $user->ID, 5 * MINUTE_IN_SECONDS );
             
             // Redirect to 2FA verification page
-            wp_safe_redirect( admin_url( '?wpcipher_2fa=verify' ) );
+            wp_safe_redirect( admin_url( '?cipherwiz_2fa=verify' ) );
             exit;
         }
     }
@@ -2023,8 +2023,8 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-export class WPCipherAPI {
-  private basePath = '/wp-cipher/v1';
+export class CipherWizAPI {
+  private basePath = '/cipherwiz/v1';
   
   /**
    * Trigger security scan
@@ -2086,7 +2086,7 @@ export class WPCipherAPI {
   }
 }
 
-export const api = new WPCipherAPI();
+export const api = new CipherWizAPI();
 ```
 
 ### 9.4 Key React Components
@@ -2167,7 +2167,7 @@ export const SecurityScoreCard: React.FC = () => {
 
 ### 10.1 API Structure
 
-**Base URL:** `/wp-json/wp-cipher/v1/`
+**Base URL:** `/wp-json/cipherwiz/v1/`
 
 **Authentication:** WordPress nonce + capability checks
 
@@ -2176,7 +2176,7 @@ export const SecurityScoreCard: React.FC = () => {
 #### **10.2.1 Health Score**
 
 ```
-GET /wp-cipher/v1/health-score
+GET /cipherwiz/v1/health-score
 ```
 
 **Response:**
@@ -2202,7 +2202,7 @@ GET /wp-cipher/v1/health-score
 #### **10.2.2 Trigger Scan**
 
 ```
-POST /wp-cipher/v1/scan
+POST /cipherwiz/v1/scan
 ```
 
 **Request Body:**
@@ -2228,7 +2228,7 @@ POST /wp-cipher/v1/scan
 #### **10.2.3 Get Scan Progress**
 
 ```
-GET /wp-cipher/v1/scan/{scan_id}/progress
+GET /cipherwiz/v1/scan/{scan_id}/progress
 ```
 
 **Response:**
@@ -2248,7 +2248,7 @@ GET /wp-cipher/v1/scan/{scan_id}/progress
 #### **10.2.4 Get Threats**
 
 ```
-GET /wp-cipher/v1/threats?limit=50&offset=0
+GET /cipherwiz/v1/threats?limit=50&offset=0
 ```
 
 **Response:**
@@ -2277,7 +2277,7 @@ GET /wp-cipher/v1/threats?limit=50&offset=0
 #### **10.2.5 Quarantine File**
 
 ```
-POST /wp-cipher/v1/quarantine
+POST /cipherwiz/v1/quarantine
 ```
 
 **Request Body:**
@@ -2293,7 +2293,7 @@ POST /wp-cipher/v1/quarantine
   "success": true,
   "data": {
     "quarantined": true,
-    "quarantine_path": "/wp-content/wpcipher-quarantine/1708000000_malicious.php"
+    "quarantine_path": "/wp-content/cipherwiz-quarantine/1708000000_malicious.php"
   }
 }
 ```
@@ -2301,7 +2301,7 @@ POST /wp-cipher/v1/quarantine
 #### **10.2.6 Activate License**
 
 ```
-POST /wp-cipher/v1/license/activate
+POST /cipherwiz/v1/license/activate
 ```
 
 **Request Body:**
@@ -2330,15 +2330,15 @@ POST /wp-cipher/v1/license/activate
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\API;
+namespace CipherWiz\API;
 
 /**
  * REST API Handler
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_API {
+class CipherWiz_API {
     
     /**
      * Register REST API routes
@@ -2346,13 +2346,13 @@ class WP_Cipher_API {
      * @return void
      */
     public function register_routes(): void {
-        register_rest_route( 'wp-cipher/v1', '/health-score', array(
+        register_rest_route( 'cipherwiz/v1', '/health-score', array(
             'methods'             => 'GET',
             'callback'            => array( $this, 'get_health_score' ),
             'permission_callback' => array( $this, 'check_permissions' ),
         ) );
         
-        register_rest_route( 'wp-cipher/v1', '/scan', array(
+        register_rest_route( 'cipherwiz/v1', '/scan', array(
             'methods'             => 'POST',
             'callback'            => array( $this, 'trigger_scan' ),
             'permission_callback' => array( $this, 'check_permissions' ),
@@ -2364,7 +2364,7 @@ class WP_Cipher_API {
             ),
         ) );
         
-        register_rest_route( 'wp-cipher/v1', '/threats', array(
+        register_rest_route( 'cipherwiz/v1', '/threats', array(
             'methods'             => 'GET',
             'callback'            => array( $this, 'get_threats' ),
             'permission_callback' => array( $this, 'check_permissions' ),
@@ -2396,7 +2396,7 @@ class WP_Cipher_API {
      * @return WP_REST_Response
      */
     public function get_health_score(): \WP_REST_Response {
-        $health_score = new \WP_Cipher\Modules\WP_Cipher_Health_Score();
+        $health_score = new \CipherWiz\Modules\CipherWiz_Health_Score();
         $result = $health_score->calculate_score();
         
         return new \WP_REST_Response( array(
@@ -2466,7 +2466,7 @@ export default defineConfig({
 
 ```json
 {
-  "name": "wp-cipher/wp-cipher",
+  "name": "cipherwiz/cipherwiz",
   "type": "wordpress-plugin",
   "require": {
     "php": ">=7.4",
@@ -2480,7 +2480,7 @@ export default defineConfig({
   },
   "autoload": {
     "psr-4": {
-      "WP_Cipher\\": "includes/"
+      "CipherWiz\\": "includes/"
     }
   },
   "scripts": {
@@ -2503,7 +2503,7 @@ export default defineConfig({
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests;
+namespace CipherWiz\Tests;
 
 class Test_Malware_Scanner extends \WP_UnitTestCase {
     
@@ -2511,7 +2511,7 @@ class Test_Malware_Scanner extends \WP_UnitTestCase {
     
     public function setUp(): void {
         parent::setUp();
-        $this->scanner = new \WP_Cipher\Modules\WP_Cipher_Malware_Scanner();
+        $this->scanner = new \CipherWiz\Modules\CipherWiz_Malware_Scanner();
     }
     
     public function test_clean_file_passes_scan(): void {
@@ -2618,7 +2618,7 @@ npm run test
 
 **readme.txt:**
 ```
-=== WP Cipher ===
+=== CipherWiz ===
 Contributors: yourusername
 Tags: security, malware, firewall, 2fa, vulnerability
 Requires at least: 6.0
@@ -2632,7 +2632,7 @@ Advanced WordPress security platform with malware scanning, WAF, and vulnerabili
 
 == Description ==
 
-WP Cipher provides enterprise-grade security for small-to-medium WordPress sites.
+CipherWiz provides enterprise-grade security for small-to-medium WordPress sites.
 
 **Features:**
 * Security health score (A-F grading)
@@ -2647,9 +2647,9 @@ WP Cipher provides enterprise-grade security for small-to-medium WordPress sites
 
 == Installation ==
 
-1. Upload the plugin files to `/wp-content/plugins/wp-cipher/`
+1. Upload the plugin files to `/wp-content/plugins/cipherwiz/`
 2. Activate the plugin through the 'Plugins' screen
-3. Navigate to WP Cipher → Dashboard to configure
+3. Navigate to CipherWiz → Dashboard to configure
 
 == Frequently Asked Questions ==
 
@@ -2669,24 +2669,24 @@ Growth tier is for single sites (with multisite support up to 5 subsites). Scale
 * Vulnerability scanner (Growth/Scale)
 ```
 
-**Plugin Header (wp-cipher.php):**
+**Plugin Header (cipherwiz.php):**
 ```php
 <?php
 /**
- * Plugin Name: WP Cipher
- * Plugin URI: https://wpcipher.com
+ * Plugin Name: CipherWiz
+ * Plugin URI: https://cipherwiz.com
  * Description: Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
  * Version: 2.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Your Name
- * Author URI: https://wpcipher.com
+ * Author URI: https://cipherwiz.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: wp-cipher
+ * Text Domain: cipherwiz
  * Domain Path: /languages
  *
- * @package WP_Cipher
+ * @package CipherWiz
  */
 
 declare( strict_types=1 );
@@ -2718,8 +2718,8 @@ npm run lint
 # 5. Create release
 version="2.0.0"
 mkdir -p releases
-zip -r releases/wp-cipher-$version.zip \
-  wp-cipher.php \
+zip -r releases/cipherwiz-$version.zip \
+  cipherwiz.php \
   uninstall.php \
   readme.txt \
   LICENSE.txt \
@@ -2760,11 +2760,11 @@ zip -r releases/wp-cipher-$version.zip \
 **Allowed (one only):**
 ```php
 add_submenu_page(
-    'wp-cipher',
-    __( 'Upgrade to Growth', 'wp-cipher' ),
-    '<span style="color:#00d1b2">' . __( 'Upgrade', 'wp-cipher' ) . '</span>',
+    'cipherwiz',
+    __( 'Upgrade to Growth', 'cipherwiz' ),
+    '<span style="color:#00d1b2">' . __( 'Upgrade', 'cipherwiz' ) . '</span>',
     'manage_options',
-    'wp-cipher-upgrade',
+    'cipherwiz-upgrade',
     array( $this, 'render_upgrade_page' )
 );
 ```
@@ -2780,7 +2780,7 @@ add_submenu_page(
 
 **User consent:**
 ```
-By activating a license, you agree to periodic checks with wpcipher.com 
+By activating a license, you agree to periodic checks with cipherwiz.com 
 to verify your license status. This helps prevent unauthorized use.
 ```
 

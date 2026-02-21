@@ -2,25 +2,25 @@
 /**
  * Web Application Firewall (WAF) module
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- WAF analytics rely on direct aggregate queries.
 
 /**
- * Class WP_Cipher_WAF
+ * Class CipherWiz_WAF
  *
  * Inspects incoming HTTP requests against a rule set loaded from
  * data/waf-rules.json. Supports two operating modes:
@@ -33,17 +33,17 @@ use WP_Cipher\Utils\WP_Cipher_Logger;
  *
  * @since 1.0.0
  */
-class WP_Cipher_WAF {
+class CipherWiz_WAF {
 
 	/**
 	 * Option key for the IP whitelist.
 	 */
-	const WHITELIST_OPTION = 'wpcipher_waf_whitelist';
+	const WHITELIST_OPTION = 'cipherwiz_waf_whitelist';
 
 	/**
 	 * Option key for the IP blacklist.
 	 */
-	const BLACKLIST_OPTION = 'wpcipher_waf_blacklist';
+	const BLACKLIST_OPTION = 'cipherwiz_waf_blacklist';
 
 	/**
 	 * POST body keys excluded from inspection to avoid false-positives.
@@ -77,7 +77,7 @@ class WP_Cipher_WAF {
 	/**
 	 * Register the request inspection hook.
 	 *
-	 * Called by WP_Cipher_Core::load_modules(). Hooks into 'init' with the
+	 * Called by CipherWiz_Core::load_modules(). Hooks into 'init' with the
 	 * highest-possible priority so the WAF fires before any plugin or theme
 	 * code processes the request.
 	 *
@@ -97,7 +97,7 @@ class WP_Cipher_WAF {
 	 * @return void
 	 */
 	public function inspect_request(): void {
-		$settings = get_option( 'wpcipher_settings', array() );
+		$settings = get_option( 'cipherwiz_settings', array() );
 
 		if ( empty( $settings['waf_enabled'] ) ) {
 			return;
@@ -156,7 +156,7 @@ class WP_Cipher_WAF {
 
 		// In block mode (and when the rule action is 'block'), terminate the request.
 		if ( 'block' === $mode && ( $matched['action'] ?? 'block' ) === 'block' ) {
-			self::block_request( 'Request blocked by WP Cipher WAF.' );
+			self::block_request( 'Request blocked by CipherWiz WAF.' );
 		}
 	}
 
@@ -173,7 +173,7 @@ class WP_Cipher_WAF {
 	public static function get_logs( array $args ): array {
 		global $wpdb;
 
-		$table       = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
+		$table       = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
 		$limit       = max( 1, (int) ( $args['limit'] ?? 50 ) );
 		$offset      = max( 0, (int) ( $args['offset'] ?? 0 ) );
 		$attack_type = ! empty( $args['attack_type'] ) ? sanitize_text_field( (string) $args['attack_type'] ) : '';
@@ -242,8 +242,8 @@ class WP_Cipher_WAF {
 	public static function get_stats(): array {
 		global $wpdb;
 
-		$settings    = get_option( 'wpcipher_settings', array() );
-		$table       = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
+		$settings    = get_option( 'cipherwiz_settings', array() );
+		$table       = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
 		$week_ago    = gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) );
 		$month_ago   = gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) );
 		$today_start = gmdate( 'Y-m-d 00:00:00' );
@@ -329,7 +329,7 @@ class WP_Cipher_WAF {
 		$list[] = $ip;
 		update_option( $option, $list );
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'waf_ip_' . $list_type,
 			sprintf( 'IP %s added to WAF %s', $ip, $list_type ),
 			'info',
@@ -366,7 +366,7 @@ class WP_Cipher_WAF {
 
 		update_option( $option, $new_list );
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'waf_ip_removed',
 			sprintf( 'IP %s removed from WAF %s', $ip, $list_type ),
 			'info',
@@ -390,10 +390,10 @@ class WP_Cipher_WAF {
 			return false;
 		}
 
-		$settings             = get_option( 'wpcipher_settings', array() );
+		$settings             = get_option( 'cipherwiz_settings', array() );
 		$settings['waf_mode'] = $mode;
 
-		return (bool) update_option( 'wpcipher_settings', $settings );
+		return (bool) update_option( 'cipherwiz_settings', $settings );
 	}
 
 	/**
@@ -403,10 +403,10 @@ class WP_Cipher_WAF {
 	 * @return bool True on success.
 	 */
 	public static function set_enabled( bool $enabled ): bool {
-		$settings                = get_option( 'wpcipher_settings', array() );
+		$settings                = get_option( 'cipherwiz_settings', array() );
 		$settings['waf_enabled'] = $enabled;
 
-		return (bool) update_option( 'wpcipher_settings', $settings );
+		return (bool) update_option( 'cipherwiz_settings', $settings );
 	}
 
 	// -------------------------------------------------------------------------
@@ -499,7 +499,7 @@ class WP_Cipher_WAF {
 			return self::$rules_cache;
 		}
 
-		$json_path = WPCIPHER_PLUGIN_DIR . 'data/waf-rules.json';
+		$json_path = CIPHERWIZ_PLUGIN_DIR . 'data/waf-rules.json';
 
 		if ( ! file_exists( $json_path ) ) {
 			self::$rules_cache = array();
@@ -526,7 +526,7 @@ class WP_Cipher_WAF {
 		global $wpdb;
 
 		$wpdb->insert(
-			$wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs',
+			$wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs',
 			array(
 				'ip_address'     => $data['ip_address'] ?? '',
 				'attack_type'    => $data['attack_type'] ?? 'unknown',

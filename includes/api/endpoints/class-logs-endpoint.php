@@ -2,21 +2,21 @@
 /**
  * Logs REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 /**
  * Class Logs_Endpoint
@@ -34,7 +34,7 @@ class Logs_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/logs',
 			array(
 				'methods'             => 'GET',
@@ -80,7 +80,7 @@ class Logs_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/logs/clear',
 			array(
 				'methods'             => 'DELETE',
@@ -97,7 +97,7 @@ class Logs_Endpoint {
 	 * @return \WP_REST_Response Logs response.
 	 */
 	public function get_logs( \WP_REST_Request $request ): \WP_REST_Response {
-		$result = WP_Cipher_Logger::get_logs(
+		$result = CipherWiz_Logger::get_logs(
 			array(
 				'limit'      => (int) $request->get_param( 'limit' ),
 				'offset'     => (int) $request->get_param( 'offset' ),
@@ -128,19 +128,19 @@ class Logs_Endpoint {
 	 * @return \WP_REST_Response Clear response.
 	 */
 	public function clear_logs(): \WP_REST_Response {
-		$cleared = WP_Cipher_Logger::clear_logs();
+		$cleared = CipherWiz_Logger::clear_logs();
 
 		if ( ! $cleared ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Failed to clear logs.', 'wp-cipher' ),
+					'message' => __( 'Failed to clear logs.', 'cipherwiz' ),
 				),
 				500
 			);
 		}
 
-		WP_Cipher_Logger::log(
+		CipherWiz_Logger::log(
 			'logs_cleared',
 			'Activity logs manually cleared by admin.',
 			'info'

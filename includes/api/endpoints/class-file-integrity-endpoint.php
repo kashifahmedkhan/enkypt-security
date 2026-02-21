@@ -2,21 +2,21 @@
 /**
  * File Integrity REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Modules\WP_Cipher_File_Integrity;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Modules\CipherWiz_File_Integrity;
 
 /**
  * Class File_Integrity_Endpoint
@@ -24,9 +24,9 @@ use WP_Cipher\Modules\WP_Cipher_File_Integrity;
  * Exposes file integrity status, baseline management, and manual checks.
  *
  * Routes:
- *   GET  /wp-cipher/v1/file-integrity            — get stored status
- *   POST /wp-cipher/v1/file-integrity/baseline   — set/reset baseline
- *   POST /wp-cipher/v1/file-integrity/check      — run a manual check
+ *   GET  /cipherwiz/v1/file-integrity            — get stored status
+ *   POST /cipherwiz/v1/file-integrity/baseline   — set/reset baseline
+ *   POST /cipherwiz/v1/file-integrity/check      — run a manual check
  *
  * @since 1.0.0
  */
@@ -35,15 +35,15 @@ class File_Integrity_Endpoint {
 	/**
 	 * File integrity module instance.
 	 *
-	 * @var WP_Cipher_File_Integrity
+	 * @var CipherWiz_File_Integrity
 	 */
-	private WP_Cipher_File_Integrity $module;
+	private CipherWiz_File_Integrity $module;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->module = new WP_Cipher_File_Integrity();
+		$this->module = new CipherWiz_File_Integrity();
 	}
 
 	/**
@@ -53,7 +53,7 @@ class File_Integrity_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/file-integrity',
 			array(
 				'methods'             => 'GET',
@@ -63,7 +63,7 @@ class File_Integrity_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/file-integrity/baseline',
 			array(
 				'methods'             => 'POST',
@@ -73,7 +73,7 @@ class File_Integrity_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/file-integrity/check',
 			array(
 				'methods'             => 'POST',

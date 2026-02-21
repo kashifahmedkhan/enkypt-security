@@ -3,26 +3,26 @@
  * License API Endpoint
  *
  * Handles REST routes for license management.
- * Delegates all logic to WP_Cipher_License_Manager.
+ * Delegates all logic to CipherWiz_License_Manager.
  *
  * Routes:
- * - POST /wp-cipher/v1/license/activate
- * - POST /wp-cipher/v1/license/deactivate
- * - GET  /wp-cipher/v1/license/status
+ * - POST /cipherwiz/v1/license/activate
+ * - POST /cipherwiz/v1/license/deactivate
+ * - GET  /cipherwiz/v1/license/status
  *
- * @package WP_Cipher
+ * @package CipherWiz
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\WP_Cipher_License_Manager;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\CipherWiz_License_Manager;
 
 /**
  * Class License_Endpoint
@@ -32,15 +32,15 @@ class License_Endpoint {
 	/**
 	 * License manager instance.
 	 *
-	 * @var WP_Cipher_License_Manager
+	 * @var CipherWiz_License_Manager
 	 */
-	private WP_Cipher_License_Manager $license_manager;
+	private CipherWiz_License_Manager $license_manager;
 
 	/**
 	 * Constructor — initialises the license manager.
 	 */
 	public function __construct() {
-		$this->license_manager = new WP_Cipher_License_Manager();
+		$this->license_manager = new CipherWiz_License_Manager();
 	}
 
 	/**
@@ -48,7 +48,7 @@ class License_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/license/activate',
 			array(
 				'methods'             => 'POST',
@@ -65,7 +65,7 @@ class License_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/license/deactivate',
 			array(
 				'methods'             => 'POST',
@@ -75,7 +75,7 @@ class License_Endpoint {
 		);
 
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/license/status',
 			array(
 				'methods'             => 'GET',

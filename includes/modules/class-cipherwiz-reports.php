@@ -2,48 +2,48 @@
 /**
  * Security Reports module
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Utils\WP_Cipher_Logger;
+use CipherWiz\Utils\CipherWiz_Logger;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Module requires aggregate/security reporting queries.
 
 /**
- * Class WP_Cipher_Reports
+ * Class CipherWiz_Reports
  *
  * Generates security reports aggregating data from all active modules:
  * health score, malware scan results, WAF events, vulnerabilities,
  * and recent activity logs.
  *
- * Reports are stored as JSON in the `wpcipher_latest_report` option and
- * the last 10 reports are kept in `wpcipher_report_history`.
+ * Reports are stored as JSON in the `cipherwiz_latest_report` option and
+ * the last 10 reports are kept in `cipherwiz_report_history`.
  *
  * Supports scheduled delivery via wp_cron (daily / weekly).
  *
  * @since 1.0.0
  */
-class WP_Cipher_Reports {
+class CipherWiz_Reports {
 
 	/**
 	 * Option key for the latest report.
 	 */
-	const LATEST_REPORT_OPTION = 'wpcipher_latest_report';
+	const LATEST_REPORT_OPTION = 'cipherwiz_latest_report';
 
 	/**
 	 * Option key for report history (last 10).
 	 */
-	const HISTORY_OPTION = 'wpcipher_report_history';
+	const HISTORY_OPTION = 'cipherwiz_report_history';
 
 	/**
 	 * Maximum reports to keep in history.
@@ -53,7 +53,7 @@ class WP_Cipher_Reports {
 	/**
 	 * Cron hook name for scheduled reports.
 	 */
-	const CRON_HOOK = 'wpcipher_send_scheduled_report';
+	const CRON_HOOK = 'cipherwiz_send_scheduled_report';
 
 	// -------------------------------------------------------------------------
 	// Hooks
@@ -62,7 +62,7 @@ class WP_Cipher_Reports {
 	/**
 	 * Register cron hook callback.
 	 *
-	 * Called from WP_Cipher_Core::init().
+	 * Called from CipherWiz_Core::init().
 	 *
 	 * @return void
 	 */
@@ -120,7 +120,7 @@ class WP_Cipher_Reports {
 		$history = array_slice( $history, 0, self::MAX_HISTORY );
 		update_option( self::HISTORY_OPTION, $history, false );
 
-		WP_Cipher_Logger::log( 'report_generated', 'Security report generated', 'info' );
+		CipherWiz_Logger::log( 'report_generated', 'Security report generated', 'info' );
 
 		return $report;
 	}
@@ -166,7 +166,7 @@ class WP_Cipher_Reports {
 		$line_specs   = array();
 		$line_specs[] = array(
 			'style' => 'title',
-			'text'  => 'WP Cipher Security Report',
+			'text'  => 'CipherWiz Report',
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
@@ -396,7 +396,7 @@ class WP_Cipher_Reports {
 	 * @return bool True if the email was sent.
 	 */
 	public static function send_email( array $report ): bool {
-		$settings = get_option( 'wpcipher_settings', array() );
+		$settings = get_option( 'cipherwiz_settings', array() );
 		$to       = ! empty( $settings['reports_email'] )
 			? $settings['reports_email']
 			: get_option( 'admin_email' );
@@ -416,13 +416,13 @@ class WP_Cipher_Reports {
 
 		$headers = array(
 			'Content-Type: text/html; charset=UTF-8',
-			sprintf( 'From: WP Cipher <%s>', get_option( 'admin_email' ) ),
+			sprintf( 'From: CipherWiz <%s>', get_option( 'admin_email' ) ),
 		);
 
 		$sent = wp_mail( $to, $subject, $body, $headers );
 
 		if ( $sent ) {
-			WP_Cipher_Logger::log( 'report_emailed', "Security report emailed to {$to}", 'info' );
+			CipherWiz_Logger::log( 'report_emailed', "Security report emailed to {$to}", 'info' );
 		}
 
 		return $sent;
@@ -439,7 +439,7 @@ class WP_Cipher_Reports {
 	 */
 	private static function collect_health(): array {
 		try {
-			$health = new WP_Cipher_Health_Score();
+			$health = new CipherWiz_Health_Score();
 			$result = $health->calculate_score();
 			return array(
 				'score'  => $result['score'] ?? 0,
@@ -471,7 +471,7 @@ class WP_Cipher_Reports {
 	 * @return array<string, mixed> Malware summary.
 	 */
 	private static function collect_malware( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'scan_results';
+		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$total_active    = (int) $wpdb->get_var(
@@ -515,7 +515,7 @@ class WP_Cipher_Reports {
 	 * @return array<string, mixed> WAF summary.
 	 */
 	private static function collect_waf( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'waf_logs';
+		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
 		$now   = current_time( 'mysql' );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
@@ -566,7 +566,7 @@ class WP_Cipher_Reports {
 	 * @return array<string, mixed> Vulnerability summary.
 	 */
 	private static function collect_vulnerabilities( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'vulnerabilities';
+		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'vulnerabilities';
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$total_open = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s', 'open' ) );
 		$critical   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s AND severity = %s', 'open', 'critical' ) );
@@ -595,7 +595,7 @@ class WP_Cipher_Reports {
 	 * @return array<int, array<string, mixed>> Recent log entries.
 	 */
 	private static function collect_activity( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . WPCIPHER_DB_PREFIX . 'logs';
+		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs';
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$rows = $wpdb->get_results(
 			'SELECT event_type, ip_address, description, severity, created_at FROM ' . $table . ' ORDER BY created_at DESC LIMIT 20',
@@ -642,7 +642,7 @@ class WP_Cipher_Reports {
 
   <!-- Header -->
   <tr><td style="background:#1d4ed8;padding:24px 32px;">
-    <h1 style="margin:0;color:#fff;font-size:20px;">WP Cipher — Security Report</h1>
+    <h1 style="margin:0;color:#fff;font-size:20px;">CipherWiz Report</h1>
     <p style="margin:4px 0 0;color:#bfdbfe;font-size:13px;"><?php echo esc_html( $site ); ?> &bull; <?php echo esc_html( $date ); ?></p>
   </td></tr>
 
@@ -694,7 +694,7 @@ class WP_Cipher_Reports {
   <!-- Footer -->
   <tr><td style="padding:16px 32px;">
     <p style="margin:0;font-size:12px;color:#475569;text-align:center;">
-      Generated by <strong style="color:#94a3b8;">WP Cipher</strong> for <a href="<?php echo esc_url( $url ); ?>" style="color:#60a5fa;"><?php echo esc_html( $url ); ?></a>
+      Generated by <strong style="color:#94a3b8;">CipherWiz</strong> for <a href="<?php echo esc_url( $url ); ?>" style="color:#60a5fa;"><?php echo esc_html( $url ); ?></a>
     </p>
   </td></tr>
 

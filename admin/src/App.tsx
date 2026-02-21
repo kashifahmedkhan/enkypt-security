@@ -25,7 +25,7 @@ export const App: React.FC = () => {
 	const setTheme = useThemeStore((state) => state.setTheme);
 
 	useEffect(() => {
-		const data = window.wpcipherData;
+		const data = window.cipherwizData;
 		if (data) {
 			setUser({
 				id: data.user.id,
@@ -40,7 +40,7 @@ export const App: React.FC = () => {
 		setTheme(useThemeStore.getState().theme);
 	}, [setUser, setLicenseTier, setTheme]);
 
-	const currentPage = window.wpcipherData?.currentPage ?? ROUTES.DASHBOARD;
+	const currentPage = window.cipherwizData?.currentPage ?? ROUTES.DASHBOARD;
 	const PageComponent = pageComponents[currentPage] ?? Dashboard;
 
 	return (

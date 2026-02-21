@@ -20,7 +20,7 @@ const ACTION_LABELS: Record<ThreatAlertProps['action'], string> = {
 
 const ACTION_DESCRIPTIONS: Record<ThreatAlertProps['action'], string> = {
 	quarantine:
-		'This will move the file to the wpcipher-quarantine directory and block web access to it. The file will be removed from your active WordPress installation.',
+		'This will move the file to the cipherwiz-quarantine directory and block web access to it. The file will be removed from your active WordPress installation.',
 	delete:
 		'This will permanently delete the threat record and the quarantined file (if present) from disk. This action cannot be undone.',
 	whitelist:

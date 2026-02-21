@@ -1,11 +1,11 @@
 <?php
 /**
- * Uninstall WP Cipher
+ * Uninstall CipherWiz
  *
  * Fired when the plugin is deleted (uninstalled).
  * Removes all database tables, options, and transients.
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since   1.0.0
  */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-$prefix = $wpdb->prefix . 'wpcipher_security_';
+$prefix = $wpdb->prefix . 'cipherwiz_';
 
 // Drop all plugin tables.
 $tables = array(
@@ -37,11 +37,11 @@ foreach ( $tables as $table ) {
 
 // Delete all plugin options.
 $options = array(
-	'wpcipher_settings',
-	'wpcipher_version',
-	'wpcipher_first_installed',
-	'wpcipher_license_key',
-	'wpcipher_license_tier',
+	'cipherwiz_settings',
+	'cipherwiz_version',
+	'cipherwiz_first_installed',
+	'cipherwiz_license_key',
+	'cipherwiz_license_tier',
 );
 
 foreach ( $options as $option ) {
@@ -50,11 +50,11 @@ foreach ( $options as $option ) {
 
 // Delete all plugin transients.
 $wpdb->query(
-	"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%\_transient\_wpcipher\_%' OR option_name LIKE '%\_transient\_timeout\_wpcipher\_%'"
+	"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%\_transient\_cipherwiz\_%' OR option_name LIKE '%\_transient\_timeout\_cipherwiz\_%'"
 );
 
 // Remove quarantine directory.
-$quarantine_dir = WP_CONTENT_DIR . '/wpcipher-quarantine/';
+$quarantine_dir = WP_CONTENT_DIR . '/cipherwiz-quarantine/';
 if ( is_dir( $quarantine_dir ) ) {
 	$files = glob( $quarantine_dir . '*' );
 	if ( is_array( $files ) ) {

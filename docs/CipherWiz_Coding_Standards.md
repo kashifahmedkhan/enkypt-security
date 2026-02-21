@@ -1,8 +1,8 @@
-# WP Cipher - Coding Standards & Development Guidelines
+# CipherWiz - Coding Standards & Development Guidelines
 
 **Version:** 1.0  
 **Last Updated:** February 14, 2026  
-**Purpose:** Comprehensive coding standards for WP Cipher development team and Claude Code  
+**Purpose:** Comprehensive coding standards for CipherWiz development team and Claude Code  
 **Scope:** All PHP, JavaScript, CSS, and documentation
 
 ---
@@ -72,12 +72,12 @@
 /**
  * File description
  *
- * @package WP_Cipher
+ * @package CipherWiz
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 // Rest of code...
 ```
@@ -94,13 +94,13 @@ namespace WP_Cipher\Modules;
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
-function wpcipher_scan_files( array $files, bool $deep_scan = false ): array {
+function cipherwiz_scan_files( array $files, bool $deep_scan = false ): array {
     $results = array();
     
     if ( empty( $files ) ) {
-        return new WP_Error( 'no_files', __( 'No files to scan', 'wp-cipher' ) );
+        return new WP_Error( 'no_files', __( 'No files to scan', 'cipherwiz' ) );
     }
     
     foreach ( $files as $file ) {
@@ -127,36 +127,36 @@ function ScanFiles($dir) {  // Wrong naming, wrong brace style, no types
 /**
  * Malware Scanner Module
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 2.0.0
  */
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
-use WP_Cipher\Core\License_Manager;
-use WP_Cipher\Utils\File_Handler;
+use CipherWiz\Core\License_Manager;
+use CipherWiz\Utils\File_Handler;
 
 /**
- * Class WP_Cipher_Malware_Scanner
+ * Class CipherWiz_Malware_Scanner
  *
  * Scans files for malicious code patterns.
  *
  * @since 2.0.0
  */
-class WP_Cipher_Malware_Scanner {
+class CipherWiz_Malware_Scanner {
     
     /**
      * Scanner instance
      *
-     * @var WP_Cipher_Malware_Scanner
+     * @var CipherWiz_Malware_Scanner
      */
     private static $instance = null;
     
     /**
      * Get singleton instance
      *
-     * @return WP_Cipher_Malware_Scanner
+     * @return CipherWiz_Malware_Scanner
      */
     public static function get_instance() {
         if ( null === self::$instance ) {
@@ -179,12 +179,12 @@ class WP_Cipher_Malware_Scanner {
 **Prefixes (CRITICAL):**
 ```php
 // ✅ CORRECT - All functions prefixed
-function wpcipher_security_scan_file( $file_path ) {}
-function wpcipher_security_get_threat_level( $scan_result ) {}
-function wpcipher_security_quarantine_file( $file_path ) {}
+function cipherwiz_scan_file( $file_path ) {}
+function cipherwiz_get_threat_level( $scan_result ) {}
+function cipherwiz_quarantine_file( $file_path ) {}
 
 // Class methods don't need prefix (namespace protects them)
-class WP_Cipher_Scanner {
+class CipherWiz_Scanner {
     public function scan_file( $path ) {}  // OK - in namespaced class
     private function detect_patterns() {} // OK - private method
 }
@@ -199,14 +199,14 @@ function get_threats() {}       // Too generic
 **Input Sanitization (ALWAYS):**
 ```php
 // ✅ CORRECT
-$user_input = sanitize_text_field( $_POST['wpcipher_setting'] );
-$email = sanitize_email( $_POST['wpcipher_email'] );
-$url = esc_url_raw( $_POST['wpcipher_url'] );
-$int = absint( $_POST['wpcipher_count'] );
-$array = array_map( 'sanitize_text_field', $_POST['wpcipher_items'] );
+$user_input = sanitize_text_field( $_POST['cipherwiz_setting'] );
+$email = sanitize_email( $_POST['cipherwiz_email'] );
+$url = esc_url_raw( $_POST['cipherwiz_url'] );
+$int = absint( $_POST['cipherwiz_count'] );
+$array = array_map( 'sanitize_text_field', $_POST['cipherwiz_items'] );
 
 // ❌ WRONG - Direct usage
-$setting = $_POST['wpcipher_setting'];  // NEVER DO THIS
+$setting = $_POST['cipherwiz_setting'];  // NEVER DO THIS
 ```
 
 **Output Escaping (ALWAYS):**
@@ -225,17 +225,17 @@ echo "<a href='$url'>Link</a>";  // XSS vulnerability
 **Nonce Verification (ALWAYS):**
 ```php
 // ✅ CORRECT - Form submission
-if ( ! isset( $_POST['wpcipher_nonce'] ) || 
-     ! wp_verify_nonce( $_POST['wpcipher_nonce'], 'wpcipher_save_settings' ) ) {
-    wp_die( __( 'Security check failed', 'wp-cipher' ) );
+if ( ! isset( $_POST['cipherwiz_nonce'] ) || 
+     ! wp_verify_nonce( $_POST['cipherwiz_nonce'], 'cipherwiz_save_settings' ) ) {
+    wp_die( __( 'Security check failed', 'cipherwiz' ) );
 }
 
 // ✅ CORRECT - AJAX request
-check_ajax_referer( 'wpcipher_scan_action', 'security' );
+check_ajax_referer( 'cipherwiz_scan_action', 'security' );
 
 // ❌ WRONG - No verification
-if ( isset( $_POST['wpcipher_setting'] ) ) {
-    update_option( 'wpcipher_setting', $_POST['wpcipher_setting'] );
+if ( isset( $_POST['cipherwiz_setting'] ) ) {
+    update_option( 'cipherwiz_setting', $_POST['cipherwiz_setting'] );
 }
 ```
 
@@ -243,18 +243,18 @@ if ( isset( $_POST['wpcipher_setting'] ) ) {
 ```php
 // ✅ CORRECT
 if ( ! current_user_can( 'manage_options' ) ) {
-    wp_die( __( 'Insufficient permissions', 'wp-cipher' ) );
+    wp_die( __( 'Insufficient permissions', 'cipherwiz' ) );
 }
 
 // Custom capability
-if ( ! current_user_can( 'wpcipher_manage_security' ) ) {
-    return new WP_Error( 'forbidden', __( 'Access denied', 'wp-cipher' ) );
+if ( ! current_user_can( 'cipherwiz_manage_security' ) ) {
+    return new WP_Error( 'forbidden', __( 'Access denied', 'cipherwiz' ) );
 }
 
 // ❌ WRONG - No capability check
-function wpcipher_delete_all_logs() {
+function cipherwiz_delete_all_logs() {
     global $wpdb;
-    $wpdb->query( "DELETE FROM {$wpdb->prefix}wpcipher_logs" );
+    $wpdb->query( "DELETE FROM {$wpdb->prefix}cipherwiz_logs" );
 }
 ```
 
@@ -264,7 +264,7 @@ function wpcipher_delete_all_logs() {
 global $wpdb;
 $results = $wpdb->get_results(
     $wpdb->prepare(
-        "SELECT * FROM {$wpdb->prefix}wpcipher_logs 
+        "SELECT * FROM {$wpdb->prefix}cipherwiz_logs 
          WHERE ip_address = %s 
          AND created_at > %s 
          ORDER BY id DESC 
@@ -277,7 +277,7 @@ $results = $wpdb->get_results(
 
 // ❌ WRONG - SQL injection vulnerability
 $results = $wpdb->get_results(
-    "SELECT * FROM {$wpdb->prefix}wpcipher_logs WHERE ip_address = '$ip_address'"
+    "SELECT * FROM {$wpdb->prefix}cipherwiz_logs WHERE ip_address = '$ip_address'"
 );
 ```
 
@@ -286,13 +286,13 @@ $results = $wpdb->get_results(
 **Use WP_Error consistently:**
 ```php
 // ✅ CORRECT
-function wpcipher_security_scan_file( $file_path ) {
+function cipherwiz_scan_file( $file_path ) {
     if ( ! file_exists( $file_path ) ) {
         return new WP_Error(
             'file_not_found',
             sprintf(
                 /* translators: %s: file path */
-                __( 'File not found: %s', 'wp-cipher' ),
+                __( 'File not found: %s', 'cipherwiz' ),
                 $file_path
             )
         );
@@ -308,9 +308,9 @@ function wpcipher_security_scan_file( $file_path ) {
 }
 
 // ✅ CORRECT - Checking for errors
-$result = wpcipher_security_scan_file( $path );
+$result = cipherwiz_scan_file( $path );
 if ( is_wp_error( $result ) ) {
-    error_log( 'WP Cipher: ' . $result->get_error_message() );
+    error_log( 'CipherWiz: ' . $result->get_error_message() );
     return false;
 }
 
@@ -324,21 +324,21 @@ function scan_file( $path ) {
 
 ### 2.6 Internationalization (i18n) - COMPLETE GUIDE
 
-**All user-facing strings MUST be translatable. Text domain: 'wp-cipher'**
+**All user-facing strings MUST be translatable. Text domain: 'cipherwiz'**
 
 #### **Basic Translation Functions:**
 
 ```php
 // ✅ Simple translation
-__( 'Security scan complete', 'wp-cipher' );
+__( 'Security scan complete', 'cipherwiz' );
 
 // ✅ Translation with echo
-_e( 'No threats detected', 'wp-cipher' );
+_e( 'No threats detected', 'cipherwiz' );
 
 // ✅ Escaped translation (for HTML output)
-esc_html__( 'Malware Scanner', 'wp-cipher' );
-esc_attr__( 'Scan now', 'wp-cipher' );
-esc_html_e( 'Dashboard', 'wp-cipher' );
+esc_html__( 'Malware Scanner', 'cipherwiz' );
+esc_attr__( 'Scan now', 'cipherwiz' );
+esc_html_e( 'Dashboard', 'cipherwiz' );
 
 // ❌ WRONG - Hardcoded strings
 echo 'Security scan complete';  // Not translatable
@@ -351,20 +351,20 @@ echo "Found $count threats";    // Variable in string
 // ✅ CORRECT - Variables via sprintf
 sprintf(
     /* translators: %d: number of threats detected */
-    __( 'Found %d threats', 'wp-cipher' ),
+    __( 'Found %d threats', 'cipherwiz' ),
     $threat_count
 );
 
 sprintf(
     /* translators: 1: plugin name, 2: version number */
-    __( '%1$s version %2$s activated', 'wp-cipher' ),
-    'WP Cipher',
+    __( '%1$s version %2$s activated', 'cipherwiz' ),
+    'CipherWiz',
     '2.0.0'
 );
 
 // ❌ WRONG - Variable in translatable string
-__( "Found $threat_count threats", 'wp-cipher' );  // Won't work
-__( 'Found ' . $threat_count . ' threats', 'wp-cipher' );  // Won't work
+__( "Found $threat_count threats", 'cipherwiz' );  // Won't work
+__( 'Found ' . $threat_count . ' threats', 'cipherwiz' );  // Won't work
 ```
 
 #### **Pluralization (_n):**
@@ -377,7 +377,7 @@ sprintf(
         '%d file scanned',
         '%d files scanned',
         $file_count,
-        'wp-cipher'
+        'cipherwiz'
     ),
     number_format_i18n( $file_count )
 );
@@ -387,31 +387,31 @@ sprintf(
         'One threat detected',
         '%d threats detected',
         $threat_count,
-        'wp-cipher'
+        'cipherwiz'
     ),
     number_format_i18n( $threat_count )
 );
 
 // ❌ WRONG - No pluralization
-sprintf( __( '%d file(s) scanned', 'wp-cipher' ), $count );  // "(s)" not translatable
+sprintf( __( '%d file(s) scanned', 'cipherwiz' ), $count );  // "(s)" not translatable
 ```
 
 #### **Context-Specific Translations (_x):**
 
 ```php
 // ✅ Use _x when same word has different meanings
-_x( 'Post', 'noun', 'wp-cipher' );  // A blog post
-_x( 'Post', 'verb', 'wp-cipher' );  // To post something
+_x( 'Post', 'noun', 'cipherwiz' );  // A blog post
+_x( 'Post', 'verb', 'cipherwiz' );  // To post something
 
-_x( 'Read', 'past tense', 'wp-cipher' );  // I read the book
-_x( 'Read', 'imperative', 'wp-cipher' );  // Read this now
+_x( 'Read', 'past tense', 'cipherwiz' );  // I read the book
+_x( 'Read', 'imperative', 'cipherwiz' );  // Read this now
 
-_x( 'Security', 'menu title', 'wp-cipher' );
-_x( 'Security', 'page heading', 'wp-cipher' );
+_x( 'Security', 'menu title', 'cipherwiz' );
+_x( 'Security', 'page heading', 'cipherwiz' );
 
 // With escaped output
-esc_html_x( 'Scan', 'noun', 'wp-cipher' );
-esc_html_x( 'Scan', 'verb', 'wp-cipher' );
+esc_html_x( 'Scan', 'noun', 'cipherwiz' );
+esc_html_x( 'Scan', 'verb', 'cipherwiz' );
 ```
 
 #### **Translator Comments (CRITICAL):**
@@ -420,38 +420,38 @@ esc_html_x( 'Scan', 'verb', 'wp-cipher' );
 // ✅ ALWAYS add translator comments for:
 // 1. Variables/placeholders
 /* translators: %s: file path */
-sprintf( __( 'File not found: %s', 'wp-cipher' ), $path );
+sprintf( __( 'File not found: %s', 'cipherwiz' ), $path );
 
 // 2. Ambiguous terms
 /* translators: Security scan status */
-__( 'Complete', 'wp-cipher' );
+__( 'Complete', 'cipherwiz' );
 
 // 3. String limits
 /* translators: Maximum 20 characters */
-__( 'Scan', 'wp-cipher' );
+__( 'Scan', 'cipherwiz' );
 
 // 4. Concatenated strings
 /* translators: 1: Open link tag, 2: Close link tag */
 sprintf(
-    __( 'Please %1$supgrade%2$s to continue', 'wp-cipher' ),
+    __( 'Please %1$supgrade%2$s to continue', 'cipherwiz' ),
     '<a href="' . esc_url( $upgrade_url ) . '">',
     '</a>'
 );
 
 // ❌ WRONG - No translator comment
-sprintf( __( 'Error: %s', 'wp-cipher' ), $message );  // What is %s?
+sprintf( __( 'Error: %s', 'cipherwiz' ), $message );  // What is %s?
 ```
 
 #### **Escaping with Translation:**
 
 ```php
 // ✅ CORRECT - Escape after translation
-echo esc_html__( 'Malware detected', 'wp-cipher' );
-echo '<input type="text" placeholder="' . esc_attr__( 'Enter license key', 'wp-cipher' ) . '">';
-echo '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Learn more', 'wp-cipher' ) . '</a>';
+echo esc_html__( 'Malware detected', 'cipherwiz' );
+echo '<input type="text" placeholder="' . esc_attr__( 'Enter license key', 'cipherwiz' ) . '">';
+echo '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Learn more', 'cipherwiz' ) . '</a>';
 
 // ❌ WRONG - Order matters
-echo __( esc_html( 'Text' ), 'wp-cipher' );  // Wrong order
+echo __( esc_html( 'Text' ), 'cipherwiz' );  // Wrong order
 echo esc_html( 'Hardcoded' );  // Not translated
 ```
 
@@ -466,7 +466,7 @@ date_i18n( get_option( 'time_format' ), $timestamp );  // Locale-aware time
 // ✅ Complete example
 sprintf(
     /* translators: 1: formatted number, 2: formatted date */
-    __( '%1$s threats found on %2$s', 'wp-cipher' ),
+    __( '%1$s threats found on %2$s', 'cipherwiz' ),
     number_format_i18n( $threat_count ),
     date_i18n( get_option( 'date_format' ), $scan_date )
 );
@@ -476,24 +476,24 @@ sprintf(
 
 ```php
 // ❌ WRONG - Variables in translation string
-__( "Found $count threats", 'wp-cipher' );
+__( "Found $count threats", 'cipherwiz' );
 
 // ❌ WRONG - Concatenation
-__( 'Found ' . $count . ' threats', 'wp-cipher' );
+__( 'Found ' . $count . ' threats', 'cipherwiz' );
 
 // ❌ WRONG - HTML in translation
-__( '<strong>Error:</strong> File not found', 'wp-cipher' );
+__( '<strong>Error:</strong> File not found', 'cipherwiz' );
 
 // ❌ WRONG - Splitting sentences
-__( 'Click ', 'wp-cipher' ) . '<a href="#">' . __( 'here', 'wp-cipher' ) . '</a>';
+__( 'Click ', 'cipherwiz' ) . '<a href="#">' . __( 'here', 'cipherwiz' ) . '</a>';
 
 // ✅ CORRECT alternatives
-sprintf( __( 'Found %d threats', 'wp-cipher' ), $count );
-sprintf( __( '<strong>Error:</strong> %s', 'wp-cipher' ), __( 'File not found', 'wp-cipher' ) );
+sprintf( __( 'Found %d threats', 'cipherwiz' ), $count );
+sprintf( __( '<strong>Error:</strong> %s', 'cipherwiz' ), __( 'File not found', 'cipherwiz' ) );
 sprintf(
     /* translators: %s: clickable link */
-    __( 'Click %s to continue', 'wp-cipher' ),
-    '<a href="#">' . __( 'here', 'wp-cipher' ) . '</a>'
+    __( 'Click %s to continue', 'cipherwiz' ),
+    '<a href="#">' . __( 'here', 'cipherwiz' ) . '</a>'
 );
 ```
 
@@ -501,15 +501,15 @@ sprintf(
 
 ```javascript
 // ✅ wp_localize_script for JS translations
-wp_localize_script( 'wpcipher-dashboard', 'wpcipherL10n', array(
-    'scanComplete' => __( 'Scan complete', 'wp-cipher' ),
-    'threatsFound' => __( 'Threats found: %d', 'wp-cipher' ),
-    'confirmDelete' => __( 'Are you sure you want to delete?', 'wp-cipher' ),
+wp_localize_script( 'cipherwiz-dashboard', 'cipherwizL10n', array(
+    'scanComplete' => __( 'Scan complete', 'cipherwiz' ),
+    'threatsFound' => __( 'Threats found: %d', 'cipherwiz' ),
+    'confirmDelete' => __( 'Are you sure you want to delete?', 'cipherwiz' ),
 ) );
 
 // In JavaScript:
-alert( wpcipherL10n.scanComplete );
-console.log( wpcipherL10n.threatsFound.replace( '%d', count ) );
+alert( cipherwizL10n.scanComplete );
+console.log( cipherwizL10n.threatsFound.replace( '%d', count ) );
 ```
 
 ### 2.7 Type Hinting (PHP 7.4+)
@@ -519,12 +519,12 @@ console.log( wpcipherL10n.threatsFound.replace( '%d', count ) );
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Modules;
+namespace CipherWiz\Modules;
 
 /**
  * Malware Scanner
  */
-class WP_Cipher_Malware_Scanner {
+class CipherWiz_Malware_Scanner {
     
     /**
      * Scan files
@@ -762,7 +762,7 @@ export async function triggerSecurityScan(
 ): Promise<ScanResponse> {
   try {
     const response = await apiFetch<ScanResponse>({
-      path: '/wp-cipher/v1/scan',
+      path: '/cipherwiz/v1/scan',
       method: 'POST',
       data: {
         deep_scan: options.deepScan ?? false
@@ -823,7 +823,7 @@ function calculateSecurityScore(checks: SecurityCheck[]): number {}
 const formatThreatLevel = (level: string): string => {};
 
 // Constants: SCREAMING_SNAKE_CASE
-const API_BASE_URL = '/wp-json/wp-cipher/v1';
+const API_BASE_URL = '/wp-json/cipherwiz/v1';
 const MAX_SCAN_FILES = 1000;
 
 // Interfaces/Types: PascalCase
@@ -954,14 +954,14 @@ input[type=text] {  /* Missing quotes */
 
 ```css
 /* ✅ CORRECT - Lowercase with hyphens */
-.wpcipher-security-dashboard { }
-.wpcipher-threat-alert { }
-.wpcipher-scan-button { }
+.cipherwiz-dashboard { }
+.cipherwiz-threat-alert { }
+.cipherwiz-scan-button { }
 
 /* ❌ WRONG */
-.wpcipherSecurityDashboard { }  /* camelCase */
-.wpcipher_security_dashboard { }  /* Underscores */
-.WPCipherDashboard { }  /* PascalCase */
+.cipherwizSecurityDashboard { }  /* camelCase */
+.cipherwiz_dashboard { }  /* Underscores */
+.CipherWizDashboard { }  /* PascalCase */
 ```
 
 ### 4.2 Tailwind Usage (For React Components)
@@ -1070,12 +1070,12 @@ module.exports = {
 **Always use dbDelta for schema:**
 ```php
 // ✅ CORRECT
-function wpcipher_create_tables() {
+function cipherwiz_create_tables() {
     global $wpdb;
     
     $charset_collate = $wpdb->get_charset_collate();
     
-    $table_name = $wpdb->prefix . 'wpcipher_security_logs';
+    $table_name = $wpdb->prefix . 'cipherwiz_logs';
     
     // Note: Exact syntax required for dbDelta
     $sql = "CREATE TABLE $table_name (
@@ -1107,16 +1107,16 @@ $wpdb->query( "CREATE TABLE IF NOT EXISTS..." );  // Don't use
 
 ```
 ✅ CORRECT:
-wp_wpcipher_security_logs
-wp_wpcipher_security_scan_results
-wp_wpcipher_security_waf_logs
-wp_wpcipher_security_2fa
-wp_wpcipher_security_vulnerabilities
+wp_cipherwiz_logs
+wp_cipherwiz_scan_results
+wp_cipherwiz_waf_logs
+wp_cipherwiz_2fa
+wp_cipherwiz_vulnerabilities
 
 ❌ WRONG:
 wp_logs           // Too generic, conflicts likely
 wp_cipher_logs    // Missing 'security' namespace
-wpcipher_logs     // Missing wp_ prefix
+cipherwiz_logs     // Missing wp_ prefix
 wp_wpc_logs       // Abbreviations unclear
 ```
 
@@ -1193,8 +1193,8 @@ sanitize_*() functions           // For user input
 ### 7.1 Directory Structure
 
 ```
-wp-cipher/
-├── wp-cipher.php                      # Main plugin file
+cipherwiz/
+├── cipherwiz.php                      # Main plugin file
 ├── uninstall.php                      # Uninstall cleanup
 ├── README.md                          # Developer documentation
 ├── package.json                       # npm dependencies
@@ -1205,36 +1205,36 @@ wp-cipher/
 ├── vite.config.ts                     # Vite build config
 │
 ├── includes/                          # PHP backend
-│   ├── class-wp-cipher-core.php      # Main plugin class
-│   ├── class-wp-cipher-activator.php # Activation logic
-│   ├── class-wp-cipher-deactivator.php
+│   ├── class-cipherwiz-core.php      # Main plugin class
+│   ├── class-cipherwiz-activator.php # Activation logic
+│   ├── class-cipherwiz-deactivator.php
 │   │
 │   ├── modules/                       # Feature modules
-│   │   ├── class-wp-cipher-malware-scanner.php
-│   │   ├── class-wp-cipher-waf.php
-│   │   ├── class-wp-cipher-vulnerability-scanner.php
-│   │   ├── class-wp-cipher-2fa.php
-│   │   └── class-wp-cipher-country-blocker.php
+│   │   ├── class-cipherwiz-malware-scanner.php
+│   │   ├── class-cipherwiz-waf.php
+│   │   ├── class-cipherwiz-vulnerability-scanner.php
+│   │   ├── class-cipherwiz-2fa.php
+│   │   └── class-cipherwiz-country-blocker.php
 │   │
 │   ├── admin/                         # Admin functionality
-│   │   ├── class-wp-cipher-admin.php
-│   │   ├── class-wp-cipher-settings.php
-│   │   └── class-wp-cipher-dashboard.php
+│   │   ├── class-cipherwiz-admin.php
+│   │   ├── class-cipherwiz-settings.php
+│   │   └── class-cipherwiz-dashboard.php
 │   │
 │   ├── api/                           # REST API endpoints
-│   │   ├── class-wp-cipher-api.php
+│   │   ├── class-cipherwiz-api.php
 │   │   └── endpoints/
 │   │       ├── class-scan-endpoint.php
 │   │       ├── class-threats-endpoint.php
 │   │       └── class-settings-endpoint.php
 │   │
 │   ├── utils/                         # Utility classes
-│   │   ├── class-wp-cipher-logger.php
-│   │   ├── class-wp-cipher-file-handler.php
-│   │   └── class-wp-cipher-crypto.php
+│   │   ├── class-cipherwiz-logger.php
+│   │   ├── class-cipherwiz-file-handler.php
+│   │   └── class-cipherwiz-crypto.php
 │   │
 │   └── license/                       # License management
-│       └── class-wp-cipher-license-manager.php
+│       └── class-cipherwiz-license-manager.php
 │
 ├── admin/                             # Admin assets
 │   ├── src/                           # React source (TypeScript)
@@ -1276,9 +1276,9 @@ wp-cipher/
 │       └── dashboard.css
 │
 ├── languages/                         # Translation files
-│   ├── wp-cipher.pot                  # Template
-│   ├── wp-cipher-en_US.po
-│   └── wp-cipher-en_US.mo
+│   ├── cipherwiz.pot                  # Template
+│   ├── cipherwiz-en_US.po
+│   └── cipherwiz-en_US.mo
 │
 └── tests/                             # Test files
     ├── phpunit/                       # PHP unit tests
@@ -1293,12 +1293,12 @@ wp-cipher/
 
 ```
 ✅ CORRECT:
-class-wp-cipher-malware-scanner.php    # Classes
+class-cipherwiz-malware-scanner.php    # Classes
 interface-scanner.php                   # Interfaces
 trait-logging.php                       # Traits
 SecurityScoreCard.tsx                   # React components
 securityStore.ts                        # TypeScript files
-wp-cipher-admin.css                     # CSS files
+cipherwiz-admin.css                     # CSS files
 
 ❌ WRONG:
 malware_scanner.php                     # Use dashes, not underscores
@@ -1320,11 +1320,11 @@ security-score-card.tsx                 # Use PascalCase for React
  * Scans WordPress files for malicious code patterns using
  * signature-based detection and heuristic analysis.
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Modules
  * @since 2.0.0
  */
-class WP_Cipher_Malware_Scanner {
+class CipherWiz_Malware_Scanner {
     
     /**
      * Malware signature patterns
@@ -1347,7 +1347,7 @@ class WP_Cipher_Malware_Scanner {
      * @return array|\WP_Error  Scan results or WP_Error on failure.
      *
      * @example
-     * $scanner = new WP_Cipher_Malware_Scanner();
+     * $scanner = new CipherWiz_Malware_Scanner();
      * $results = $scanner->scan_files( ['/path/to/file.php'], true );
      * if ( ! is_wp_error( $results ) ) {
      *     foreach ( $results as $result ) {
@@ -1371,7 +1371,7 @@ $lock = $this->acquire_scan_lock();
 
 // WPScan API has rate limit of 25 requests/day on free tier
 if ( $this->get_daily_request_count() >= 25 ) {
-    return new WP_Error( 'rate_limit', __( 'API limit reached', 'wp-cipher' ) );
+    return new WP_Error( 'rate_limit', __( 'API limit reached', 'cipherwiz' ) );
 }
 
 // ❌ WRONG - Comments that just repeat the code
@@ -1402,12 +1402,12 @@ Scans WordPress files for malicious code using signature-based detection.
 
 ## Usage
 ```php
-$scanner = new WP_Cipher_Malware_Scanner();
+$scanner = new CipherWiz_Malware_Scanner();
 $results = $scanner->scan_files( $file_paths, $deep_scan = true );
 ```
 
 ## Architecture
-- `class-wp-cipher-malware-scanner.php` - Main scanner class
+- `class-cipherwiz-malware-scanner.php` - Main scanner class
 - `signatures/` - Malware pattern database
 - `quarantine/` - Isolated infected files
 
@@ -1434,16 +1434,16 @@ phpunit tests/phpunit/test-malware-scanner.php
 /**
  * Malware Scanner Tests
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Tests
  */
 
-class Test_WP_Cipher_Malware_Scanner extends WP_UnitTestCase {
+class Test_CipherWiz_Malware_Scanner extends WP_UnitTestCase {
     
     /**
      * Scanner instance
      *
-     * @var WP_Cipher_Malware_Scanner
+     * @var CipherWiz_Malware_Scanner
      */
     private $scanner;
     
@@ -1452,13 +1452,13 @@ class Test_WP_Cipher_Malware_Scanner extends WP_UnitTestCase {
      */
     public function setUp(): void {
         parent::setUp();
-        $this->scanner = new WP_Cipher_Malware_Scanner();
+        $this->scanner = new CipherWiz_Malware_Scanner();
     }
     
     /**
      * Test clean file detection
      *
-     * @covers WP_Cipher_Malware_Scanner::scan_files
+     * @covers CipherWiz_Malware_Scanner::scan_files
      */
     public function test_clean_file_passes_scan() {
         $clean_file = WP_CONTENT_DIR . '/uploads/clean-test.php';
@@ -1476,7 +1476,7 @@ class Test_WP_Cipher_Malware_Scanner extends WP_UnitTestCase {
     /**
      * Test malware detection
      *
-     * @covers WP_Cipher_Malware_Scanner::scan_files
+     * @covers CipherWiz_Malware_Scanner::scan_files
      */
     public function test_malware_is_detected() {
         $infected_file = WP_CONTENT_DIR . '/uploads/infected-test.php';
@@ -1495,7 +1495,7 @@ class Test_WP_Cipher_Malware_Scanner extends WP_UnitTestCase {
     /**
      * Test error handling for non-existent file
      *
-     * @covers WP_Cipher_Malware_Scanner::scan_files
+     * @covers CipherWiz_Malware_Scanner::scan_files
      */
     public function test_nonexistent_file_returns_error() {
         $results = $this->scanner->scan_files( array( '/nonexistent/file.php' ) );
@@ -1683,7 +1683,7 @@ $this->perform_scan( $files );
 $duration = microtime( true ) - $start;
 
 if ( $duration > 5.0 ) {
-    error_log( "WP Cipher: Scan took {$duration}s (threshold: 5s)" );
+    error_log( "CipherWiz: Scan took {$duration}s (threshold: 5s)" );
 }
 ```
 
@@ -1697,10 +1697,10 @@ foreach ( $files as $batch ) {
 }
 
 // ✅ CORRECT - Caching
-$cached = get_transient( 'wpcipher_scan_results' );
+$cached = get_transient( 'cipherwiz_scan_results' );
 if ( false === $cached ) {
     $cached = $this->perform_scan();
-    set_transient( 'wpcipher_scan_results', $cached, HOUR_IN_SECONDS );
+    set_transient( 'cipherwiz_scan_results', $cached, HOUR_IN_SECONDS );
 }
 
 // ✅ CORRECT - Lazy loading
@@ -1854,23 +1854,23 @@ useEffect(() => {
 
 ### 13.1 WordPress Security Best Practices
 
-**WP Cipher must implement these security measures for itself:**
+**CipherWiz must implement these security measures for itself:**
 
 ```php
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Core;
+namespace CipherWiz\Core;
 
 /**
  * Security Hardening
  *
  * Implements WordPress security best practices
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_Security_Hardening {
+class CipherWiz_Security_Hardening {
     
     /**
      * Initialize security hardening
@@ -1996,7 +1996,7 @@ class WP_Cipher_Security_Hardening {
         
         // Allow public endpoints
         $allowed_routes = array(
-            '/wp-cipher/v1/health',  // Public health check
+            '/cipherwiz/v1/health',  // Public health check
         );
         
         $current_route = $_SERVER['REQUEST_URI'] ?? '';
@@ -2009,7 +2009,7 @@ class WP_Cipher_Security_Hardening {
         // Block all other unauthenticated requests
         return new \WP_Error(
             'rest_forbidden',
-            __( 'Authentication required', 'wp-cipher' ),
+            __( 'Authentication required', 'cipherwiz' ),
             array( 'status' => 401 )
         );
     }
@@ -2022,17 +2022,17 @@ class WP_Cipher_Security_Hardening {
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Core;
+namespace CipherWiz\Core;
 
 /**
  * Rate Limiter
  *
  * Prevents abuse of API endpoints and license validation
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_Rate_Limiter {
+class CipherWiz_Rate_Limiter {
     
     /**
      * Check if request should be rate limited
@@ -2043,7 +2043,7 @@ class WP_Cipher_Rate_Limiter {
      * @return bool True if allowed, false if rate limited.
      */
     public function check_rate_limit( string $key, int $limit = 60, int $window = 3600 ): bool {
-        $transient_key = 'wpcipher_rate_limit_' . md5( $key );
+        $transient_key = 'cipherwiz_rate_limit_' . md5( $key );
         $current_count = (int) get_transient( $transient_key );
         
         if ( $current_count >= $limit ) {
@@ -2116,7 +2116,7 @@ class WP_Cipher_Rate_Limiter {
     private function log_rate_limit_exceeded( string $key, int $count, int $limit ): void {
         error_log(
             sprintf(
-                'WP Cipher: Rate limit exceeded for %s (%d requests, limit: %d)',
+                'CipherWiz: Rate limit exceeded for %s (%d requests, limit: %d)',
                 $key,
                 $count,
                 $limit
@@ -2132,17 +2132,17 @@ class WP_Cipher_Rate_Limiter {
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Utils;
+namespace CipherWiz\Utils;
 
 /**
  * Secure File Handler
  *
  * Handles file operations with security checks
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_File_Handler {
+class CipherWiz_File_Handler {
     
     /**
      * Allowed file types for uploads
@@ -2174,7 +2174,7 @@ class WP_Cipher_File_Handler {
         if ( $file['error'] !== UPLOAD_ERR_OK ) {
             return new \WP_Error(
                 'upload_error',
-                __( 'File upload failed', 'wp-cipher' )
+                __( 'File upload failed', 'cipherwiz' )
             );
         }
         
@@ -2184,7 +2184,7 @@ class WP_Cipher_File_Handler {
                 'file_too_large',
                 sprintf(
                     /* translators: %s: maximum file size */
-                    __( 'File exceeds maximum size of %s', 'wp-cipher' ),
+                    __( 'File exceeds maximum size of %s', 'cipherwiz' ),
                     size_format( $this->max_file_size )
                 )
             );
@@ -2198,7 +2198,7 @@ class WP_Cipher_File_Handler {
         if ( ! in_array( $mime_type, $this->allowed_types, true ) ) {
             return new \WP_Error(
                 'invalid_file_type',
-                __( 'File type not allowed', 'wp-cipher' )
+                __( 'File type not allowed', 'cipherwiz' )
             );
         }
         
@@ -2215,7 +2215,7 @@ class WP_Cipher_File_Handler {
              ! in_array( $extension, $mime_to_ext[ $mime_type ], true ) ) {
             return new \WP_Error(
                 'extension_mismatch',
-                __( 'File extension does not match content', 'wp-cipher' )
+                __( 'File extension does not match content', 'cipherwiz' )
             );
         }
         
@@ -2252,17 +2252,17 @@ class WP_Cipher_File_Handler {
 <?php
 declare( strict_types=1 );
 
-namespace WP_Cipher\Utils;
+namespace CipherWiz\Utils;
 
 /**
  * Password Security
  *
  * Handles secure password hashing for 2FA backup codes
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @since 2.0.0
  */
-class WP_Cipher_Password_Security {
+class CipherWiz_Password_Security {
     
     /**
      * Hash a password (for 2FA backup codes)
@@ -2431,6 +2431,6 @@ exit 0
 
 **Last Updated:** February 14, 2026  
 **Version:** 1.0  
-**Maintained By:** WP Cipher Development Team
+**Maintained By:** CipherWiz Development Team
 
 This document is a living standard and will be updated as the project evolves.

@@ -31,9 +31,9 @@ const fromCommaSeparated = (value: string): string[] =>
 		.filter((item) => item.length > 0);
 
 export const HardeningCard: React.FC = () => {
-	const settingsScope = window.wpcipherData?.isNetwork ? 'network' : 'site';
-	const isMultisite = Boolean(window.wpcipherData?.isMultisite);
-	const isNetwork = Boolean(window.wpcipherData?.isNetwork);
+	const settingsScope = window.cipherwizData?.isNetwork ? 'network' : 'site';
+	const isMultisite = Boolean(window.cipherwizData?.isMultisite);
+	const isNetwork = Boolean(window.cipherwizData?.isNetwork);
 	const licenseTier = useUserStore((state) => state.licenseTier);
 	const hasAdvancedPolicy =
 		licenseTier === 'growth' || licenseTier === 'scale';

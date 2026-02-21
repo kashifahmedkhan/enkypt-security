@@ -27,25 +27,25 @@
 
 ### 3) Database Optimization
 - Updated dynamic query handling:
-  - `includes/utils/class-wp-cipher-logger.php`
+  - `includes/utils/class-cipherwiz-logger.php`
   - Fixed filtered/unfiltered log query preparation path.
 - Reduced WAF stats query load:
-  - `includes/modules/class-wp-cipher-waf.php`
+  - `includes/modules/class-cipherwiz-waf.php`
   - Replaced 3 separate count queries with a single aggregate query.
 - Added composite indexes in table schema definitions:
-  - `includes/class-wp-cipher-activator.php`
+  - `includes/class-cipherwiz-activator.php`
   - Added additional keys for common filter/order combinations in logs, scan results, waf logs, and vulnerabilities.
 - Added regression tests:
   - `tests/phpunit/QueryOptimizationTest.php`
 
 ### 4) Security Hardening
 - Hardened client IP trust model:
-  - `includes/utils/class-wp-cipher-logger.php`
-  - `includes/modules/class-wp-cipher-waf.php`
-  - `includes/modules/class-wp-cipher-country-blocker.php`
+  - `includes/utils/class-cipherwiz-logger.php`
+  - `includes/modules/class-cipherwiz-waf.php`
+  - `includes/modules/class-cipherwiz-country-blocker.php`
 - Forwarded headers are now trusted only when `REMOTE_ADDR` is private/reserved.
 - Hardened 2FA pending cookie:
-  - `includes/modules/class-wp-cipher-2fa.php`
+  - `includes/modules/class-cipherwiz-2fa.php`
   - Enforced secure cookie attributes with `SameSite=Lax`.
 - Tightened scan parameter normalization:
   - `includes/api/endpoints/class-scan-endpoint.php`

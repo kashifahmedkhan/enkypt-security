@@ -2,21 +2,21 @@
 /**
  * WAF REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Modules\WP_Cipher_WAF;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Modules\CipherWiz_WAF;
 
 /**
  * Class WAF_Endpoint
@@ -42,7 +42,7 @@ class WAF_Endpoint {
 	public function register_routes(): void {
 		// GET /waf/logs.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/logs',
 			array(
 				'methods'             => 'GET',
@@ -76,7 +76,7 @@ class WAF_Endpoint {
 
 		// GET /waf/stats.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/stats',
 			array(
 				'methods'             => 'GET',
@@ -87,7 +87,7 @@ class WAF_Endpoint {
 
 		// POST /waf/mode.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/mode',
 			array(
 				'methods'             => 'POST',
@@ -105,7 +105,7 @@ class WAF_Endpoint {
 
 		// POST /waf/toggle.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/toggle',
 			array(
 				'methods'             => 'POST',
@@ -122,7 +122,7 @@ class WAF_Endpoint {
 
 		// GET /waf/ip-list.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/ip-list',
 			array(
 				'methods'             => 'GET',
@@ -133,7 +133,7 @@ class WAF_Endpoint {
 
 		// POST /waf/ip-list/add.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/ip-list/add',
 			array(
 				'methods'             => 'POST',
@@ -156,7 +156,7 @@ class WAF_Endpoint {
 
 		// POST /waf/ip-list/remove.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/waf/ip-list/remove',
 			array(
 				'methods'             => 'POST',
@@ -185,7 +185,7 @@ class WAF_Endpoint {
 	 * @return \WP_REST_Response Logs response.
 	 */
 	public function get_logs( \WP_REST_Request $request ): \WP_REST_Response {
-		$result = WP_Cipher_WAF::get_logs(
+		$result = CipherWiz_WAF::get_logs(
 			array(
 				'limit'       => (int) $request->get_param( 'limit' ),
 				'offset'      => (int) $request->get_param( 'offset' ),
@@ -216,7 +216,7 @@ class WAF_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => true,
-				'data'    => WP_Cipher_WAF::get_stats(),
+				'data'    => CipherWiz_WAF::get_stats(),
 			)
 		);
 	}
@@ -229,7 +229,7 @@ class WAF_Endpoint {
 	 */
 	public function update_mode( \WP_REST_Request $request ): \WP_REST_Response {
 		$mode    = (string) $request->get_param( 'mode' );
-		$updated = WP_Cipher_WAF::update_mode( $mode );
+		$updated = CipherWiz_WAF::update_mode( $mode );
 
 		return rest_ensure_response(
 			array(
@@ -247,7 +247,7 @@ class WAF_Endpoint {
 	 */
 	public function toggle_waf( \WP_REST_Request $request ): \WP_REST_Response {
 		$enabled = (bool) $request->get_param( 'enabled' );
-		$updated = WP_Cipher_WAF::set_enabled( $enabled );
+		$updated = CipherWiz_WAF::set_enabled( $enabled );
 
 		return rest_ensure_response(
 			array(
@@ -267,8 +267,8 @@ class WAF_Endpoint {
 			array(
 				'success' => true,
 				'data'    => array(
-					'whitelist' => WP_Cipher_WAF::get_ip_list( 'whitelist' ),
-					'blacklist' => WP_Cipher_WAF::get_ip_list( 'blacklist' ),
+					'whitelist' => CipherWiz_WAF::get_ip_list( 'whitelist' ),
+					'blacklist' => CipherWiz_WAF::get_ip_list( 'blacklist' ),
 				),
 			)
 		);
@@ -284,7 +284,7 @@ class WAF_Endpoint {
 		$ip   = (string) $request->get_param( 'ip' );
 		$list = (string) $request->get_param( 'list' );
 
-		$added = WP_Cipher_WAF::add_ip( $ip, $list );
+		$added = CipherWiz_WAF::add_ip( $ip, $list );
 
 		if ( ! $added ) {
 			return new \WP_REST_Response(
@@ -318,7 +318,7 @@ class WAF_Endpoint {
 		$ip   = (string) $request->get_param( 'ip' );
 		$list = (string) $request->get_param( 'list' );
 
-		$removed = WP_Cipher_WAF::remove_ip( $ip, $list );
+		$removed = CipherWiz_WAF::remove_ip( $ip, $list );
 
 		return rest_ensure_response(
 			array(

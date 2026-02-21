@@ -17,7 +17,7 @@ describe('api client', () => {
 		await client.getSettings('network');
 
 		expect(apiFetch).toHaveBeenCalledWith({
-			path: '/wp-cipher/v1/settings?scope=network',
+			path: '/cipherwiz/v1/settings?scope=network',
 			method: 'GET',
 		});
 	});
@@ -28,7 +28,7 @@ describe('api client', () => {
 		await client.triggerScan({ scanType: 'deep', deepScan: true });
 
 		expect(apiFetch).toHaveBeenCalledWith({
-			path: '/wp-cipher/v1/scan',
+			path: '/cipherwiz/v1/scan',
 			method: 'POST',
 			data: {
 				deep_scan: true,
@@ -66,50 +66,50 @@ describe('api client', () => {
 
 		await client.getHealthScore();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/health-score',
+			path: '/cipherwiz/v1/health-score',
 			method: 'GET',
 		});
 
 		await client.getScanProgress('scan-1');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/scan/scan-1/progress',
+			path: '/cipherwiz/v1/scan/scan-1/progress',
 			method: 'GET',
 		});
 
 		await client.getLatestScanSummary();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/scan/latest',
+			path: '/cipherwiz/v1/scan/latest',
 			method: 'GET',
 		});
 
 		await client.getThreats({ limit: 20, offset: 0, status: 'infected' });
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/threats?limit=20&offset=0&status=infected',
+			path: '/cipherwiz/v1/threats?limit=20&offset=0&status=infected',
 			method: 'GET',
 		});
 
 		await client.quarantineFile('/tmp/infected.php', 5);
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/quarantine',
+			path: '/cipherwiz/v1/quarantine',
 			method: 'POST',
 			data: { file_path: '/tmp/infected.php', threat_id: 5 },
 		});
 
 		await client.deleteThreat(5);
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/threats/5',
+			path: '/cipherwiz/v1/threats/5',
 			method: 'DELETE',
 		});
 
 		await client.clearOldThreats();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/threats/clear-old',
+			path: '/cipherwiz/v1/threats/clear-old',
 			method: 'POST',
 		});
 
 		await client.whitelistFile('/tmp/infected.php', 5);
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/threats/5/whitelist',
+			path: '/cipherwiz/v1/threats/5/whitelist',
 			method: 'POST',
 			data: { file_path: '/tmp/infected.php' },
 		});
@@ -120,70 +120,70 @@ describe('api client', () => {
 
 		await client.updateSettings({ debug_mode: true }, 'network');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/settings?scope=network',
+			path: '/cipherwiz/v1/settings?scope=network',
 			method: 'POST',
 			data: { debug_mode: true },
 		});
 
 		await client.exportSettings('network');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/settings/export?scope=network',
+			path: '/cipherwiz/v1/settings/export?scope=network',
 			method: 'GET',
 		});
 
 		await client.importSettings({ waf_mode: 'monitor' }, 'site');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/settings/import?scope=site',
+			path: '/cipherwiz/v1/settings/import?scope=site',
 			method: 'POST',
 			data: { settings: { waf_mode: 'monitor' } },
 		});
 
 		await client.getLogs({ limit: 10, offset: 20, eventType: 'login_failed', severity: 'warning' });
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/logs?limit=10&offset=20&event_type=login_failed&severity=warning',
+			path: '/cipherwiz/v1/logs?limit=10&offset=20&event_type=login_failed&severity=warning',
 			method: 'GET',
 		});
 
 		await client.clearLogs();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/logs/clear',
+			path: '/cipherwiz/v1/logs/clear',
 			method: 'DELETE',
 		});
 
 		await client.getFileIntegrity();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/file-integrity',
+			path: '/cipherwiz/v1/file-integrity',
 			method: 'GET',
 		});
 
 		await client.setFileIntegrityBaseline();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/file-integrity/baseline',
+			path: '/cipherwiz/v1/file-integrity/baseline',
 			method: 'POST',
 		});
 
 		await client.runFileIntegrityCheck();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/file-integrity/check',
+			path: '/cipherwiz/v1/file-integrity/check',
 			method: 'POST',
 		});
 
 		await client.activateLicense('AAAA-BBBB-CCCC-DDDD');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/license/activate',
+			path: '/cipherwiz/v1/license/activate',
 			method: 'POST',
 			data: { license_key: 'AAAA-BBBB-CCCC-DDDD' },
 		});
 
 		await client.deactivateLicense();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/license/deactivate',
+			path: '/cipherwiz/v1/license/deactivate',
 			method: 'POST',
 		});
 
 		await client.getLicenseStatus();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/license/status',
+			path: '/cipherwiz/v1/license/status',
 			method: 'GET',
 		});
 	});
@@ -193,103 +193,103 @@ describe('api client', () => {
 
 		await client.getWafStats();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/stats',
+			path: '/cipherwiz/v1/waf/stats',
 			method: 'GET',
 		});
 
 		await client.getWafLogs({ limit: 10, offset: 0, attackType: 'xss', severity: 'high' });
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/logs?limit=10&offset=0&attack_type=xss&severity=high',
+			path: '/cipherwiz/v1/waf/logs?limit=10&offset=0&attack_type=xss&severity=high',
 			method: 'GET',
 		});
 
 		await client.updateWafMode('monitor');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/mode',
+			path: '/cipherwiz/v1/waf/mode',
 			method: 'POST',
 			data: { mode: 'monitor' },
 		});
 
 		await client.toggleWaf(true);
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/toggle',
+			path: '/cipherwiz/v1/waf/toggle',
 			method: 'POST',
 			data: { enabled: true },
 		});
 
 		await client.getWafIpList();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/ip-list',
+			path: '/cipherwiz/v1/waf/ip-list',
 			method: 'GET',
 		});
 
 		await client.addWafIp('203.0.113.2', 'blacklist');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/ip-list/add',
+			path: '/cipherwiz/v1/waf/ip-list/add',
 			method: 'POST',
 			data: { ip: '203.0.113.2', list: 'blacklist' },
 		});
 
 		await client.removeWafIp('203.0.113.2', 'blacklist');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/waf/ip-list/remove',
+			path: '/cipherwiz/v1/waf/ip-list/remove',
 			method: 'POST',
 			data: { ip: '203.0.113.2', list: 'blacklist' },
 		});
 
 		await client.getVulnerabilities({ limit: 10, offset: 0, status: 'open' });
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/vulnerabilities?limit=10&offset=0&status=open',
+			path: '/cipherwiz/v1/vulnerabilities?limit=10&offset=0&status=open',
 			method: 'GET',
 		});
 
 		await client.runVulnerabilityScan();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/vulnerabilities/scan',
+			path: '/cipherwiz/v1/vulnerabilities/scan',
 			method: 'POST',
 		});
 
 		await client.getVulnerabilityScanStatus();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/vulnerabilities/status',
+			path: '/cipherwiz/v1/vulnerabilities/status',
 			method: 'GET',
 		});
 
 		await client.ignoreVulnerability(12);
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/vulnerabilities/12/ignore',
+			path: '/cipherwiz/v1/vulnerabilities/12/ignore',
 			method: 'POST',
 		});
 
 		await client.getTwoFactorStatus();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/2fa/status',
+			path: '/cipherwiz/v1/2fa/status',
 			method: 'GET',
 		});
 
 		await client.setupTwoFactor();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/2fa/setup',
+			path: '/cipherwiz/v1/2fa/setup',
 			method: 'POST',
 		});
 
 		await client.confirmTwoFactor('123456');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/2fa/confirm',
+			path: '/cipherwiz/v1/2fa/confirm',
 			method: 'POST',
 			data: { code: '123456' },
 		});
 
 		await client.disableTwoFactor('123456');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/2fa/disable',
+			path: '/cipherwiz/v1/2fa/disable',
 			method: 'POST',
 			data: { code: '123456' },
 		});
 
 		await client.regenerateBackupCodes();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/2fa/backup-codes',
+			path: '/cipherwiz/v1/2fa/backup-codes',
 			method: 'POST',
 		});
 	});
@@ -299,58 +299,58 @@ describe('api client', () => {
 
 		await client.getCountryBlockingConfig();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/country-blocking',
+			path: '/cipherwiz/v1/country-blocking',
 			method: 'GET',
 		});
 
 		await client.updateCountryBlockingConfig({ enabled: true, mode: 'block', countries: ['US'] });
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/country-blocking',
+			path: '/cipherwiz/v1/country-blocking',
 			method: 'POST',
 			data: { enabled: true, mode: 'block', countries: ['US'] },
 		});
 
 		await client.getLatestReport();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/reports/latest',
+			path: '/cipherwiz/v1/reports/latest',
 			method: 'GET',
 		});
 
 		await client.getReportHistory();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/reports/history',
+			path: '/cipherwiz/v1/reports/history',
 			method: 'GET',
 		});
 
 		await client.generateReport();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/reports/generate',
+			path: '/cipherwiz/v1/reports/generate',
 			method: 'POST',
 		});
 
 		await client.emailReport('ops@example.test');
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/reports/email',
+			path: '/cipherwiz/v1/reports/email',
 			method: 'POST',
 			data: { to: 'ops@example.test' },
 		});
 
 		await client.emailReport();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/reports/email',
+			path: '/cipherwiz/v1/reports/email',
 			method: 'POST',
 			data: {},
 		});
 
 		await client.getMultisiteOverview();
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/multisite/overview',
+			path: '/cipherwiz/v1/multisite/overview',
 			method: 'GET',
 		});
 
 		await client.bulkScanMultisite([1, 2, 3]);
 		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/wp-cipher/v1/multisite/bulk-scan',
+			path: '/cipherwiz/v1/multisite/bulk-scan',
 			method: 'POST',
 			data: { site_ids: [1, 2, 3], scan_type: 'quick' },
 		});

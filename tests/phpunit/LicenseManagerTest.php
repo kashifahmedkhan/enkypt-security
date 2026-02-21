@@ -1,17 +1,17 @@
 <?php
 /**
- * Tests for WP_Cipher_License_Manager.
+ * Tests for CipherWiz_License_Manager.
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
-use WP_Cipher\WP_Cipher_License_Manager;
+use CipherWiz\CipherWiz_License_Manager;
 
-final class LicenseManagerTest extends WP_Cipher_Test_Case {
+final class LicenseManagerTest extends CipherWiz_Test_Case {
 	public function test_activate_persists_license_data_and_enables_features(): void {
-		$GLOBALS['wpcipher_test_remote_post'] = static function ( string $url, array $args ): array {
+		$GLOBALS['cipherwiz_test_remote_post'] = static function ( string $url, array $args ): array {
 			return array(
 				'response' => array( 'code' => 200 ),
 				'body'     => wp_json_encode(
@@ -30,21 +30,21 @@ final class LicenseManagerTest extends WP_Cipher_Test_Case {
 			);
 		};
 
-		$manager = new WP_Cipher_License_Manager();
+		$manager = new CipherWiz_License_Manager();
 		$result  = $manager->activate( ' ABCD-EFGH-IJKL-MNOP ' );
 
 		$this->assertTrue( $result['success'] );
 		$this->assertSame( 'growth', $result['data']['tier'] );
-		$this->assertSame( 'growth', get_option( 'wpcipher_license_tier' ) );
-		$this->assertSame( 'active', get_option( 'wpcipher_license_status' ) );
+		$this->assertSame( 'growth', get_option( 'cipherwiz_license_tier' ) );
+		$this->assertSame( 'active', get_option( 'cipherwiz_license_status' ) );
 		$this->assertTrue( $manager->has_feature( 'waf' ) );
 	}
 
 	public function test_validate_returns_cached_result_without_remote_call(): void {
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
-		update_option( 'wpcipher_license_instance_id', 'inst_1' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_instance_id', 'inst_1' );
 
-		$cache_key = 'wpcipher_license_cache_' . md5( 'AAAA-BBBB-CCCC-DDDD' );
+		$cache_key = 'cipherwiz_license_cache_' . md5( 'AAAA-BBBB-CCCC-DDDD' );
 		$cached    = array(
 			'valid'      => true,
 			'tier'       => 'scale',
@@ -54,7 +54,7 @@ final class LicenseManagerTest extends WP_Cipher_Test_Case {
 		set_transient( $cache_key, $cached, DAY_IN_SECONDS );
 
 		$remote_calls                         = 0;
-		$GLOBALS['wpcipher_test_remote_post'] = static function () use ( &$remote_calls ): array {
+		$GLOBALS['cipherwiz_test_remote_post'] = static function () use ( &$remote_calls ): array {
 			++$remote_calls;
 			return array(
 				'response' => array( 'code' => 200 ),
@@ -62,7 +62,7 @@ final class LicenseManagerTest extends WP_Cipher_Test_Case {
 			);
 		};
 
-		$manager = new WP_Cipher_License_Manager();
+		$manager = new CipherWiz_License_Manager();
 		$result  = $manager->validate();
 
 		$this->assertSame( $cached, $result );
@@ -70,50 +70,50 @@ final class LicenseManagerTest extends WP_Cipher_Test_Case {
 	}
 
 	public function test_check_multisite_limit_fails_when_subsite_limit_exceeded(): void {
-		update_option( 'wpcipher_license_tier', 'growth' );
-		update_option( 'wpcipher_license_status', 'active' );
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
-		$GLOBALS['wpcipher_test_sites']        = array( 1, 2, 3, 4, 5, 6 );
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_sites']        = array( 1, 2, 3, 4, 5, 6 );
 
-		$manager = new WP_Cipher_License_Manager();
+		$manager = new CipherWiz_License_Manager();
 		$result  = $manager->check_multisite_limit();
 
-		$this->assertWpError( $result, 'wpcipher_multisite_limit_exceeded' );
+		$this->assertWpError( $result, 'cipherwiz_multisite_limit_exceeded' );
 	}
 
 	public function test_advanced_hardening_policy_feature_is_growth_and_scale_only(): void {
-		$manager = new WP_Cipher_License_Manager();
+		$manager = new CipherWiz_License_Manager();
 
-		update_option( 'wpcipher_license_tier', 'starter' );
-		update_option( 'wpcipher_license_status', 'inactive' );
-		update_option( 'wpcipher_license_key', '' );
+		update_option( 'cipherwiz_license_tier', 'starter' );
+		update_option( 'cipherwiz_license_status', 'inactive' );
+		update_option( 'cipherwiz_license_key', '' );
 		$this->assertFalse( $manager->has_feature( 'hardening_advanced_policy' ) );
 
-		update_option( 'wpcipher_license_tier', 'growth' );
-		update_option( 'wpcipher_license_status', 'active' );
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 		$this->assertTrue( $manager->has_feature( 'hardening_advanced_policy' ) );
 
-		update_option( 'wpcipher_license_tier', 'scale' );
+		update_option( 'cipherwiz_license_tier', 'scale' );
 		$this->assertTrue( $manager->has_feature( 'hardening_advanced_policy' ) );
 	}
 
 	public function test_priority_support_feature_is_growth_and_scale_only(): void {
-		$manager = new WP_Cipher_License_Manager();
+		$manager = new CipherWiz_License_Manager();
 
-		update_option( 'wpcipher_license_tier', 'starter' );
-		update_option( 'wpcipher_license_status', 'inactive' );
-		update_option( 'wpcipher_license_key', '' );
+		update_option( 'cipherwiz_license_tier', 'starter' );
+		update_option( 'cipherwiz_license_status', 'inactive' );
+		update_option( 'cipherwiz_license_key', '' );
 		$this->assertFalse( $manager->has_feature( 'priority_support' ) );
 
-		update_option( 'wpcipher_license_tier', 'growth' );
-		update_option( 'wpcipher_license_status', 'active' );
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 		$this->assertTrue( $manager->has_feature( 'priority_support' ) );
 
-		update_option( 'wpcipher_license_tier', 'scale' );
+		update_option( 'cipherwiz_license_tier', 'scale' );
 		$this->assertTrue( $manager->has_feature( 'priority_support' ) );
 	}
 }

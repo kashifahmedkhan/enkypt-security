@@ -61,7 +61,7 @@ export const MultiSite: React.FC = () => {
 	const [error, setError] = useState<string | null>(null);
 
 	const isNetworkContext =
-		window.wpcipherData?.isMultisite && window.wpcipherData?.isNetwork;
+		window.cipherwizData?.isMultisite && window.cipherwizData?.isNetwork;
 
 	const loadOverview = useCallback(async () => {
 		setIsLoading(true);

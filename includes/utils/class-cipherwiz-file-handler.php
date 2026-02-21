@@ -2,27 +2,27 @@
 /**
  * File handler utility class
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage Utils
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class WP_Cipher_File_Handler
+ * Class CipherWiz_File_Handler
  *
  * Handles file path sanitization, validation, and directory operations.
  *
  * @since 1.0.0
  */
-class WP_Cipher_File_Handler {
+class CipherWiz_File_Handler {
 
 	/**
 	 * Directories to skip during file listing.
@@ -35,7 +35,7 @@ class WP_Cipher_File_Handler {
 		'vendor',
 		'.svn',
 		'.hg',
-		'wpcipher-quarantine',
+		'cipherwiz-quarantine',
 	);
 
 	/**

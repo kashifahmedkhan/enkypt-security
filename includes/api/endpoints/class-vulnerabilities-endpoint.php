@@ -2,21 +2,21 @@
 /**
  * Vulnerabilities REST API endpoint
  *
- * @package WP_Cipher
+ * @package CipherWiz
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\API\WP_Cipher_API;
-use WP_Cipher\Modules\WP_Cipher_Vulnerability_Scanner;
+use CipherWiz\API\CipherWiz_API;
+use CipherWiz\Modules\CipherWiz_Vulnerability_Scanner;
 
 /**
  * Class Vulnerabilities_Endpoint
@@ -39,7 +39,7 @@ class Vulnerabilities_Endpoint {
 	public function register_routes(): void {
 		// GET /vulnerabilities.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/vulnerabilities',
 			array(
 				'methods'             => 'GET',
@@ -68,7 +68,7 @@ class Vulnerabilities_Endpoint {
 
 		// POST /vulnerabilities/scan.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/vulnerabilities/scan',
 			array(
 				'methods'             => 'POST',
@@ -79,7 +79,7 @@ class Vulnerabilities_Endpoint {
 
 		// GET /vulnerabilities/status.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/vulnerabilities/status',
 			array(
 				'methods'             => 'GET',
@@ -90,7 +90,7 @@ class Vulnerabilities_Endpoint {
 
 		// POST /vulnerabilities/{id}/ignore.
 		register_rest_route(
-			WP_Cipher_API::NAMESPACE,
+			CipherWiz_API::NAMESPACE,
 			'/vulnerabilities/(?P<id>[\d]+)/ignore',
 			array(
 				'methods'             => 'POST',
@@ -123,7 +123,7 @@ class Vulnerabilities_Endpoint {
 			$args['status'] = $status;
 		}
 
-		$result = WP_Cipher_Vulnerability_Scanner::get_vulnerabilities( $args );
+		$result = CipherWiz_Vulnerability_Scanner::get_vulnerabilities( $args );
 
 		return rest_ensure_response(
 			array(
@@ -144,7 +144,7 @@ class Vulnerabilities_Endpoint {
 	 * @return \WP_REST_Response Scan summary.
 	 */
 	public function run_scan(): \WP_REST_Response {
-		$result = WP_Cipher_Vulnerability_Scanner::run_scan();
+		$result = CipherWiz_Vulnerability_Scanner::run_scan();
 
 		return rest_ensure_response(
 			array(
@@ -164,7 +164,7 @@ class Vulnerabilities_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => true,
-				'data'    => WP_Cipher_Vulnerability_Scanner::get_scan_status(),
+				'data'    => CipherWiz_Vulnerability_Scanner::get_scan_status(),
 			)
 		);
 	}
@@ -177,7 +177,7 @@ class Vulnerabilities_Endpoint {
 	 */
 	public function ignore_vulnerability( \WP_REST_Request $request ): \WP_REST_Response {
 		$id      = (int) $request->get_param( 'id' );
-		$updated = WP_Cipher_Vulnerability_Scanner::ignore_vulnerability( $id );
+		$updated = CipherWiz_Vulnerability_Scanner::ignore_vulnerability( $id );
 
 		return rest_ensure_response(
 			array(

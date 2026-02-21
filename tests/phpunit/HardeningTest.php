@@ -5,18 +5,18 @@
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use WP_Cipher\Modules\WP_Cipher_Hardening;
+use CipherWiz\Modules\CipherWiz_Hardening;
 
-final class HardeningTest extends WP_Cipher_Test_Case {
+final class HardeningTest extends CipherWiz_Test_Case {
 	private function enable_hardening(): void {
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array(
 				'hardening_enabled'                => true,
 				'hardening_profile'                => 'baseline',
@@ -37,21 +37,21 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 	}
 
 	private function enable_growth_advanced_policy(): void {
-		update_option( 'wpcipher_license_tier', 'growth' );
-		update_option( 'wpcipher_license_status', 'active' );
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 	}
 
 	public function test_xmlrpc_is_disabled_when_hardening_is_enabled(): void {
 		$this->enable_hardening();
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 
 		$this->assertFalse( $module->filter_xmlrpc_enabled( true ) );
 	}
 
 	public function test_generator_and_asset_version_are_hidden_when_hardening_is_enabled(): void {
 		$this->enable_hardening();
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 
 		$this->assertSame( '', $module->filter_the_generator( 'WordPress 6.9' ) );
 
@@ -64,7 +64,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 	public function test_xmlrpc_methods_are_removed_when_hardening_is_enabled(): void {
 		$this->enable_hardening();
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 
 		$methods = array(
 			'system.listMethods' => static function (): array {
@@ -80,9 +80,9 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		$this->enable_hardening();
 		$this->enable_growth_advanced_policy();
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array_merge(
-				get_option( 'wpcipher_settings', array() ),
+				get_option( 'cipherwiz_settings', array() ),
 				array(
 					'hardening_xmlrpc_policy' => 'allow_jetpack',
 				)
@@ -91,7 +91,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 		$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0';
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$this->assertFalse( $module->filter_xmlrpc_enabled( true ) );
 	}
 
@@ -99,9 +99,9 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		$this->enable_hardening();
 		$this->enable_growth_advanced_policy();
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array_merge(
-				get_option( 'wpcipher_settings', array() ),
+				get_option( 'cipherwiz_settings', array() ),
 				array(
 					'hardening_xmlrpc_policy' => 'allow_jetpack',
 				)
@@ -110,7 +110,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 		$_SERVER['HTTP_USER_AGENT'] = 'Jetpack by WordPress.com';
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$this->assertTrue( $module->filter_xmlrpc_enabled( true ) );
 	}
 
@@ -118,9 +118,9 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		$this->enable_hardening();
 		$this->enable_growth_advanced_policy();
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array_merge(
-				get_option( 'wpcipher_settings', array() ),
+				get_option( 'cipherwiz_settings', array() ),
 				array(
 					'hardening_xmlrpc_policy'          => 'allowlist_only',
 					'hardening_exception_ip_allowlist' => array( '127.0.0.1' ),
@@ -130,7 +130,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 		$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$this->assertTrue( $module->filter_xmlrpc_enabled( true ) );
 	}
 
@@ -141,9 +141,9 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		$bypass_until = gmdate( 'Y-m-d H:i:s', time() + 600 );
 
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array_merge(
-				get_option( 'wpcipher_settings', array() ),
+				get_option( 'cipherwiz_settings', array() ),
 				array(
 					'hardening_xmlrpc_policy'          => 'disabled',
 					'hardening_exception_bypass_until' => $bypass_until,
@@ -151,15 +151,15 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 			)
 		);
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$this->assertTrue( $module->filter_xmlrpc_enabled( true ) );
 	}
 
 	public function test_author_enumeration_query_is_blocked_for_anonymous_requests(): void {
 		$this->enable_hardening();
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 
-		$GLOBALS['wpcipher_test_is_user_logged_in'] = false;
+		$GLOBALS['cipherwiz_test_is_user_logged_in'] = false;
 		$query_vars = array( 'author' => '2' );
 		$result     = $module->filter_author_enumeration_request( $query_vars );
 
@@ -169,9 +169,9 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 	public function test_rest_user_endpoints_are_hidden_for_anonymous_requests(): void {
 		$this->enable_hardening();
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 
-		$GLOBALS['wpcipher_test_is_user_logged_in'] = false;
+		$GLOBALS['cipherwiz_test_is_user_logged_in'] = false;
 		$endpoints = array(
 			'/wp/v2/users'               => array( 'GET' ),
 			'/wp/v2/users/(?P<id>[\\d]+)' => array( 'GET' ),
@@ -190,23 +190,23 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		$this->enable_hardening();
 		$this->enable_growth_advanced_policy();
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array_merge(
-				get_option( 'wpcipher_settings', array() ),
+				get_option( 'cipherwiz_settings', array() ),
 				array(
 					'hardening_enum_rest_users_policy' => 'hide_directory',
 				)
 			)
 		);
 
-		$GLOBALS['wpcipher_test_is_user_logged_in'] = false;
+		$GLOBALS['cipherwiz_test_is_user_logged_in'] = false;
 		$endpoints = array(
 			'/wp/v2/users'               => array( 'GET' ),
 			'/wp/v2/users/(?P<id>[\\d]+)' => array( 'GET' ),
 			'/wp/v2/users/me'            => array( 'GET' ),
 		);
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$result = $module->filter_rest_endpoints( $endpoints );
 
 		$this->assertArrayNotHasKey( '/wp/v2/users', $result );
@@ -218,9 +218,9 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		$this->enable_hardening();
 		$this->enable_growth_advanced_policy();
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array_merge(
-				get_option( 'wpcipher_settings', array() ),
+				get_option( 'cipherwiz_settings', array() ),
 				array(
 					'hardening_enum_block_query_param'    => false,
 					'hardening_enum_block_author_archive' => true,
@@ -228,8 +228,8 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 			)
 		);
 
-		$GLOBALS['wpcipher_test_is_user_logged_in'] = false;
-		$module                                     = new WP_Cipher_Hardening();
+		$GLOBALS['cipherwiz_test_is_user_logged_in'] = false;
+		$module                                     = new CipherWiz_Hardening();
 		$result                                     = $module->filter_author_enumeration_request(
 			array( 'author_name' => 'admin' )
 		);
@@ -239,10 +239,10 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 	}
 
 	public function test_network_hardening_settings_are_applied_in_multisite(): void {
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
 
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array(
 				'hardening_enabled'                => false,
 				'hardening_profile'                => 'baseline',
@@ -253,7 +253,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		);
 
 		update_site_option(
-			'wpcipher_network_settings',
+			'cipherwiz_network_settings',
 			array(
 				'hardening_enabled'                => true,
 				'hardening_profile'                => 'baseline',
@@ -263,18 +263,18 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 			)
 		);
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 
 		$this->assertFalse( $module->filter_xmlrpc_enabled( true ) );
 		$this->assertSame( '', $module->filter_the_generator( 'WordPress 6.9' ) );
 	}
 
 	public function test_network_advanced_policy_is_inherited_for_growth_multisite(): void {
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
 		$this->enable_growth_advanced_policy();
 
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array(
 				'hardening_enabled'       => true,
 				'hardening_disable_xmlrpc' => true,
@@ -283,7 +283,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		);
 
 		update_site_option(
-			'wpcipher_network_settings',
+			'cipherwiz_network_settings',
 			array(
 				'hardening_enabled'       => true,
 				'hardening_disable_xmlrpc' => true,
@@ -293,19 +293,19 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 		$_SERVER['HTTP_USER_AGENT'] = 'Jetpack by WordPress.com';
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$this->assertFalse( $module->filter_xmlrpc_enabled( true ) );
 	}
 
 	public function test_scale_multisite_site_override_can_replace_network_policy(): void {
-		$GLOBALS['wpcipher_test_is_multisite'] = true;
+		$GLOBALS['cipherwiz_test_is_multisite'] = true;
 
-		update_option( 'wpcipher_license_tier', 'scale' );
-		update_option( 'wpcipher_license_status', 'active' );
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_tier', 'scale' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		update_option(
-			'wpcipher_settings',
+			'cipherwiz_settings',
 			array(
 				'hardening_enabled'            => true,
 				'hardening_disable_xmlrpc'     => true,
@@ -315,7 +315,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 		);
 
 		update_site_option(
-			'wpcipher_network_settings',
+			'cipherwiz_network_settings',
 			array(
 				'hardening_enabled'       => true,
 				'hardening_disable_xmlrpc' => true,
@@ -325,7 +325,7 @@ final class HardeningTest extends WP_Cipher_Test_Case {
 
 		$_SERVER['HTTP_USER_AGENT'] = 'Jetpack by WordPress.com';
 
-		$module = new WP_Cipher_Hardening();
+		$module = new CipherWiz_Hardening();
 		$this->assertTrue( $module->filter_xmlrpc_enabled( true ) );
 	}
 }

@@ -1,4 +1,4 @@
-# WP Cipher
+# CipherWiz
 
 Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
 

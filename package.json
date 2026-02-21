@@ -1,8 +1,8 @@
 {
-  "name": "wp-cipher",
+  "name": "cipherwiz",
   "version": "1.0.0",
   "private": true,
-  "description": "WP Cipher - WordPress Security Platform",
+  "description": "CipherWiz - WordPress Security Platform",
   "browserslist": {
     "production": [
       ">0.5%",
@@ -25,7 +25,7 @@
     "lint:fix": "eslint --config config/eslintrc.js admin/src --ext .ts,.tsx --fix",
     "type-check": "tsc --noEmit",
     "format": "prettier --config config/prettierrc.json --write \"admin/src/**/*.{ts,tsx,css}\"",
-    "test:prepare": "rm -rf node_modules/.cache/wpcipher-tests node_modules/.cache/wpcipher-coverage && tsc -p tests/jest/tsconfig.build.json",
+    "test:prepare": "rm -rf node_modules/.cache/cipherwiz-tests node_modules/.cache/cipherwiz-coverage && tsc -p tests/jest/tsconfig.build.json",
     "test": "npm run test:prepare && jest --config tests/jest/jest.config.cjs",
     "test:watch": "npm run test:prepare && jest --config tests/jest/jest.config.cjs --watch",
     "test:coverage": "npm run test:prepare && jest --config tests/jest/jest.config.cjs --coverage"

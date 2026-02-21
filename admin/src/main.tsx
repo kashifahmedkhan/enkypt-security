@@ -7,7 +7,7 @@ import './styles/tailwind.css';
 // Configure apiFetch before the app renders.
 //
 // Without createRootURLMiddleware, apiFetch uses the raw path string as the
-// fetch() URL (e.g. "/wp-cipher/v1/health-score" → same-origin path, missing
+// fetch() URL (e.g. "/cipherwiz/v1/health-score" → same-origin path, missing
 // /wp-json/). Every request hits the wrong URL and returns 404.
 //
 // Without createNonceMiddleware, WordPress rejects all REST requests with 401.
@@ -15,17 +15,17 @@ import './styles/tailwind.css';
 // Order matters: root URL middleware must be registered first so it runs last
 // in the chain (middlewares execute in reverse registration order), converting
 // the path to a full URL before the nonce header is attached.
-if (window.wpcipherData?.restRoot) {
+if (window.cipherwizData?.restRoot) {
 	apiFetch.use(
-		apiFetch.createRootURLMiddleware(window.wpcipherData.restRoot),
+		apiFetch.createRootURLMiddleware(window.cipherwizData.restRoot),
 	);
 }
 
-if (window.wpcipherData?.nonce) {
-	apiFetch.use(apiFetch.createNonceMiddleware(window.wpcipherData.nonce));
+if (window.cipherwizData?.nonce) {
+	apiFetch.use(apiFetch.createNonceMiddleware(window.cipherwizData.nonce));
 }
 
-const rootElement = document.getElementById('wpcipher-root');
+const rootElement = document.getElementById('cipherwiz-root');
 
 if (rootElement) {
 	const root = ReactDOM.createRoot(rootElement);

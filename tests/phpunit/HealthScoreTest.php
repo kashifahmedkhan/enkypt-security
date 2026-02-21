@@ -1,15 +1,15 @@
 <?php
 /**
- * Tests for WP_Cipher_Health_Score.
+ * Tests for CipherWiz_Health_Score.
  */
 
 declare( strict_types=1 );
 
-namespace WP_Cipher\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
-use WP_Cipher\Modules\WP_Cipher_Health_Score;
+use CipherWiz\Modules\CipherWiz_Health_Score;
 
-final class HealthScoreTest extends WP_Cipher_Test_Case {
+final class HealthScoreTest extends CipherWiz_Test_Case {
 	/**
 	 * @param array<int, array<string, mixed>> $checks
 	 * @return array<string, mixed>
@@ -29,7 +29,7 @@ final class HealthScoreTest extends WP_Cipher_Test_Case {
 
 		$wpdb->prefix = 'custom_';
 
-		$GLOBALS['wpcipher_test_users_by_login'] = array();
+		$GLOBALS['cipherwiz_test_users_by_login'] = array();
 		update_option( 'siteurl', 'https://example.test' );
 		update_option( 'active_plugins', array( 'updraftplus/updraftplus.php' ) );
 
@@ -37,7 +37,7 @@ final class HealthScoreTest extends WP_Cipher_Test_Case {
 		set_site_transient( 'update_plugins', (object) array( 'response' => array() ) );
 		set_site_transient( 'update_themes', (object) array( 'response' => array() ) );
 
-		$module = new WP_Cipher_Health_Score();
+		$module = new CipherWiz_Health_Score();
 		$result = $module->calculate_score();
 
 		$this->assertSame( 10, count( $result['checks'] ) );
@@ -54,16 +54,16 @@ final class HealthScoreTest extends WP_Cipher_Test_Case {
 
 		$wpdb->prefix = 'wp_';
 
-		$GLOBALS['wpcipher_test_is_ssl']         = false;
-		$GLOBALS['wpcipher_test_users_by_login'] = array(
+		$GLOBALS['cipherwiz_test_is_ssl']         = false;
+		$GLOBALS['cipherwiz_test_users_by_login'] = array(
 			'admin' => new \WP_User( 1, 'admin', 'admin@example.test', array( 'administrator' ) ),
 		);
 
 		update_option( 'siteurl', 'http://example.test' );
 		update_option( 'active_plugins', array() );
-		update_option( 'wpcipher_license_tier', 'growth' );
-		update_option( 'wpcipher_license_status', 'active' );
-		update_option( 'wpcipher_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		set_site_transient(
 			'update_core',
@@ -86,7 +86,7 @@ final class HealthScoreTest extends WP_Cipher_Test_Case {
 			)
 		);
 
-		$module = new WP_Cipher_Health_Score();
+		$module = new CipherWiz_Health_Score();
 		$result = $module->calculate_score();
 
 		$this->assertLessThan( 70, $result['score'] );

@@ -69,7 +69,7 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 	description,
 	isLocked,
 }) => {
-	const upgradeUrl = `${window.wpcipherData?.adminUrl ?? ''}admin.php?page=wp-cipher-upgrade`;
+	const upgradeUrl = 'https://cipherwiz.com';
 
 	return (
 		<Card>
@@ -83,7 +83,7 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 							<Lock className="h-4 w-4 text-yellow-400" />
 							<Badge variant="warning">Growth Tier Required</Badge>
 						</div>
-						<a href={upgradeUrl}>
+						<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
 							<Button variant="primary" size="sm">
 								<Rocket className="h-4 w-4" />
 								Upgrade to Growth
