@@ -2,10 +2,12 @@ jest.mock('@wordpress/api-fetch');
 
 const apiFetch = require('@wordpress/api-fetch');
 const client = require('@/api/client');
+const { Blob: NodeBlob } = require('buffer');
 
 describe('api client', () => {
 	beforeEach(() => {
 		apiFetch.mockReset();
+		global.Blob = NodeBlob;
 		global.window = {
 			atob: (value) => Buffer.from(value, 'base64').toString('binary'),
 		};

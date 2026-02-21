@@ -1115,7 +1115,7 @@ wp_cipherwiz_vulnerabilities
 
 ❌ WRONG:
 wp_logs           // Too generic, conflicts likely
-wp_cipher_logs    // Missing 'security' namespace
+wp_security_logs  // Naming does not match plugin slug convention
 cipherwiz_logs     // Missing wp_ prefix
 wp_wpc_logs       // Abbreviations unclear
 ```

@@ -14,6 +14,7 @@
 | 2026-02-19 | `package.json`, `package-lock.json` | JavaScript test script existed but `jest` was missing from dev dependencies, so `npm test` failed with `jest: command not found`; additionally, no test files currently exist so plain `jest` exits with code 1 | Installed `jest` as a dev dependency and updated scripts to use `--passWithNoTests` for `test` and `test:coverage` so the verification pipeline passes until tests are added |
 | 2026-02-20 | `includes/modules/class-cipherwiz-2fa.php` | Backup codes are generated and displayed in `XXXX-XXXX` format, but verification only stripped whitespace, so hyphenated codes were rejected as invalid | Normalized incoming 2FA code input to alphanumeric uppercase before verification (`preg_replace('/[^A-Za-z0-9]/', '', ...)`) so backup codes now work with or without separators |
 | 2026-02-20 | `includes/utils/class-cipherwiz-logger.php`, `includes/modules/class-cipherwiz-waf.php`, `includes/modules/class-cipherwiz-country-blocker.php` | Client IP resolution trusted forwarded headers unconditionally, allowing spoofed `X-Forwarded-For` values to bypass lockouts and skew WAF/geo decisions when directly exposed | Hardened proxy handling to trust forwarded headers only when `REMOTE_ADDR` is private/reserved (reverse-proxy scenario), otherwise fallback to direct remote address |
+| 2026-02-21 | `docs/plan.md`, `docs/*` | Documentation still contained legacy naming variants from the old plugin identity after the rename migration | Updated docs to use `CipherWiz` naming and added explicit migration notes in planning records |
 **Document Purpose:** Step-by-step development roadmap for building CipherWiz from scratch.
 
 ---
@@ -305,7 +306,8 @@
 - Post-Week 14 remediation: Ran Plugin Check ruleset and fixed all actionable findings in test scaffolding (`tests/phpunit/bootstrap.php`, `tests/phpunit/PerformanceBaselineTest.php`), plus moved Jest transpile/coverage artifacts under `node_modules/.cache` to prevent generated-file noise.
 - Plugin Check follow-up: Added direct file access protection guard in `tests/phpunit/IntegrationWorkflowsTest.php` to resolve `missing_direct_file_access_protection`.
 - Plugin Check warning cleanup (`docs/errors.json`): resolved repeated namespace and DB-query warning classes across modules/tests, and suppressed test bootstrap global shim prefix warnings used for PHPUnit WordPress stubs.
-- Trademark warning cleanup: updated plugin display name strings in `cipherwiz.php` and `readme.txt` from `CipherWiz` to `CipherWiz` (slug remains `cipherwiz`).
+- Trademark warning cleanup: updated plugin display name strings in `cipherwiz.php` and `readme.txt` from legacy branding to `CipherWiz` (slug remains `cipherwiz`).
+- Documentation naming alignment (2026-02-21): standardized remaining legacy naming references in `docs/` to `CipherWiz`.
 - End-user packaging: created release archive `releases/cipherwiz-2.0.0-end-user.zip` excluding dev/test/docs/tooling directories for localhost install validation.
 - Final distribution packaging: created `releases/cipherwiz-2.0.0-distribution.zip` from a staged build after `composer install --no-dev --optimize-autoloader`, plus checksum file `releases/cipherwiz-2.0.0-distribution.zip.sha256`.
 - Verification:
