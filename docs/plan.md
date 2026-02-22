@@ -520,19 +520,10 @@
 
 ## Developer Test Keys (Local/Dev Sites)
 
-To unlock Growth or Scale tier features on localhost or dev sites **without** a real LemonSqueezy license, add this to your `wp-config.php`:
-
-```php
-// Unlock Growth tier locally (remove before deploying to production)
-define( 'CIPHERWIZ_DEV_LICENSE', 'growth' );
-
-// Or unlock Scale tier:
-define( 'CIPHERWIZ_DEV_LICENSE', 'scale' );
-```
-
-**How it works:** When `CIPHERWIZ_DEV_LICENSE` is defined, the License Manager (built in Week 6) bypasses the LemonSqueezy API entirely and treats the site as having the specified tier activated. This constant is never present on production sites (it lives only in your local `wp-config.php`), so there is zero risk of license bypass in the wild.
-
-**Never commit `wp-config.php` with this constant to version control.**
+**Policy Update (2026-02-22):**
+- Premium tiers on localhost/dev must be activated through real purchased license keys.
+- No documented backdoor or local tier-bypass mechanism should be shipped or referenced in user-facing docs.
+- Any historical developer-only bypass notes are deprecated and removed from release guidance.
 
 ---
 
