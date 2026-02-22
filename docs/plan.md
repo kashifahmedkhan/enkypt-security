@@ -465,13 +465,13 @@
 
 | # | Task | Dependencies | Est. Hours | Status |
 |---|------|-------------|-----------|--------|
-| 15.1 | `readme.txt` — WordPress.org formatted | All | 3h | ⬜ |
+| 15.1 | `readme.txt` — WordPress.org formatted | All | 3h | ✅ |
 | 15.2 | Plugin screenshots (5-7 high-quality) | All React | 2h | ⬜ |
 | 15.3 | Plugin banner (1544x500, 772x250) | None | 1h | ⬜ |
 | 15.4 | Plugin icon (256x256) | None | 1h | ⬜ |
-| 15.5 | WordPress.org compliance review (no phone-home, no obfuscation) | All | 3h | ⬜ |
+| 15.5 | WordPress.org compliance review (no phone-home, no obfuscation) | All | 3h | ✅ |
 | 15.6 | SVN setup + initial submission | 15.1-15.5 | 2h | ⬜ |
-| 15.7 | Build release ZIP (exclude dev files) | All | 1h | ⬜ |
+| 15.7 | Build release ZIP (exclude dev files) | All | 1h | ✅ |
 
 > **✅ Milestone:** Plugin submitted to WordPress.org review queue.
 
@@ -484,13 +484,35 @@
 | # | Task | Dependencies | Est. Hours | Status |
 |---|------|-------------|-----------|--------|
 | 16.1 | Beta deploy to 5-10 test sites | 15.7 | 4h | ⬜ |
-| 16.2 | Bug triage & fixes | 16.1 | 6h | ⬜ |
-| 16.3 | UI polish: animations, transitions, micro-interactions | 16.1 | 4h | ⬜ |
-| 16.4 | Edge case handling (timeouts, API failures) | 16.1 | 3h | ⬜ |
+| 16.2 | Bug triage & fixes | 16.1 | 6h | ✅ |
+| 16.3 | UI polish: animations, transitions, micro-interactions | 16.1 | 4h | ✅ |
+| 16.4 | Edge case handling (timeouts, API failures) | 16.1 | 3h | ✅ |
 | 16.5 | LemonSqueezy product/checkout setup | None | 2h | ⬜ |
-| 16.6 | Final regression testing | 16.2-16.4 | 3h | ⬜ |
+| 16.6 | Final regression testing | 16.2-16.4 | 3h | ✅ |
 
 > **🚀 Milestone:** Production launch!
+
+**Progress Log (2026-02-22):**
+- Completed 15.1: Updated `readme.txt` to WordPress.org-style structure (Description, FAQ, Screenshots, Installation, Changelog, Upgrade Notice) and added explicit external-service disclosures for license and vulnerability scanning flows.
+- Completed 15.5: Performed compliance-focused review for obfuscation/phone-home concerns; confirmed no hidden telemetry patterns and documented optional external calls in `readme.txt`.
+- Completed 15.7: Built WordPress.org-ready production copy at `/Users/kashifahmedkhan/Local Sites/codebuff/app/public/wp-content/plugins/cipherwiz-wporg-copy-20260222-044804` and packaged zip `/Users/kashifahmedkhan/Local Sites/codebuff/app/public/wp-content/plugins/cipherwiz-wporg-copy-20260222-044804.zip` with dev files excluded.
+- Completed 16.2: Triaged latest QA issues and resolved blocking regressions from forced audit dependency drift (lint/test pipeline restored).
+- Completed 16.3: Added UI micro-interaction polish in `admin/src/components/layout/DashboardLayout.tsx` (motion hover/tap feedback on sidebar navigation links).
+- Completed 16.4: Added API-client edge-case handling in `admin/src/api/client.ts`:
+  - environment-safe Base64 decode fallback for report download (browser/Node-compatible),
+  - multisite bulk-scan request sanitization with explicit invalid-input guard.
+- Completed 16.6: Final regression run results:
+  - `npm run type-check` ✅
+  - `npm run lint` ✅
+  - `npm test -- --passWithNoTests` ✅
+  - `npm run build:check-size` ✅ (`admin/dist/dashboard.js` gzip `139.86 KB`)
+  - `vendor/bin/phpunit --configuration phpunit.xml` ✅ (`57 tests, 149 assertions`)
+  - `vendor/bin/phpcs --standard=phpcs-rules.xml --warning-severity=0 includes/` ✅
+  - Browser smoke automation: Chromium ✅, Firefox ✅, WebKit ⚠️ blocked by host runtime mismatch (`_WKBrowserContext`) and requires Safari-native manual check.
+
+**Remaining User-Owned Tasks:**
+- Week 15: 15.2 screenshots, 15.3 banners, 15.4 icon, 15.6 SVN submission.
+- Week 16: 16.1 beta deploy to external test sites, 16.5 LemonSqueezy product/checkout setup.
 
 ---
 

@@ -155,9 +155,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 							const href = `${adminUrl}admin.php?page=${item.page}`;
 
 							return (
-								<a
+								<motion.a
 									key={item.id}
 									href={href}
+									whileHover={{ x: 2 }}
+									whileTap={{ scale: 0.99 }}
+									transition={{ duration: 0.15, ease: 'easeOut' }}
 									className={clsx(
 										'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
 										isActive
@@ -170,7 +173,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 								>
 									{item.icon}
 									{item.label}
-								</a>
+								</motion.a>
 							);
 						})}
 					</nav>
