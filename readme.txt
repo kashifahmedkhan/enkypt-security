@@ -12,12 +12,53 @@ Advanced WordPress security platform with malware scanning, WAF, and vulnerabili
 
 == Description ==
 
-CipherWiz helps secure WordPress sites with:
+CipherWiz helps protect WordPress sites with a modern security dashboard and layered protection controls.
 
-* Malware scanning and quarantine workflows
-* Web application firewall (WAF) protection
-* Vulnerability scanning support
-* Security reporting and logging
+Core capabilities include:
+
+* Security health score with actionable checks
+* Malware scanning with quarantine workflow
+* Web Application Firewall (WAF) monitoring and blocking modes
+* Login protection and lockout controls
+* File integrity monitoring
+* Vulnerability scanner workflow
+* Country blocking controls
+* Security reports and activity logs
+* Two-factor authentication (2FA)
+* Multisite-aware security overview (tier dependent)
+
+External services:
+
+* Optional license validation requests to LemonSqueezy when a license key is activated.
+* Optional vulnerability intelligence requests to WPScan when vulnerability scanning is enabled/configured.
+
+The plugin does not obfuscate code and does not perform hidden telemetry collection.
+
+== Frequently Asked Questions ==
+
+= Does CipherWiz work on multisite? =
+
+Yes. CipherWiz supports multisite-aware administration and reporting based on plan/tier features.
+
+= Does CipherWiz send data to third parties? =
+
+Only for explicitly enabled/used features:
+
+* License validation (LemonSqueezy) when activating/deactivating a license key.
+* Vulnerability scanner lookups (WPScan) when that scanner is run/configured.
+
+= Can I use CipherWiz on localhost without a paid key? =
+
+Yes. Developer test keys are supported via `wp-config.php` constants for local/dev workflows.
+
+== Screenshots ==
+
+1. Security dashboard with health score and alerts.
+2. Malware scanner controls with progress and threat list.
+3. WAF event log and protection mode controls.
+4. Settings and hardening controls.
+5. Reports and export workflow.
+6. Multisite overview (when applicable).
 
 == Installation ==
 
@@ -28,4 +69,9 @@ CipherWiz helps secure WordPress sites with:
 == Changelog ==
 
 = 1.0.0 =
-* Initial 2.x release.
+* Initial public release candidate with core security dashboard, scanner, WAF, hardening, reporting, and multisite-aware workflows.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+Initial release.

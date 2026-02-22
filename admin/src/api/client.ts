@@ -29,6 +29,25 @@ import type {
 const BASE_PATH = '/cipherwiz/v1';
 type SettingsScope = 'site' | 'network';
 
+function decodeBase64(base64: string): string {
+	const runtime = globalThis as {
+		atob?: (value: string) => string;
+		Buffer?: {
+			from: (value: string, encoding: string) => { toString: (encoding: string) => string };
+		};
+	};
+
+	if (typeof runtime.atob === 'function') {
+		return runtime.atob(base64);
+	}
+
+	if (runtime.Buffer) {
+		return runtime.Buffer.from(base64, 'base64').toString('binary');
+	}
+
+	throw new Error('Base64 decoding is not available in this environment.');
+}
+
 export async function getHealthScore(): Promise<ApiResponse<HealthScore>> {
 	return apiFetch<ApiResponse<HealthScore>>({
 		path: `${BASE_PATH}/health-score`,
@@ -511,7 +530,7 @@ export async function downloadLatestReportPdf(): Promise<Blob> {
 		throw new Error('Invalid PDF response');
 	}
 
-	const binary = window.atob(res.data.pdf_base64);
+	const binary = decodeBase64(res.data.pdf_base64);
 	const bytes = new Uint8Array(binary.length);
 	for (let i = 0; i < binary.length; i += 1) {
 		bytes[i] = binary.charCodeAt(i);
@@ -535,9 +554,17 @@ export async function bulkScanMultisite(
 	siteIds: number[],
 	scanType: 'quick' | 'full' | 'deep' = 'quick',
 ): Promise<ApiResponse<MultisiteBulkScanResult>> {
+	const sanitizedSiteIds = siteIds
+		.filter((siteId) => Number.isInteger(siteId) && siteId > 0)
+		.map((siteId) => Number(siteId));
+
+	if (sanitizedSiteIds.length === 0) {
+		throw new Error('No valid site IDs were provided for multisite scan.');
+	}
+
 	return apiFetch<ApiResponse<MultisiteBulkScanResult>>({
 		path: `${BASE_PATH}/multisite/bulk-scan`,
 		method: 'POST',
-		data: { site_ids: siteIds, scan_type: scanType },
+		data: { site_ids: sanitizedSiteIds, scan_type: scanType },
 	});
 }
