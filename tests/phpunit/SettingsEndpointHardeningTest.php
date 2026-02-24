@@ -66,32 +66,7 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 		$this->assertFalse( (bool) ( $settings['hardening_block_user_enumeration'] ?? true ) );
 	}
 
-	public function test_starter_tier_cannot_persist_advanced_hardening_policy_settings(): void {
-		update_option( 'cipherwiz_license_tier', 'starter' );
-		update_option( 'cipherwiz_license_status', 'inactive' );
-		update_option( 'cipherwiz_license_key', '' );
-
-		$endpoint = new Settings_Endpoint();
-		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
-		$request->set_param( 'scope', 'site' );
-		$request->set_json_params(
-			array(
-				'hardening_xmlrpc_policy' => 'allow_jetpack',
-			)
-		);
-
-		$response = $endpoint->update_settings( $request );
-		$data     = $response->get_data();
-		$settings = $data['data'] ?? array();
-
-		$this->assertSame( 'disabled', (string) ( $settings['hardening_xmlrpc_policy'] ?? 'disabled' ) );
-	}
-
-	public function test_growth_tier_can_persist_advanced_hardening_policy_settings(): void {
-		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
-
+	public function test_advanced_hardening_policy_settings_can_be_persisted(): void {
 		$endpoint = new Settings_Endpoint();
 		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
 		$request->set_param( 'scope', 'site' );
@@ -108,11 +83,7 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 		$this->assertSame( 'allow_jetpack', (string) ( $settings['hardening_xmlrpc_policy'] ?? '' ) );
 	}
 
-	public function test_growth_tier_cannot_set_scale_only_site_override_flag(): void {
-		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
-
+	public function test_site_override_flag_can_be_set(): void {
 		$endpoint = new Settings_Endpoint();
 		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
 		$request->set_param( 'scope', 'site' );
@@ -126,6 +97,6 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 		$data     = $response->get_data();
 		$settings = $data['data'] ?? array();
 
-		$this->assertFalse( (bool) ( $settings['hardening_advanced_override'] ?? false ) );
+		$this->assertTrue( (bool) ( $settings['hardening_advanced_override'] ?? false ) );
 	}
 }

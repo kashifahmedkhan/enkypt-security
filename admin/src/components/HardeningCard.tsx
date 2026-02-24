@@ -9,7 +9,6 @@ import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { getSettings, updateSettings } from '@/api/client';
 import type { PluginSettings } from '@/api/types';
-import { useUserStore } from '@/stores/userStore';
 
 type NoticeType = 'success' | 'error';
 
@@ -34,10 +33,8 @@ export const HardeningCard: React.FC = () => {
 	const settingsScope = window.cipherwizData?.isNetwork ? 'network' : 'site';
 	const isMultisite = Boolean(window.cipherwizData?.isMultisite);
 	const isNetwork = Boolean(window.cipherwizData?.isNetwork);
-	const licenseTier = useUserStore((state) => state.licenseTier);
-	const hasAdvancedPolicy =
-		licenseTier === 'growth' || licenseTier === 'scale';
-	const canUseSiteOverride = hasAdvancedPolicy && licenseTier === 'scale' && isMultisite && !isNetwork;
+	const hasAdvancedPolicy = true;
+	const canUseSiteOverride = isMultisite && !isNetwork;
 	const [isLoading, setIsLoading] = useState(true);
 	const [isApplying, setIsApplying] = useState(false);
 	const [isSavingAdvanced, setIsSavingAdvanced] = useState(false);
@@ -360,10 +357,8 @@ export const HardeningCard: React.FC = () => {
 								exception allowlists.
 							</p>
 						</div>
-						<Badge variant={hasAdvancedPolicy ? 'info' : 'warning'}>
-							{hasAdvancedPolicy
-								? `${licenseTier.toUpperCase()} policy`
-								: 'Growth/Scale required'}
+						<Badge variant="info">
+							Advanced
 						</Badge>
 					</div>
 
@@ -513,11 +508,7 @@ export const HardeningCard: React.FC = () => {
 								</Button>
 							</div>
 						</div>
-					) : (
-						<div className="rounded-md border border-yellow-500/20 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-400">
-							Advanced hardening controls are available on Growth and Scale plans.
-						</div>
-					)}
+					) : null}
 				</div>
 
 				{isEnabled && (
