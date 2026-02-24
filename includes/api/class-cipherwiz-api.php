@@ -19,7 +19,6 @@ use CipherWiz\API\Endpoints\Scan_Endpoint;
 use CipherWiz\API\Endpoints\Threats_Endpoint;
 use CipherWiz\API\Endpoints\Settings_Endpoint;
 use CipherWiz\API\Endpoints\Logs_Endpoint;
-use CipherWiz\API\Endpoints\License_Endpoint;
 use CipherWiz\API\Endpoints\File_Integrity_Endpoint;
 use CipherWiz\API\Endpoints\WAF_Endpoint;
 use CipherWiz\API\Endpoints\Vulnerabilities_Endpoint;
@@ -80,7 +79,6 @@ class CipherWiz_API {
 			new Threats_Endpoint(),
 			new Settings_Endpoint(),
 			new Logs_Endpoint(),
-			new License_Endpoint(),
 			new File_Integrity_Endpoint(),
 			new WAF_Endpoint(),
 			new Vulnerabilities_Endpoint(),
@@ -207,24 +205,12 @@ class CipherWiz_API {
 		$site_ids = array_map( 'intval', $site_ids );
 
 		$license_manager = new CipherWiz_License_Manager();
-		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
-			return new \WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'cipherwiz' ),
-				),
-				403
-			);
-		}
-
-		$tier        = $license_manager->get_tier();
-		$site_limit  = $license_manager->get_multisite_limit();
-		$limit_check = $license_manager->check_multisite_limit();
+		$site_limit      = $license_manager->get_multisite_limit();
+		$limit_check     = $license_manager->check_multisite_limit();
 
 		$overview = array(
 			'generated_at' => current_time( 'mysql' ),
 			'license'      => array(
-				'tier'         => $tier,
 				'site_limit'   => $site_limit >= PHP_INT_MAX ? 0 : $site_limit,
 				'within_limit' => ! is_wp_error( $limit_check ),
 				'message'      => is_wp_error( $limit_check ) ? $limit_check->get_error_message() : '',
@@ -329,17 +315,7 @@ class CipherWiz_API {
 			);
 		}
 
-		$license_manager = new CipherWiz_License_Manager();
-		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
-			return new \WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'cipherwiz' ),
-				),
-				403
-			);
-		}
-
+		$license_manager    = new CipherWiz_License_Manager();
 		$requested_site_ids = $this->sanitize_site_ids( $request->get_param( 'site_ids' ) );
 		$all_site_ids       = get_sites(
 			array(

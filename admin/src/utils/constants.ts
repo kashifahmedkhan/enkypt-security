@@ -4,7 +4,6 @@ export const ROUTES = {
 	REPORTS: 'cipherwiz-reports',
 	SETTINGS: 'cipherwiz-settings',
 	MULTISITE: 'cipherwiz-multisite',
-	UPGRADE: 'cipherwiz-upgrade',
 } as const;
 
 export const SEVERITY_COLORS = {
@@ -40,28 +39,3 @@ export const GRADE_COLORS = {
 	'D-': 'from-orange-500 to-orange-600',
 	F: 'from-red-500 to-red-600',
 } as const;
-
-export const FREE_FEATURES = [
-	'health_score',
-	'basic_login_protection',
-	'activity_log',
-	'file_integrity',
-] as const;
-
-export const GROWTH_FEATURES = [
-	...FREE_FEATURES,
-	'hardening_advanced_policy',
-	'malware_scanner',
-	'waf',
-	'vulnerability_scanner',
-	'country_blocking',
-	'2fa',
-	'reports',
-	'multisite_dashboard',
-	'priority_support',
-] as const;
-
-export const SCALE_FEATURES = [
-	...GROWTH_FEATURES,
-	'white_label',
-] as const;

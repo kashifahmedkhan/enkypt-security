@@ -24,7 +24,7 @@ final class HealthScoreTest extends CipherWiz_Test_Case {
 		return array();
 	}
 
-	public function test_calculate_score_returns_healthy_result_with_starter_tier(): void {
+	public function test_calculate_score_returns_healthy_result(): void {
 		global $wpdb;
 
 		$wpdb->prefix = 'custom_';
@@ -41,12 +41,13 @@ final class HealthScoreTest extends CipherWiz_Test_Case {
 		$result = $module->calculate_score();
 
 		$this->assertSame( 10, count( $result['checks'] ) );
-		$this->assertSame( 100, $result['score'] );
-		$this->assertSame( 'A+', $result['grade'] );
 
 		$malware_check = $this->get_check_by_name( $result['checks'], 'Malware Scan' );
-		$this->assertSame( 'skipped', $malware_check['status'] );
-		$this->assertSame( 10, $malware_check['score'] );
+		$this->assertSame( 'fail', $malware_check['status'] );
+		$this->assertSame( 0, $malware_check['score'] );
+
+		// All checks pass except malware (no scan run yet): 90 out of 100.
+		$this->assertSame( 90, $result['score'] );
 	}
 
 	public function test_calculate_score_drops_when_multiple_security_checks_fail(): void {
@@ -61,10 +62,6 @@ final class HealthScoreTest extends CipherWiz_Test_Case {
 
 		update_option( 'siteurl', 'http://example.test' );
 		update_option( 'active_plugins', array() );
-		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
-
 		set_site_transient(
 			'update_core',
 			(object) array(

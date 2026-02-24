@@ -80,7 +80,7 @@ class CipherWiz_Core {
 	private function load_modules(): void {
 		$settings = $this->get_settings();
 
-		// Login Protection — always active (free tier feature).
+		// Login Protection.
 		$login_protection = new \CipherWiz\Modules\CipherWiz_Login_Protection();
 		$login_protection->init();
 
@@ -88,25 +88,25 @@ class CipherWiz_Core {
 		$hardening = new \CipherWiz\Modules\CipherWiz_Hardening();
 		$hardening->init();
 
-		// Malware Scanner — Growth tier feature; module registers its cron hook.
+		// Malware Scanner — registers its cron hook.
 		new \CipherWiz\Modules\CipherWiz_Malware_Scanner();
 
-		// Web Application Firewall — Growth tier feature.
+		// Web Application Firewall.
 		$waf = new \CipherWiz\Modules\CipherWiz_WAF();
 		$waf->init();
 
-		// Two-Factor Authentication — Growth tier feature.
+		// Two-Factor Authentication.
 		$twofa = new \CipherWiz\Modules\CipherWiz_2FA();
 		$twofa->init();
 
-		// Vulnerability Scanner — Growth tier feature (no hooks, API-driven).
+		// Vulnerability Scanner (no hooks, API-driven).
 		new \CipherWiz\Modules\CipherWiz_Vulnerability_Scanner();
 
-		// Country Blocker — Growth tier feature.
+		// Country Blocker.
 		$country_blocker = new \CipherWiz\Modules\CipherWiz_Country_Blocker();
 		$country_blocker->init();
 
-		// Security Reports — Growth tier feature; registers cron hook.
+		// Security Reports — registers cron hook.
 		$reports = new \CipherWiz\Modules\CipherWiz_Reports();
 		$reports->init();
 	}
@@ -308,11 +308,6 @@ class CipherWiz_Core {
 	 * @return void
 	 */
 	public function run_scheduled_malware_scan(): void {
-		$license_manager = new CipherWiz_License_Manager();
-		if ( ! $license_manager->has_feature( 'malware_scanner' ) ) {
-			return;
-		}
-
 		$settings = $this->get_settings();
 		if ( empty( $settings['malware_scan_enabled'] ) ) {
 			return;

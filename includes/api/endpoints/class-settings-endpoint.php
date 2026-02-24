@@ -20,7 +20,7 @@ use CipherWiz\Admin\CipherWiz_Settings;
 use CipherWiz\Modules\CipherWiz_Hardening;
 use CipherWiz\Utils\CipherWiz_Logger;
 use CipherWiz\CipherWiz_Core;
-use CipherWiz\CipherWiz_License_Manager;
+
 
 /**
  * Class Settings_Endpoint
@@ -271,24 +271,15 @@ class Settings_Endpoint {
 	 * @return array<string, mixed> Sanitized settings.
 	 */
 	private function sanitize_settings( array $params ): array {
-		$sanitized              = array();
-		$defaults               = $this->settings->get_defaults();
-		$license                = new CipherWiz_License_Manager();
-		$can_white_label        = $license->has_feature( 'white_label' );
-		$can_advanced_hardening = $license->has_feature( 'hardening_advanced_policy' );
-		$is_scale_tier          = 'scale' === $license->get_tier();
-		$advanced_policy_keys   = array(
-			'hardening_xmlrpc_policy',
-			'hardening_enum_block_query_param',
-			'hardening_enum_block_author_archive',
-			'hardening_enum_rest_users_policy',
-			'hardening_exception_ip_allowlist',
-			'hardening_exception_route_allowlist',
-			'hardening_exception_plugin_allowlist',
-			'hardening_exception_bypass_until',
-		);
-		$scale_only_keys        = array(
-			'hardening_advanced_override',
+		$sanitized = array();
+		$defaults  = $this->settings->get_defaults();
+
+		// White-label settings are no longer supported — skip them.
+		$removed_keys = array(
+			'white_label_enabled',
+			'white_label_plugin_name',
+			'white_label_logo_url',
+			'white_label_support_email',
 		);
 
 		foreach ( $params as $key => $value ) {
@@ -296,15 +287,7 @@ class Settings_Endpoint {
 				continue;
 			}
 
-			if ( in_array( $key, array( 'white_label_enabled', 'white_label_plugin_name', 'white_label_logo_url', 'white_label_support_email' ), true ) && ! $can_white_label ) {
-				continue;
-			}
-
-			if ( in_array( $key, $advanced_policy_keys, true ) && ! $can_advanced_hardening ) {
-				continue;
-			}
-
-			if ( in_array( $key, $scale_only_keys, true ) && ! $is_scale_tier ) {
+			if ( in_array( $key, $removed_keys, true ) ) {
 				continue;
 			}
 
