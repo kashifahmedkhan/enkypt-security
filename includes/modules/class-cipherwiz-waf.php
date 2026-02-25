@@ -270,7 +270,7 @@ class CipherWiz_WAF {
 			),
 			ARRAY_A
 		);
-		$by_type = array();
+		$by_type      = array();
 		foreach ( (array) $by_type_rows as $row ) {
 			$by_type[ $row['attack_type'] ] = (int) $row['count'];
 		}

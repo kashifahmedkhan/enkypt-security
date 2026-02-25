@@ -419,11 +419,11 @@ class CipherWiz_Health_Score {
 
 		global $wpdb;
 
-		$table      = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
-		$scan_meta  = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
-		$last_scan  = is_array( $scan_meta ) ? (string) ( $scan_meta['scanned_at'] ?? '' ) : '';
+		$table        = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
+		$scan_meta    = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
+		$last_scan    = is_array( $scan_meta ) ? (string) ( $scan_meta['scanned_at'] ?? '' ) : '';
 		$last_scan_id = is_array( $scan_meta ) ? (string) ( $scan_meta['scan_id'] ?? '' ) : '';
-		$last_state = is_array( $scan_meta ) ? (string) ( $scan_meta['status'] ?? '' ) : '';
+		$last_state   = is_array( $scan_meta ) ? (string) ( $scan_meta['status'] ?? '' ) : '';
 
 		if ( '' === $last_scan ) {
 			$score   = 0;

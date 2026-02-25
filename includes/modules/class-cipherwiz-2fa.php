@@ -87,11 +87,11 @@ class CipherWiz_2FA {
 	 * Intercept successful logins when 2FA is enabled for the user.
 	 *
 	 * @param \WP_User|\WP_Error|null $user     Authenticated user or error.
-	 * @param string                  $_username Username (unused).
-	 * @param string                  $_password Password (unused).
+	 * @param string                  $_username Username (unused, required by wp_authenticate filter signature).
+	 * @param string                  $_password Password (unused, required by wp_authenticate filter signature).
 	 * @return \WP_User|\WP_Error|null Original or modified user.
 	 */
-	public function authenticate_intercept( $user, string $_username = '', string $_password = '' ) {
+	public function authenticate_intercept( $user, string $_username = '', string $_password = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Required by WordPress authenticate filter.
 		if ( ! ( $user instanceof \WP_User ) ) {
 			return $user;
 		}

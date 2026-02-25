@@ -58,18 +58,18 @@ class CipherWiz_Settings {
 	 * Get a single setting value.
 	 *
 	 * @param string $key     Setting key.
-	 * @param mixed  $default Default value if not set.
+	 * @param mixed  $default_value Default value if not set.
 	 * @param string $scope   Settings scope ('site' or 'network').
 	 * @return mixed Setting value.
 	 */
-	public function get( string $key, $default = null, string $scope = 'site' ) {
+	public function get( string $key, $default_value = null, string $scope = 'site' ) {
 		$settings = $this->get_all( $scope );
 
 		if ( array_key_exists( $key, $settings ) ) {
 			return $settings[ $key ];
 		}
 
-		return $default;
+		return $default_value;
 	}
 
 	/**

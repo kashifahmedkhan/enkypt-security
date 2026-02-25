@@ -197,7 +197,7 @@ class Reports_Endpoint {
 				'success' => true,
 				'data'    => array(
 					'filename'   => $filename,
-					'pdf_base64' => base64_encode( $pdf ),
+					'pdf_base64' => base64_encode( $pdf ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Base64 encoding required for PDF binary transport over JSON.
 				),
 			)
 		);

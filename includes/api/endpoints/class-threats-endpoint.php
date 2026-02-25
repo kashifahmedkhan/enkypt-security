@@ -131,7 +131,7 @@ class Threats_Endpoint {
 		$offset = (int) $request->get_param( 'offset' );
 		$status = (string) $request->get_param( 'status' );
 
-		$result = CipherWiz_Malware_Scanner::get_threats( $limit, $offset, $status );
+		$result  = CipherWiz_Malware_Scanner::get_threats( $limit, $offset, $status );
 		$threats = array_map(
 			static function ( array $row ): array {
 				return array(

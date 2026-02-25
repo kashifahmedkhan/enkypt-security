@@ -151,7 +151,7 @@ class CipherWiz_Reports {
 	 * @return string Raw PDF contents.
 	 */
 	public static function generate_pdf( array $report ): string {
-		$checks = array_slice(
+		$checks   = array_slice(
 			is_array( $report['health']['checks'] ?? null ) ? $report['health']['checks'] : array(),
 			0,
 			10
@@ -161,7 +161,7 @@ class CipherWiz_Reports {
 			0,
 			12
 		);
-		$history = array_slice( self::get_history(), 0, 10 );
+		$history  = array_slice( self::get_history(), 0, 10 );
 
 		$line_specs   = array();
 		$line_specs[] = array(
@@ -345,7 +345,7 @@ class CipherWiz_Reports {
 
 			$style = (string) ( $line['style'] ?? 'body' );
 			if ( $style !== $current_style ) {
-				$pdf_stream    .= self::pdf_font_command( $style );
+				$pdf_stream   .= self::pdf_font_command( $style );
 				$current_style = $style;
 			}
 

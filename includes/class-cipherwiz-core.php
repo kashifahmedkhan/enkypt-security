@@ -361,10 +361,10 @@ class CipherWiz_Core {
 	/**
 	 * Run upgrade routines when version changes.
 	 *
-	 * @param string $from_version Previous plugin version.
+	 * @param string $_from_version Previous plugin version (unused, reserved for future migrations).
 	 * @return void
 	 */
-	private function run_upgrade( string $from_version ): void {
+	private function run_upgrade( string $_from_version ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Reserved for version-specific migrations.
 		// Ensure database tables exist and are up to date.
 		require_once CIPHERWIZ_PLUGIN_DIR . 'includes/class-cipherwiz-activator.php';
 		CipherWiz_Activator::create_tables();
