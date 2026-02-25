@@ -63,10 +63,24 @@ class CipherWiz_Core {
 	 */
 	public function init(): void {
 		$this->check_version();
+		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
 		$this->load_modules();
 		$this->load_admin();
 		$this->load_api();
 		add_action( 'init', array( $this, 'register_cron' ) );
+	}
+
+	/**
+	 * Load the plugin text domain for translations.
+	 *
+	 * @return void
+	 */
+	public function load_textdomain(): void {
+		load_plugin_textdomain(
+			'cipherwiz',
+			false,
+			dirname( plugin_basename( CIPHERWIZ_PLUGIN_FILE ) ) . '/languages'
+		);
 	}
 
 	/**

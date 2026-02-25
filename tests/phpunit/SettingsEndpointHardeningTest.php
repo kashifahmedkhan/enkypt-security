@@ -68,8 +68,6 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 
 	public function test_starter_tier_cannot_persist_advanced_hardening_policy_settings(): void {
 		update_option( 'cipherwiz_license_tier', 'starter' );
-		update_option( 'cipherwiz_license_status', 'inactive' );
-		update_option( 'cipherwiz_license_key', '' );
 
 		$endpoint = new Settings_Endpoint();
 		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
@@ -89,8 +87,6 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 
 	public function test_growth_tier_can_persist_advanced_hardening_policy_settings(): void {
 		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		$endpoint = new Settings_Endpoint();
 		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
@@ -110,8 +106,6 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 
 	public function test_growth_tier_cannot_set_scale_only_site_override_flag(): void {
 		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		$endpoint = new Settings_Endpoint();
 		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );

@@ -7,8 +7,6 @@ import type {
 	ThreatsResponse,
 	PluginSettings,
 	LogsResponse,
-	LicenseData,
-	LicenseStatus,
 	FileIntegrityResult,
 	WafStats,
 	WafLogsResponse,
@@ -242,32 +240,6 @@ export async function runFileIntegrityCheck(): Promise<
 	return apiFetch<ApiResponse<FileIntegrityResult>>({
 		path: `${BASE_PATH}/file-integrity/check`,
 		method: 'POST',
-	});
-}
-
-export async function activateLicense(
-	licenseKey: string,
-): Promise<ApiResponse<LicenseData>> {
-	return apiFetch<ApiResponse<LicenseData>>({
-		path: `${BASE_PATH}/license/activate`,
-		method: 'POST',
-		data: { license_key: licenseKey },
-	});
-}
-
-export async function deactivateLicense(): Promise<
-	ApiResponse<{ deactivated: boolean }>
-> {
-	return apiFetch({
-		path: `${BASE_PATH}/license/deactivate`,
-		method: 'POST',
-	});
-}
-
-export async function getLicenseStatus(): Promise<ApiResponse<LicenseStatus>> {
-	return apiFetch<ApiResponse<LicenseStatus>>({
-		path: `${BASE_PATH}/license/status`,
-		method: 'GET',
 	});
 }
 

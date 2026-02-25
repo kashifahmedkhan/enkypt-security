@@ -155,7 +155,7 @@ class CipherWiz_2FA {
 				: '';
 
 			if ( ! wp_verify_nonce( $nonce, 'cipherwiz_2fa_verify' ) ) {
-				$error_message = 'Security check failed. Please try again.';
+				$error_message = __( 'Security check failed. Please try again.', 'cipherwiz' );
 			} else {
 				$code = isset( $_POST['cipherwiz_2fa_code'] )
 					? sanitize_text_field( wp_unslash( (string) $_POST['cipherwiz_2fa_code'] ) )
@@ -175,7 +175,7 @@ class CipherWiz_2FA {
 					);
 					exit;
 				} else {
-					$error_message = 'Invalid authentication code. Please try again.';
+					$error_message = __( 'Invalid authentication code. Please try again.', 'cipherwiz' );
 				}
 			}
 		}
@@ -301,7 +301,13 @@ class CipherWiz_2FA {
 
 		delete_transient( self::SETUP_TRANSIENT_PREFIX . $user_id );
 
-		CipherWiz_Logger::log( '2fa_enabled', "2FA enabled for user #{$user_id}", 'info', array( 'user_id' => $user_id ) );
+		CipherWiz_Logger::log(
+			'2fa_enabled',
+			/* translators: %d: WordPress user ID */
+			sprintf( __( '2FA enabled for user #%d', 'cipherwiz' ), $user_id ),
+			'info',
+			array( 'user_id' => $user_id )
+		);
 
 		return array(
 			'success'      => true,
@@ -329,7 +335,13 @@ class CipherWiz_2FA {
 		);
 
 		if ( $deleted ) {
-			CipherWiz_Logger::log( '2fa_disabled', "2FA disabled for user #{$user_id}", 'warning', array( 'user_id' => $user_id ) );
+			CipherWiz_Logger::log(
+				'2fa_disabled',
+				/* translators: %d: WordPress user ID */
+				sprintf( __( '2FA disabled for user #%d', 'cipherwiz' ), $user_id ),
+				'warning',
+				array( 'user_id' => $user_id )
+			);
 		}
 
 		return (bool) $deleted;
@@ -533,7 +545,7 @@ class CipherWiz_2FA {
 		$logo  = esc_url( plugins_url( 'admin/src/assets/logo.svg', CIPHERWIZ_PLUGIN_FILE ) );
 
 		// Output the login page using WP's helpers.
-		login_header( 'Two-Factor Authentication', '', null );
+		login_header( esc_html__( 'Two-Factor Authentication', 'cipherwiz' ), '', null );
 
 		if ( $error_message ) {
 			echo '<div id="login_error"><strong>Error:</strong> ' . esc_html( $error_message ) . '</div>';
@@ -542,10 +554,10 @@ class CipherWiz_2FA {
 		?>
 		<form name="loginform" id="loginform" action="<?php echo esc_url( add_query_arg( 'action', 'cipherwiz_2fa', wp_login_url() ) ); ?>" method="post">
 			<p style="margin-bottom:1em;color:#646970;font-size:0.875rem;">
-				Enter the 6-digit code from your authenticator app, or use a backup code.
+				<?php echo esc_html__( 'Enter the 6-digit code from your authenticator app, or use a backup code.', 'cipherwiz' ); ?>
 			</p>
 			<p>
-				<label for="cipherwiz_2fa_code">Authentication Code</label>
+				<label for="cipherwiz_2fa_code"><?php echo esc_html__( 'Authentication Code', 'cipherwiz' ); ?></label>
 				<input
 					type="text"
 					name="cipherwiz_2fa_code"
@@ -567,13 +579,13 @@ class CipherWiz_2FA {
 					name="wp-submit"
 					id="wp-submit"
 					class="button button-primary button-large"
-					value="Verify"
+					value="<?php echo esc_attr__( 'Verify', 'cipherwiz' ); ?>"
 				/>
 			</p>
 		</form>
 		<p id="nav">
 			<a href="<?php echo esc_url( wp_login_url() ); ?>">
-				&larr; Back to login
+				&larr; <?php echo esc_html__( 'Back to login', 'cipherwiz' ); ?>
 			</a>
 		</p>
 		<?php

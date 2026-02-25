@@ -373,7 +373,12 @@ class CipherWiz_Country_Blocker {
 		// Log the event.
 		CipherWiz_Logger::log(
 			'country_blocked',
-			sprintf( 'Request blocked from country %s (IP: %s)', $country_code, $ip ),
+			sprintf(
+				/* translators: 1: country code, 2: IP address */
+				__( 'Request blocked from country %1$s (IP: %2$s)', 'cipherwiz' ),
+				$country_code,
+				$ip
+			),
 			'warning',
 			array(
 				'country' => $country_code,

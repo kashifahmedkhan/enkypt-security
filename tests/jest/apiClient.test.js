@@ -117,7 +117,7 @@ describe('api client', () => {
 		});
 	});
 
-	test('exposes expected request contracts for settings, logs and license endpoints', async () => {
+	test('exposes expected request contracts for settings and logs endpoints', async () => {
 		apiFetch.mockResolvedValue({ success: true, data: {} });
 
 		await client.updateSettings({ debug_mode: true }, 'network');
@@ -170,24 +170,6 @@ describe('api client', () => {
 			method: 'POST',
 		});
 
-		await client.activateLicense('AAAA-BBBB-CCCC-DDDD');
-		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/cipherwiz/v1/license/activate',
-			method: 'POST',
-			data: { license_key: 'AAAA-BBBB-CCCC-DDDD' },
-		});
-
-		await client.deactivateLicense();
-		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/cipherwiz/v1/license/deactivate',
-			method: 'POST',
-		});
-
-		await client.getLicenseStatus();
-		expect(apiFetch).toHaveBeenLastCalledWith({
-			path: '/cipherwiz/v1/license/status',
-			method: 'GET',
-		});
 	});
 
 	test('exposes expected request contracts for WAF, vulnerabilities and 2FA endpoints', async () => {

@@ -19,7 +19,6 @@ use CipherWiz\API\Endpoints\Scan_Endpoint;
 use CipherWiz\API\Endpoints\Threats_Endpoint;
 use CipherWiz\API\Endpoints\Settings_Endpoint;
 use CipherWiz\API\Endpoints\Logs_Endpoint;
-use CipherWiz\API\Endpoints\License_Endpoint;
 use CipherWiz\API\Endpoints\File_Integrity_Endpoint;
 use CipherWiz\API\Endpoints\WAF_Endpoint;
 use CipherWiz\API\Endpoints\Vulnerabilities_Endpoint;
@@ -80,7 +79,6 @@ class CipherWiz_API {
 			new Threats_Endpoint(),
 			new Settings_Endpoint(),
 			new Logs_Endpoint(),
-			new License_Endpoint(),
 			new File_Integrity_Endpoint(),
 			new WAF_Endpoint(),
 			new Vulnerabilities_Endpoint(),
