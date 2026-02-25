@@ -36,6 +36,12 @@ final class HardeningTest extends CipherWiz_Test_Case {
 		);
 	}
 
+	private function enable_growth_advanced_policy(): void {
+		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
+	}
+
 	public function test_xmlrpc_is_disabled_when_hardening_is_enabled(): void {
 		$this->enable_hardening();
 		$module = new CipherWiz_Hardening();
@@ -72,7 +78,7 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	public function test_allow_jetpack_xmlrpc_policy_blocks_non_jetpack_requests(): void {
 		$this->enable_hardening();
-
+		$this->enable_growth_advanced_policy();
 		update_option(
 			'cipherwiz_settings',
 			array_merge(
@@ -91,7 +97,7 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	public function test_allow_jetpack_xmlrpc_policy_allows_jetpack_requests(): void {
 		$this->enable_hardening();
-
+		$this->enable_growth_advanced_policy();
 		update_option(
 			'cipherwiz_settings',
 			array_merge(
@@ -110,7 +116,7 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	public function test_allowlist_only_xmlrpc_policy_allows_allowlisted_ip(): void {
 		$this->enable_hardening();
-
+		$this->enable_growth_advanced_policy();
 		update_option(
 			'cipherwiz_settings',
 			array_merge(
@@ -130,6 +136,7 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	public function test_temporary_bypass_window_overrides_xmlrpc_block_policy(): void {
 		$this->enable_hardening();
+		$this->enable_growth_advanced_policy();
 
 		$bypass_until = gmdate( 'Y-m-d H:i:s', time() + 600 );
 
@@ -181,7 +188,7 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	public function test_rest_users_hide_directory_policy_only_hides_list_endpoint(): void {
 		$this->enable_hardening();
-
+		$this->enable_growth_advanced_policy();
 		update_option(
 			'cipherwiz_settings',
 			array_merge(
@@ -209,7 +216,7 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	public function test_author_archive_enumeration_is_blocked_when_advanced_rule_enabled(): void {
 		$this->enable_hardening();
-
+		$this->enable_growth_advanced_policy();
 		update_option(
 			'cipherwiz_settings',
 			array_merge(
@@ -262,8 +269,9 @@ final class HardeningTest extends CipherWiz_Test_Case {
 		$this->assertSame( '', $module->filter_the_generator( 'WordPress 6.9' ) );
 	}
 
-	public function test_network_advanced_policy_is_inherited_in_multisite(): void {
+	public function test_network_advanced_policy_is_inherited_for_growth_multisite(): void {
 		$GLOBALS['cipherwiz_test_is_multisite'] = true;
+		$this->enable_growth_advanced_policy();
 
 		update_option(
 			'cipherwiz_settings',
@@ -289,8 +297,12 @@ final class HardeningTest extends CipherWiz_Test_Case {
 		$this->assertFalse( $module->filter_xmlrpc_enabled( true ) );
 	}
 
-	public function test_multisite_site_override_can_replace_network_policy(): void {
+	public function test_scale_multisite_site_override_can_replace_network_policy(): void {
 		$GLOBALS['cipherwiz_test_is_multisite'] = true;
+
+		update_option( 'cipherwiz_license_tier', 'scale' );
+		update_option( 'cipherwiz_license_status', 'active' );
+		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		update_option(
 			'cipherwiz_settings',

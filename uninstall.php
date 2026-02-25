@@ -40,6 +40,8 @@ $options = array(
 	'cipherwiz_settings',
 	'cipherwiz_version',
 	'cipherwiz_first_installed',
+	'cipherwiz_license_key',
+	'cipherwiz_license_tier',
 );
 
 foreach ( $options as $option ) {

@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class CipherWiz_Hardening
  *
  * Provides hardening controls:
- * - One-click baseline mode
- * - Advanced policy mode
+ * - One-click baseline mode (all tiers)
+ * - Advanced policy mode (Growth/Scale)
  *
  * @since 1.0.0
  */
@@ -457,7 +457,7 @@ class CipherWiz_Hardening {
 	 *
 	 * In multisite:
 	 * - Network hardening acts as default.
-	 * - Per-site advanced overrides are available.
+	 * - Scale tier can opt into per-site advanced overrides.
 	 *
 	 * @return array<string, mixed> Effective settings array.
 	 */
@@ -502,9 +502,12 @@ class CipherWiz_Hardening {
 			$effective_settings[ $baseline_key ] = ! empty( $site_settings[ $baseline_key ] ) || ! empty( $network_settings[ $baseline_key ] );
 		}
 
-		$site_override = is_multisite() && ! empty( $site_settings[ self::SETTING_ADVANCED_OVERRIDE ] );
+		$license_manager = new \CipherWiz\CipherWiz_License_Manager();
+		$can_advanced    = $license_manager->has_feature( 'hardening_advanced_policy' );
+		$is_scale        = 'scale' === $license_manager->get_tier();
+		$site_override   = $is_scale && ! empty( $site_settings[ self::SETTING_ADVANCED_OVERRIDE ] );
 
-		if ( ! $site_override ) {
+		if ( $can_advanced && ! $site_override ) {
 			foreach ( $this->get_advanced_setting_keys() as $setting_key ) {
 				if ( array_key_exists( $setting_key, $network_settings ) ) {
 					$effective_settings[ $setting_key ] = $network_settings[ $setting_key ];
@@ -541,10 +544,11 @@ class CipherWiz_Hardening {
 	/**
 	 * Determine if advanced policy mode is available for this site.
 	 *
-	 * @return bool Always true — advanced policy controls are available to all users.
+	 * @return bool True when current tier includes advanced policy controls.
 	 */
 	private function has_advanced_policy_feature(): bool {
-		return true;
+		$license_manager = new \CipherWiz\CipherWiz_License_Manager();
+		return $license_manager->has_feature( 'hardening_advanced_policy' );
 	}
 
 	/**

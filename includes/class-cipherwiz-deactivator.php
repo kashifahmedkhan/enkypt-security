@@ -17,7 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Class CipherWiz_Deactivator
  *
- * Handles plugin deactivation tasks including scheduled event cleanup.
+ * Handles plugin deactivation tasks including license deactivation
+ * and scheduled event cleanup.
  *
  * @since 1.0.0
  */
@@ -29,7 +30,21 @@ class CipherWiz_Deactivator {
 	 * @return void
 	 */
 	public static function deactivate(): void {
+		self::deactivate_license();
 		self::clear_scheduled_events();
+	}
+
+	/**
+	 * Deactivate license via the License Manager.
+	 *
+	 * Uses CipherWiz_License_Manager::deactivate() which handles the
+	 * LemonSqueezy API call and clears all stored license options.
+	 *
+	 * @return void
+	 */
+	private static function deactivate_license(): void {
+		$license_manager = new CipherWiz_License_Manager();
+		$license_manager->deactivate();
 	}
 
 	/**

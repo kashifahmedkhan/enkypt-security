@@ -25,7 +25,7 @@ use CipherWiz\Utils\CipherWiz_File_Handler;
  * hash baseline and compares it on each scheduled or manual check.
  * Sends an email alert when changes are detected.
  *
- * Monitored scope:
+ * Monitored scope (free tier):
  *   - Root-level WP PHP files (wp-login.php, wp-settings.php, etc.)
  *   - wp-includes/ — all PHP files recursively
  *   - wp-admin/    — all PHP files recursively

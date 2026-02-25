@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use CipherWiz\Modules\CipherWiz_Malware_Scanner;
 use CipherWiz\Modules\CipherWiz_WAF;
+use CipherWiz\CipherWiz_License_Manager;
 
 final class IntegrationWorkflowsTest extends CipherWiz_Test_Case {
 	public function test_malware_scan_workflow_detects_and_persists_threats(): void {
@@ -32,6 +33,48 @@ final class IntegrationWorkflowsTest extends CipherWiz_Test_Case {
 		$this->assertCount( 1, $records );
 		$this->assertSame( 'integration-scan', $records[0]['scan_id'] );
 		$this->assertSame( 'infected', $records[0]['status'] );
+	}
+
+	public function test_license_activation_and_validation_workflow(): void {
+		$GLOBALS['cipherwiz_test_remote_post'] = static function ( string $url, array $args ): array {
+			if ( false !== strpos( $url, '/activate' ) ) {
+				$payload = array(
+					'activated'   => true,
+					'license_key' => array(
+						'status'           => 'active',
+						'expires_at'       => '2027-12-31 00:00:00',
+						'activation_usage' => 2,
+						'activation_limit' => 5,
+					),
+					'instance'    => array( 'id' => 'instance_live_1' ),
+					'meta'        => array( 'variant_name' => 'Growth' ),
+				);
+			} else {
+				$payload = array(
+					'valid'       => true,
+					'license_key' => array(
+						'status'     => 'active',
+						'expires_at' => '2027-12-31 00:00:00',
+					),
+					'meta'        => array( 'variant_name' => 'Growth' ),
+				);
+			}
+
+			return array(
+				'response' => array( 'code' => 200 ),
+				'body'     => wp_json_encode( $payload ),
+			);
+		};
+
+		$manager    = new CipherWiz_License_Manager();
+		$activation = $manager->activate( 'WEEK-13IN-TEGR-0001' );
+		$validation = $manager->validate();
+
+		$this->assertTrue( $activation['success'] );
+		$this->assertTrue( $validation['valid'] );
+		$this->assertSame( 'growth', $validation['tier'] );
+		$this->assertSame( 'active', get_option( 'cipherwiz_license_status' ) );
+		$this->assertTrue( $manager->has_feature( 'waf' ) );
 	}
 
 	public function test_waf_block_mode_workflow_logs_matching_attack(): void {

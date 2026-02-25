@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use CipherWiz\CipherWiz_License_Manager;
+
 /**
  * Class CipherWiz_Admin
  *
@@ -92,6 +94,7 @@ class CipherWiz_Admin {
 	 */
 	private function register_plugin_menu( string $capability ): void {
 		$is_network_context = is_network_admin();
+		$license_tier       = ( new CipherWiz_License_Manager() )->get_tier();
 		$branding           = $this->get_branding_data();
 		$plugin_name        = $branding['plugin_name'];
 
@@ -132,13 +135,24 @@ class CipherWiz_Admin {
 			array( $this->dashboard, 'render' )
 		);
 
-		if ( is_multisite() && $is_network_context ) {
+		if ( is_multisite() && $is_network_context && 'starter' !== $license_tier ) {
 			add_submenu_page(
 				'cipherwiz',
 				__( 'Multi-Site', 'cipherwiz' ),
 				__( 'Multi-Site', 'cipherwiz' ),
 				$capability,
 				'cipherwiz-multisite',
+				array( $this->dashboard, 'render' )
+			);
+		}
+
+		if ( 'scale' !== $license_tier ) {
+			add_submenu_page(
+				'cipherwiz',
+				__( 'Upgrade', 'cipherwiz' ),
+				'<span style="color:#00d1b2">' . esc_html__( 'Upgrade', 'cipherwiz' ) . '</span>',
+				$capability,
+				'cipherwiz-upgrade',
 				array( $this->dashboard, 'render' )
 			);
 		}
@@ -204,6 +218,7 @@ class CipherWiz_Admin {
 			'admin_page_cipherwiz-reports',
 			'admin_page_cipherwiz-settings',
 			'cipherwiz_page_cipherwiz-multisite',
+			'cipherwiz_page_cipherwiz-upgrade',
 		);
 
 		if ( in_array( $hook_suffix, $plugin_pages, true ) ) {
@@ -229,6 +244,7 @@ class CipherWiz_Admin {
 	 */
 	private function get_localized_data(): array {
 		$current_user = wp_get_current_user();
+		$license_tier = ( new CipherWiz_License_Manager() )->get_tier();
 		$admin_url    = is_network_admin() ? network_admin_url() : admin_url();
 		$branding     = $this->get_branding_data();
 
@@ -239,7 +255,7 @@ class CipherWiz_Admin {
 			'pluginUrl'   => CIPHERWIZ_PLUGIN_URL,
 			'version'     => CIPHERWIZ_VERSION,
 			'adminUrl'    => $admin_url,
-			'licenseTier' => 'growth',
+			'licenseTier' => $license_tier,
 			'isMultisite' => is_multisite(),
 			'isNetwork'   => is_network_admin(),
 			'branding'    => array(
@@ -274,11 +290,27 @@ class CipherWiz_Admin {
 	 * @return array{enabled: bool, plugin_name: string, logo_url: string, support_email: string}
 	 */
 	private function get_branding_data(): array {
+		$scope           = is_network_admin() ? 'network' : 'site';
+		$settings        = $this->settings->get_all( $scope );
+		$license_manager = new CipherWiz_License_Manager();
+		$can_white_label = $license_manager->has_feature( 'white_label' );
+		$enabled         = ! empty( $settings['white_label_enabled'] ) && $can_white_label;
+		$plugin_name     = 'CipherWiz';
+		$logo_url        = '';
+		$support_email   = '';
+
+		if ( $enabled ) {
+			$configured_name = sanitize_text_field( (string) ( $settings['white_label_plugin_name'] ?? '' ) );
+			$plugin_name     = '' !== $configured_name ? $configured_name : $plugin_name;
+			$logo_url        = esc_url_raw( (string) ( $settings['white_label_logo_url'] ?? '' ) );
+			$support_email   = sanitize_email( (string) ( $settings['white_label_support_email'] ?? '' ) );
+		}
+
 		return array(
-			'enabled'       => false,
-			'plugin_name'   => 'CipherWiz',
-			'logo_url'      => '',
-			'support_email' => '',
+			'enabled'       => $enabled,
+			'plugin_name'   => $plugin_name,
+			'logo_url'      => $logo_url,
+			'support_email' => $support_email,
 		);
 	}
 }

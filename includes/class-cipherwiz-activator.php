@@ -237,6 +237,11 @@ class CipherWiz_Activator {
 			'plugin_version'                       => CIPHERWIZ_VERSION,
 			'setup_complete'                       => false,
 
+			// License.
+			'license_key'                          => '',
+			'license_tier'                         => 'starter',
+			'license_expires'                      => null,
+
 			// Security Features.
 			'malware_scan_enabled'                 => true,
 			'malware_scan_schedule'                => 'daily',
@@ -283,6 +288,11 @@ class CipherWiz_Activator {
 			'reports_schedule'                     => 'weekly',
 			'reports_email'                        => '',
 
+			// White-Label (Scale tier only).
+			'white_label_enabled'                  => false,
+			'white_label_plugin_name'              => 'CipherWiz',
+			'white_label_logo_url'                 => '',
+			'white_label_support_email'            => '',
 		);
 	}
 

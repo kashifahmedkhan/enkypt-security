@@ -7,6 +7,7 @@ import {
 	Shield,
 	FileText,
 	Settings,
+	ArrowUpCircle,
 	Moon,
 	Sun,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ interface NavItem {
 	label: string;
 	icon: React.ReactNode;
 	page: string;
+	isUpgrade?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -49,6 +51,14 @@ const navItems: NavItem[] = [
 	},
 ];
 
+const upgradeItem: NavItem = {
+	id: 'upgrade',
+	label: 'Upgrade',
+	icon: <ArrowUpCircle className="h-5 w-5" />,
+	page: ROUTES.UPGRADE,
+	isUpgrade: true,
+};
+
 const multisiteItem: NavItem = {
 	id: 'multisite',
 	label: 'Multi-Site',
@@ -66,18 +76,24 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 	children,
 }) => {
 	const { theme, toggleTheme } = useThemeStore();
-	const { displayName } = useUserStore();
+	const { displayName, licenseTier } = useUserStore();
 	const adminUrl = window.cipherwizData?.adminUrl ?? '';
 	const branding = window.cipherwizData?.branding;
 	const pluginName = branding?.pluginName || 'CipherWiz';
 	const logoUrl = branding?.logoUrl || '';
 	const showMultisite =
 		window.cipherwizData?.isMultisite &&
-		window.cipherwizData?.isNetwork;
+		window.cipherwizData?.isNetwork &&
+		licenseTier !== 'starter';
 
-	const allNavItems = showMultisite
+	const navWithMultisite = showMultisite
 		? [...navItems, multisiteItem]
 		: navItems;
+
+	const allNavItems =
+		licenseTier === 'scale'
+			? navWithMultisite
+			: [...navWithMultisite, upgradeItem];
 
 	return (
 		<div className="min-h-screen bg-bg-primary text-text-primary -ml-5 -mt-2">
@@ -150,6 +166,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 										isActive
 											? 'bg-blue-600/10 text-blue-400 border-l-2 border-blue-500 -ml-px'
 											: 'text-slate-400 hover:text-text-primary hover:bg-slate-700/50',
+										item.isUpgrade &&
+											!isActive &&
+											'text-emerald-400 hover:text-emerald-300',
 									)}
 								>
 									{item.icon}
@@ -158,6 +177,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 							);
 						})}
 					</nav>
+
+					{/* Tier indicator */}
+					<div className="mt-auto p-4 mx-3 mb-3 rounded-lg bg-slate-800/50 border border-slate-700/50">
+						<p className="text-xs text-slate-500 uppercase tracking-wider mb-1">
+							Current Plan
+						</p>
+						<p className="text-sm font-semibold text-text-primary capitalize">
+							{licenseTier} Tier
+						</p>
+					</div>
 				</aside>
 
 				{/* Content Area */}

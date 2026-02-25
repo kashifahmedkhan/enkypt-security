@@ -85,9 +85,30 @@ export interface LogsResponse {
 	offset: number;
 }
 
+export interface LicenseData {
+	tier: 'starter' | 'growth' | 'scale';
+	status: 'active' | 'inactive' | 'expired';
+	expires_at: string | null;
+	activations: number;
+	activation_limit: number;
+}
+
+export interface LicenseStatus {
+	has_license: boolean;
+	tier: 'starter' | 'growth' | 'scale';
+	status: 'active' | 'inactive' | 'expired';
+	key_masked: string;
+	expires_at: string | null;
+	activations: number;
+	activation_limit: number;
+}
+
 export interface PluginSettings {
 	plugin_version: string;
 	setup_complete: boolean;
+	license_key: string;
+	license_tier: string;
+	license_expires: string | null;
 	malware_scan_enabled: boolean;
 	malware_scan_schedule: string;
 	waf_enabled: boolean;
@@ -123,6 +144,10 @@ export interface PluginSettings {
 	reports_enabled: boolean;
 	reports_schedule: string;
 	reports_email: string;
+	white_label_enabled: boolean;
+	white_label_plugin_name: string;
+	white_label_logo_url: string;
+	white_label_support_email: string;
 }
 
 export interface WafLog {
@@ -308,6 +333,7 @@ export interface MultisiteSiteOverview {
 export interface MultisiteOverview {
 	generated_at: string;
 	license: {
+		tier: 'starter' | 'growth' | 'scale';
 		site_limit: number;
 		within_limit: boolean;
 		message: string;
@@ -356,6 +382,7 @@ export interface CipherWizData {
 	pluginUrl: string;
 	version: string;
 	adminUrl: string;
+	licenseTier: string;
 	isMultisite: boolean;
 	isNetwork: boolean;
 	branding: {

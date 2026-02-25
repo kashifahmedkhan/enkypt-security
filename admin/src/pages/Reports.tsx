@@ -4,9 +4,11 @@ import {
 	Download,
 	Mail,
 	RefreshCw,
+	Rocket,
 	ShieldCheck,
 	AlertTriangle,
 	Bug,
+	Lock,
 	Printer,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -14,6 +16,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { useUserStore } from '@/stores/userStore';
 import {
 	getLatestReport,
 	getReportHistory,
@@ -31,6 +34,9 @@ const ScoreColor = (score: number) =>
 			: 'text-red-400';
 
 export const Reports: React.FC = () => {
+	const { licenseTier } = useUserStore();
+	const isFreeTier = licenseTier === 'starter';
+
 	const [report, setReport] = useState<SecurityReport | null>(null);
 	const [history, setHistory] = useState<ReportSummary[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -41,6 +47,7 @@ export const Reports: React.FC = () => {
 	const [success, setSuccess] = useState<string | null>(null);
 
 	const fetchAll = useCallback(async () => {
+		if (isFreeTier) return;
 		setLoading(true);
 		setError(null);
 		try {
@@ -55,7 +62,7 @@ export const Reports: React.FC = () => {
 		} finally {
 			setLoading(false);
 		}
-	}, []);
+	}, [isFreeTier]);
 
 	useEffect(() => {
 		fetchAll();
@@ -115,6 +122,49 @@ export const Reports: React.FC = () => {
 			setError(err instanceof Error ? err.message : 'Failed to download PDF.');
 		}
 	};
+
+	if (isFreeTier) {
+		return (
+			<div className="space-y-6">
+				<div>
+					<h1 className="text-2xl font-bold text-white">Reports</h1>
+					<p className="text-slate-400 mt-1">
+						Security reports and activity summaries
+					</p>
+				</div>
+				<Card>
+					<div className="flex flex-col items-center justify-center py-16 text-center">
+						<div className="p-4 rounded-2xl bg-slate-700/30 mb-4">
+							<FileText className="h-10 w-10 text-blue-400" />
+						</div>
+						<h3 className="text-lg font-semibold text-white mb-2">
+							Security Reports
+						</h3>
+						<p className="text-sm text-slate-400 max-w-md mb-4">
+							Generate detailed security reports, schedule automatic weekly or
+							daily reports, and receive them by email.
+						</p>
+						<div className="flex flex-col items-center gap-3">
+							<div className="flex items-center gap-2">
+								<Lock className="h-4 w-4 text-yellow-400" />
+								<Badge variant="warning">Growth Tier Required</Badge>
+							</div>
+								<a
+									href="https://cipherwiz.com"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+								<Button variant="primary" size="sm">
+									<Rocket className="h-4 w-4" />
+									Upgrade to Growth
+								</Button>
+							</a>
+						</div>
+					</div>
+				</Card>
+			</div>
+		);
+	}
 
 	return (
 		<div className="space-y-6">
