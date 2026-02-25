@@ -59,16 +59,6 @@ class CipherWiz_Validator {
 	}
 
 	/**
-	 * Validate a license key format.
-	 *
-	 * @param string $key License key to validate.
-	 * @return bool True if valid format (XXXX-XXXX-XXXX-XXXX).
-	 */
-	public static function is_valid_license_key( string $key ): bool {
-		return (bool) preg_match( '/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/', strtoupper( $key ) );
-	}
-
-	/**
 	 * Validate a severity level.
 	 *
 	 * @param string $severity Severity to validate.

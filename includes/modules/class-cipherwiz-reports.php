@@ -120,7 +120,7 @@ class CipherWiz_Reports {
 		$history = array_slice( $history, 0, self::MAX_HISTORY );
 		update_option( self::HISTORY_OPTION, $history, false );
 
-		CipherWiz_Logger::log( 'report_generated', 'Security report generated', 'info' );
+		CipherWiz_Logger::log( 'report_generated', __( 'Security report generated', 'cipherwiz' ), 'info' );
 
 		return $report;
 	}
@@ -166,25 +166,25 @@ class CipherWiz_Reports {
 		$line_specs   = array();
 		$line_specs[] = array(
 			'style' => 'title',
-			'text'  => 'CipherWiz Report',
+			'text'  => __( 'CipherWiz Report', 'cipherwiz' ),
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
-			'text'  => 'Generated: ' . self::truncate_pdf_text(
+			'text'  => __( 'Generated:', 'cipherwiz' ) . ' ' . self::truncate_pdf_text(
 				(string) ( $report['generated_at'] ?? current_time( 'mysql' ) ),
 				40
 			),
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
-			'text'  => 'Site: ' . self::truncate_pdf_text(
+			'text'  => __( 'Site:', 'cipherwiz' ) . ' ' . self::truncate_pdf_text(
 				(string) ( $report['site_name'] ?? get_bloginfo( 'name' ) ),
 				70
 			),
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
-			'text'  => 'URL: ' . self::truncate_pdf_text(
+			'text'  => __( 'URL:', 'cipherwiz' ) . ' ' . self::truncate_pdf_text(
 				(string) ( $report['site_url'] ?? get_site_url() ),
 				90
 			),
@@ -196,12 +196,13 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => 'Executive Summary',
+			'text'  => __( 'Executive Summary', 'cipherwiz' ),
 		);
 		$line_specs[] = array(
 			'style' => 'body',
 			'text'  => sprintf(
-				'Security Score: %d/100 (Grade %s)',
+				/* translators: 1: numeric score, 2: letter grade */
+				__( 'Security Score: %1$d/100 (Grade %2$s)', 'cipherwiz' ),
 				(int) ( $report['health']['score'] ?? 0 ),
 				self::truncate_pdf_text( (string) ( $report['health']['grade'] ?? 'F' ), 3 )
 			),
@@ -209,7 +210,8 @@ class CipherWiz_Reports {
 		$line_specs[] = array(
 			'style' => 'body',
 			'text'  => sprintf(
-				'Active Threats: %d | WAF Blocks (30d): %d | Open Vulnerabilities: %d',
+				/* translators: 1: threat count, 2: WAF block count, 3: vulnerability count */
+				__( 'Active Threats: %1$d | WAF Blocks (30d): %2$d | Open Vulnerabilities: %3$d', 'cipherwiz' ),
 				(int) ( $report['malware']['total_active'] ?? 0 ),
 				(int) ( $report['waf']['total_month'] ?? 0 ),
 				(int) ( $report['vulnerabilities']['total_open'] ?? 0 )
@@ -222,12 +224,12 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => 'Health Checks',
+			'text'  => __( 'Health Checks', 'cipherwiz' ),
 		);
 		if ( empty( $checks ) ) {
 			$line_specs[] = array(
 				'style' => 'body',
-				'text'  => '- No health checks available.',
+				'text'  => __( '- No health checks available.', 'cipherwiz' ),
 			);
 		} else {
 			foreach ( $checks as $check ) {
@@ -250,12 +252,12 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => 'Recent Activity (max 12)',
+			'text'  => __( 'Recent Activity (max 12)', 'cipherwiz' ),
 		);
 		if ( empty( $activity ) ) {
 			$line_specs[] = array(
 				'style' => 'body',
-				'text'  => '- No activity records found.',
+				'text'  => __( '- No activity records found.', 'cipherwiz' ),
 			);
 		} else {
 			foreach ( $activity as $entry ) {
@@ -279,12 +281,12 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => 'Report History',
+			'text'  => __( 'Report History', 'cipherwiz' ),
 		);
 		if ( empty( $history ) ) {
 			$line_specs[] = array(
 				'style' => 'body',
-				'text'  => '- No previous reports available.',
+				'text'  => __( '- No previous reports available.', 'cipherwiz' ),
 			);
 		} else {
 			foreach ( $history as $item ) {
@@ -331,7 +333,7 @@ class CipherWiz_Reports {
 			$render_lines   = array_slice( $render_lines, 0, $max_render_lines - 1 );
 			$render_lines[] = array(
 				'style' => 'detail',
-				'text'  => '... Output truncated to keep the PDF on a single page.',
+				'text'  => __( '... Output truncated to keep the PDF on a single page.', 'cipherwiz' ),
 			);
 		}
 
@@ -407,7 +409,8 @@ class CipherWiz_Reports {
 		}
 
 		$subject = sprintf(
-			'[%s] Security Report — %s',
+			/* translators: 1: site name, 2: date */
+			__( '[%1$s] Security Report — %2$s', 'cipherwiz' ),
 			get_bloginfo( 'name' ),
 			wp_date( 'Y-m-d' )
 		);
@@ -422,7 +425,12 @@ class CipherWiz_Reports {
 		$sent = wp_mail( $to, $subject, $body, $headers );
 
 		if ( $sent ) {
-			CipherWiz_Logger::log( 'report_emailed', "Security report emailed to {$to}", 'info' );
+			CipherWiz_Logger::log(
+				'report_emailed',
+				/* translators: %s: email address */
+				sprintf( __( 'Security report emailed to %s', 'cipherwiz' ), $to ),
+				'info'
+			);
 		}
 
 		return $sent;
@@ -642,7 +650,7 @@ class CipherWiz_Reports {
 
   <!-- Header -->
   <tr><td style="background:#1d4ed8;padding:24px 32px;">
-    <h1 style="margin:0;color:#fff;font-size:20px;">CipherWiz Report</h1>
+    <h1 style="margin:0;color:#fff;font-size:20px;"><?php echo esc_html__( 'CipherWiz Report', 'cipherwiz' ); ?></h1>
     <p style="margin:4px 0 0;color:#bfdbfe;font-size:13px;"><?php echo esc_html( $site ); ?> &bull; <?php echo esc_html( $date ); ?></p>
   </td></tr>
 
@@ -651,7 +659,7 @@ class CipherWiz_Reports {
     <table width="100%" cellpadding="0" cellspacing="0">
       <tr>
         <td>
-          <p style="margin:0;color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Security Score</p>
+          <p style="margin:0;color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:1px;"><?php echo esc_html__( 'Security Score', 'cipherwiz' ); ?></p>
           <p style="margin:4px 0 0;font-size:40px;font-weight:bold;color:<?php echo esc_attr( $score_color ); ?>;"><?php echo esc_html( (string) $score ); ?>/100</p>
           <p style="margin:4px 0 0;color:#94a3b8;font-size:14px;">Grade: <strong style="color:#fff;"><?php echo esc_html( $grade ); ?></strong></p>
         </td>
@@ -660,7 +668,7 @@ class CipherWiz_Reports {
             <tr>
               <td style="padding:8px 16px;background:#0f172a;border-radius:8px;text-align:center;margin:4px;">
                 <p style="margin:0;font-size:24px;font-weight:bold;color:<?php echo esc_attr( $threats_count > 0 ? '#ef4444' : '#22c55e' ); ?>;"><?php echo esc_html( (string) $threats_count ); ?></p>
-                <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Active Threats</p>
+                <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Active Threats', 'cipherwiz' ); ?></p>
               </td>
             </tr>
           </table>
@@ -675,17 +683,17 @@ class CipherWiz_Reports {
       <tr>
         <td style="text-align:center;padding:12px;background:#0f172a;border-radius:8px;width:31%;">
           <p style="margin:0;font-size:22px;font-weight:bold;color:#f97316;"><?php echo esc_html( (string) $waf_month ); ?></p>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">WAF Blocks (30d)</p>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'WAF Blocks (30d)', 'cipherwiz' ); ?></p>
         </td>
         <td style="width:3%;"></td>
         <td style="text-align:center;padding:12px;background:#0f172a;border-radius:8px;width:31%;">
           <p style="margin:0;font-size:22px;font-weight:bold;color:<?php echo esc_attr( $open_vulns > 0 ? '#ef4444' : '#22c55e' ); ?>;"><?php echo esc_html( (string) $open_vulns ); ?></p>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Open Vulnerabilities</p>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Open Vulnerabilities', 'cipherwiz' ); ?></p>
         </td>
         <td style="width:3%;"></td>
         <td style="text-align:center;padding:12px;background:#0f172a;border-radius:8px;width:31%;">
           <p style="margin:0;font-size:22px;font-weight:bold;color:#22c55e;"><?php echo esc_html( (string) (int) ( $report['malware']['quarantined'] ?? 0 ) ); ?></p>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">Quarantined Files</p>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Quarantined Files', 'cipherwiz' ); ?></p>
         </td>
       </tr>
     </table>

@@ -38,8 +38,6 @@ final class HardeningTest extends CipherWiz_Test_Case {
 
 	private function enable_growth_advanced_policy(): void {
 		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 	}
 
 	public function test_xmlrpc_is_disabled_when_hardening_is_enabled(): void {
@@ -301,8 +299,6 @@ final class HardeningTest extends CipherWiz_Test_Case {
 		$GLOBALS['cipherwiz_test_is_multisite'] = true;
 
 		update_option( 'cipherwiz_license_tier', 'scale' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		update_option(
 			'cipherwiz_settings',

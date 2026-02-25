@@ -6,7 +6,6 @@ import {
 	Palette,
 	CheckCircle,
 	AlertCircle,
-	ExternalLink,
 } from 'lucide-react';
 import { Tabs } from '@/components/ui/Tabs';
 import { Card } from '@/components/ui/Card';
@@ -18,14 +17,7 @@ import { Badge } from '@/components/ui/Badge';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useUserStore } from '@/stores/userStore';
 import { useSettingsStore } from '@/stores/settingsStore';
-import {
-	getSettings,
-	updateSettings,
-	clearLogs,
-	activateLicense,
-	deactivateLicense,
-	getLicenseStatus,
-} from '@/api/client';
+import { getSettings, updateSettings, clearLogs } from '@/api/client';
 import type { PluginSettings } from '@/api/types';
 import { WhiteLabelSettings } from '@/pages/Settings/WhiteLabelSettings';
 import { AdvancedSettings } from '@/pages/Settings/AdvancedSettings';
@@ -227,229 +219,16 @@ const TIER_BADGE_VARIANT: Record<string, 'success' | 'info' | 'neutral'> = {
 	starter: 'neutral',
 };
 
-const STATUS_BADGE_VARIANT: Record<string, 'success' | 'warning' | 'danger'> =
-	{
-		active: 'success',
-		inactive: 'warning',
-		expired: 'danger',
-	};
-
-type PlanTier = 'starter' | 'growth' | 'scale';
-
-interface PlanFeatureDefinition {
-	name: string;
-	starter: boolean;
-	growth: boolean;
-	scale: boolean;
-	hideForTiers?: PlanTier[];
-}
-
-const PLAN_FEATURES: PlanFeatureDefinition[] = [
-	{ name: 'Security Health Score', starter: true, growth: true, scale: true },
-	{ name: 'Login Protection', starter: true, growth: true, scale: true },
-	{ name: 'Activity Logging', starter: true, growth: true, scale: true },
-	{
-		name: 'One-Click Security Hardening',
-		starter: true,
-		growth: true,
-		scale: true,
-	},
-	{ name: 'File Integrity Checks', starter: true, growth: true, scale: true },
-	{
-		name: 'Advanced Hardening Policies',
-		starter: false,
-		growth: true,
-		scale: true,
-	},
-	{ name: 'Malware Scanner', starter: false, growth: true, scale: true },
-	{
-		name: 'Web Application Firewall',
-		starter: false,
-		growth: true,
-		scale: true,
-	},
-	{ name: 'Vulnerability Scanner', starter: false, growth: true, scale: true },
-	{ name: 'Two-Factor Auth', starter: false, growth: true, scale: true },
-	{ name: 'Country Blocking', starter: false, growth: true, scale: true },
-	{ name: 'Security Reports', starter: false, growth: true, scale: true },
-	{
-		name: 'Multi-Site Dashboard (5 sites)',
-		starter: false,
-		growth: true,
-		scale: false,
-		hideForTiers: ['scale'],
-	},
-	{ name: 'Priority Support', starter: false, growth: true, scale: true },
-	{
-		name: 'Multi-Site Dashboard (25 sites)',
-		starter: false,
-		growth: false,
-		scale: true,
-	},
-	{
-		name: 'White-Label Branding',
-		starter: false,
-		growth: false,
-		scale: true,
-	},
-];
-
 const LicenseSettings: React.FC = () => {
-	const { licenseTier, licenseInfo, setLicenseTier, setLicenseInfo } =
-		useUserStore();
-
-	const [licenseKey, setLicenseKey] = useState('');
-	const [isActivating, setIsActivating] = useState(false);
-	const [isDeactivating, setIsDeactivating] = useState(false);
-	const [isLoadingStatus, setIsLoadingStatus] = useState(true);
-	const [feedbackMsg, setFeedbackMsg] = useState<{
-		type: 'success' | 'error';
-		text: string;
-	} | null>(null);
-
-	const upgradeUrl = 'https://cipherwiz.com';
-
-	// Load license status from API on mount.
-	const fetchStatus = useCallback(async () => {
-		setIsLoadingStatus(true);
-		try {
-			const res = await getLicenseStatus();
-			if (res.success && res.data) {
-				setLicenseTier(res.data.tier);
-				setLicenseInfo({
-					keyMasked: res.data.key_masked,
-					status: res.data.status,
-					expiresAt: res.data.expires_at,
-					activations: res.data.activations,
-					activationLimit: res.data.activation_limit,
-				});
-			}
-		} catch {
-			// Silently ignore
-		} finally {
-			setIsLoadingStatus(false);
-		}
-	}, [setLicenseTier, setLicenseInfo]);
-
-	useEffect(() => {
-		fetchStatus();
-	}, [fetchStatus]);
-
-	const showFeedback = (type: 'success' | 'error', text: string) => {
-		setFeedbackMsg({ type, text });
-		setTimeout(() => setFeedbackMsg(null), 5000);
-	};
-
-	const handleActivate = async () => {
-		if (!licenseKey.trim()) return;
-		setIsActivating(true);
-		try {
-			const res = await activateLicense(licenseKey.trim());
-			if (res.success && res.data) {
-				setLicenseTier(res.data.tier);
-				setLicenseInfo({
-					keyMasked: '',
-					status: res.data.status,
-					expiresAt: res.data.expires_at,
-					activations: res.data.activations,
-					activationLimit: res.data.activation_limit,
-				});
-				setLicenseKey('');
-				showFeedback(
-					'success',
-					res.message ?? 'License activated successfully.',
-				);
-				// Re-fetch to get the masked key.
-				await fetchStatus();
-			} else {
-				showFeedback('error', res.message ?? 'Activation failed.');
-			}
-		} catch {
-			showFeedback('error', 'Activation failed. Please try again.');
-		} finally {
-			setIsActivating(false);
-		}
-	};
-
-	const handleDeactivate = async () => {
-		if (
-			!window.confirm(
-				'Are you sure you want to deactivate your license on this site?',
-			)
-		) {
-			return;
-		}
-		setIsDeactivating(true);
-		try {
-			const res = await deactivateLicense();
-			if (res.success) {
-				setLicenseTier('starter');
-				setLicenseInfo({
-					keyMasked: '',
-					status: 'inactive',
-					expiresAt: null,
-					activations: 0,
-					activationLimit: 1,
-				});
-				showFeedback('success', 'License deactivated.');
-			} else {
-				showFeedback('error', 'Deactivation failed. Please try again.');
-			}
-		} catch {
-			showFeedback('error', 'Deactivation failed. Please try again.');
-		} finally {
-			setIsDeactivating(false);
-		}
-	};
-
-	const hasActiveLicense =
-		licenseInfo.status === 'active' && licenseTier !== 'starter';
-	const currentTier: PlanTier =
-		licenseTier === 'growth' || licenseTier === 'scale'
-			? licenseTier
-			: 'starter';
-	const currentPlanFeatures = PLAN_FEATURES.filter(
-		(feature) => !feature.hideForTiers?.includes(currentTier),
-	).map((feature) => ({
-		name: feature.name,
-		included: feature[currentTier],
-	}));
-
-	if (isLoadingStatus) {
-		return (
-			<div className="flex items-center justify-center py-24">
-				<LoadingSpinner size="lg" />
-			</div>
-		);
-	}
+	const licenseTier = useUserStore((state) => state.licenseTier);
 
 	return (
 		<div className="space-y-6">
-			{/* Feedback banner */}
-			{feedbackMsg && (
-				<div
-					className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm ${
-						feedbackMsg.type === 'success'
-							? 'bg-green-500/10 text-green-400'
-							: 'bg-red-500/10 text-red-400'
-					}`}
-				>
-					{feedbackMsg.type === 'success' ? (
-						<CheckCircle className="h-4 w-4 shrink-0" />
-					) : (
-						<AlertCircle className="h-4 w-4 shrink-0" />
-					)}
-					{feedbackMsg.text}
-				</div>
-			)}
-
-			{/* License status card */}
 			<Card
-				title="License Status"
-				description="Manage your CipherWiz license key"
+				title="License"
+				description="Your current CipherWiz plan"
 			>
 				<div className="space-y-5">
-					{/* Current plan + status */}
 					<div className="flex flex-wrap items-center gap-3">
 						<span className="text-sm text-slate-400">
 							Current Plan:
@@ -463,170 +242,15 @@ const LicenseSettings: React.FC = () => {
 							{licenseTier.charAt(0).toUpperCase() +
 								licenseTier.slice(1)}
 						</Badge>
-						{hasActiveLicense && (
-							<Badge
-								variant={
-									STATUS_BADGE_VARIANT[
-										licenseInfo.status
-									] ?? 'neutral'
-								}
-								size="md"
-							>
-								{licenseInfo.status.charAt(0).toUpperCase() +
-									licenseInfo.status.slice(1)}
-							</Badge>
-						)}
 					</div>
 
-					{/* Active license details */}
-					{hasActiveLicense && (
-						<div className="rounded-lg bg-slate-900/50 p-4 space-y-2 text-sm">
-							{licenseInfo.keyMasked && (
-								<div className="flex items-center gap-2">
-									<span className="text-slate-500 w-32">
-										License Key
-									</span>
-									<span className="font-mono text-slate-300">
-										{licenseInfo.keyMasked}
-									</span>
-								</div>
-							)}
-							{licenseInfo.expiresAt ? (
-								<div className="flex items-center gap-2">
-									<span className="text-slate-500 w-32">
-										Expires
-									</span>
-									<span className="text-slate-300">
-										{new Date(
-											licenseInfo.expiresAt,
-										).toLocaleDateString()}
-									</span>
-								</div>
-							) : (
-								<div className="flex items-center gap-2">
-									<span className="text-slate-500 w-32">
-										Expires
-									</span>
-									<span className="text-slate-300">
-										Never
-									</span>
-								</div>
-							)}
-							<div className="flex items-center gap-2">
-								<span className="text-slate-500 w-32">
-									Activations
-								</span>
-								<span className="text-slate-300">
-									{licenseInfo.activations} /{' '}
-									{licenseInfo.activationLimit}
-								</span>
-							</div>
-						</div>
-					)}
-
-					<div className="border-t border-slate-700/50 pt-4 space-y-3">
-						<Input
-							label={
-								hasActiveLicense
-									? 'Enter a new key to replace'
-									: 'License Key'
-							}
-							type="text"
-							placeholder="XXXX-XXXX-XXXX-XXXX"
-							value={licenseKey}
-							onChange={(e) => setLicenseKey(e.target.value)}
-						/>
-
-						<div className="flex flex-wrap gap-3">
-							<Button
-								variant="primary"
-								onClick={handleActivate}
-								disabled={
-									isActivating ||
-									isDeactivating ||
-									!licenseKey.trim()
-								}
-							>
-								{isActivating ? (
-									<>
-										<LoadingSpinner size="sm" />
-										Activating…
-									</>
-								) : (
-									'Activate License'
-								)}
-							</Button>
-
-							{hasActiveLicense && (
-								<Button
-									variant="ghost"
-									onClick={handleDeactivate}
-									disabled={isDeactivating || isActivating}
-								>
-									{isDeactivating ? (
-										<>
-											<LoadingSpinner size="sm" />
-											Deactivating…
-										</>
-									) : (
-										'Deactivate'
-									)}
-								</Button>
-							)}
-
-							{licenseTier === 'starter' && (
-									<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
-									<Button variant="secondary">
-										<ExternalLink className="h-4 w-4" />
-										View Plans
-									</Button>
-								</a>
-							)}
-						</div>
+					<div className="rounded-lg bg-slate-900/50 p-4 text-sm text-slate-400">
+						<p>
+							New licensing system coming soon. Your current tier
+							and features remain active.
+						</p>
 					</div>
 				</div>
-			</Card>
-
-			{/* Plan features card */}
-			<Card
-				title="Plan Features"
-				description="Features included in your current plan"
-			>
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-					{currentPlanFeatures.map((feature) => (
-						<div
-							key={feature.name}
-							className="flex items-center gap-2 text-sm"
-						>
-							<CheckCircle
-								className={`h-4 w-4 shrink-0 ${
-									feature.included
-										? 'text-green-400'
-										: 'text-slate-600'
-								}`}
-							/>
-							<span
-								className={
-									feature.included
-										? 'text-slate-200'
-										: 'text-slate-500'
-								}
-							>
-								{feature.name}
-							</span>
-						</div>
-					))}
-				</div>
-
-				{licenseTier === 'starter' && (
-					<div className="mt-5 pt-5 border-t border-slate-700/50">
-							<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
-							<Button variant="primary" className="w-full sm:w-auto">
-								Upgrade to Growth — $19/month or $199/year
-							</Button>
-						</a>
-					</div>
-				)}
 			</Card>
 		</div>
 	);

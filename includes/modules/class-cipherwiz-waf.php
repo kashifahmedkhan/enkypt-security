@@ -129,7 +129,7 @@ class CipherWiz_WAF {
 					'severity'       => 'high',
 				)
 			);
-			self::block_request( 'IP is blacklisted.' );
+			self::block_request( __( 'IP is blacklisted.', 'cipherwiz' ) );
 			return;
 		}
 
@@ -156,7 +156,7 @@ class CipherWiz_WAF {
 
 		// In block mode (and when the rule action is 'block'), terminate the request.
 		if ( 'block' === $mode && ( $matched['action'] ?? 'block' ) === 'block' ) {
-			self::block_request( 'Request blocked by CipherWiz WAF.' );
+			self::block_request( __( 'Request blocked by CipherWiz WAF.', 'cipherwiz' ) );
 		}
 	}
 
@@ -331,7 +331,12 @@ class CipherWiz_WAF {
 
 		CipherWiz_Logger::log(
 			'waf_ip_' . $list_type,
-			sprintf( 'IP %s added to WAF %s', $ip, $list_type ),
+			sprintf(
+				/* translators: 1: IP address, 2: list type (whitelist/blacklist) */
+				__( 'IP %1$s added to WAF %2$s', 'cipherwiz' ),
+				$ip,
+				$list_type
+			),
 			'info',
 			array(
 				'ip'   => $ip,
@@ -368,7 +373,12 @@ class CipherWiz_WAF {
 
 		CipherWiz_Logger::log(
 			'waf_ip_removed',
-			sprintf( 'IP %s removed from WAF %s', $ip, $list_type ),
+			sprintf(
+				/* translators: 1: IP address, 2: list type (whitelist/blacklist) */
+				__( 'IP %1$s removed from WAF %2$s', 'cipherwiz' ),
+				$ip,
+				$list_type
+			),
 			'info',
 			array(
 				'ip'   => $ip,

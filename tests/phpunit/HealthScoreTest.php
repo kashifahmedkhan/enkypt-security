@@ -62,8 +62,6 @@ final class HealthScoreTest extends CipherWiz_Test_Case {
 		update_option( 'siteurl', 'http://example.test' );
 		update_option( 'active_plugins', array() );
 		update_option( 'cipherwiz_license_tier', 'growth' );
-		update_option( 'cipherwiz_license_status', 'active' );
-		update_option( 'cipherwiz_license_key', 'AAAA-BBBB-CCCC-DDDD' );
 
 		set_site_transient(
 			'update_core',

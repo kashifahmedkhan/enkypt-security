@@ -238,9 +238,7 @@ class CipherWiz_Activator {
 			'setup_complete'                       => false,
 
 			// License.
-			'license_key'                          => '',
 			'license_tier'                         => 'starter',
-			'license_expires'                      => null,
 
 			// Security Features.
 			'malware_scan_enabled'                 => true,

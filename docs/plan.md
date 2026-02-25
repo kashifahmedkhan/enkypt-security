@@ -134,6 +134,8 @@
 
 > **✅ Milestone:** Full license lifecycle works. Free users see upgrade prompts. Paid features unlock correctly.
 
+**Update (2026-02-25):** LemonSqueezy API integration (activate/deactivate/validate) and license activation UI removed. Tier-based feature gating (`has_feature()`, `get_tier()`, multisite limits) preserved. License endpoint deleted. Keygen integration planned as a future replacement.
+
 ---
 
 ## Phase 4: Growth Tier Features (Weeks 7–10)
@@ -487,7 +489,7 @@
 | 16.2 | Bug triage & fixes | 16.1 | 6h | ✅ |
 | 16.3 | UI polish: animations, transitions, micro-interactions | 16.1 | 4h | ✅ |
 | 16.4 | Edge case handling (timeouts, API failures) | 16.1 | 3h | ✅ |
-| 16.5 | LemonSqueezy product/checkout setup | None | 2h | ⬜ |
+| 16.5 | ~~LemonSqueezy product/checkout setup~~ | None | — | 🚫 Obsolete — replaced by Keygen (future) |
 | 16.6 | Final regression testing | 16.2-16.4 | 3h | ✅ |
 
 > **🚀 Milestone:** Production launch!
@@ -512,7 +514,8 @@
 
 **Remaining User-Owned Tasks:**
 - Week 15: 15.2 screenshots, 15.3 banners, 15.4 icon, 15.6 SVN submission.
-- Week 16: 16.1 beta deploy to external test sites, 16.5 LemonSqueezy product/checkout setup.
+- Week 16: 16.1 beta deploy to external test sites.
+- ~~16.5 LemonSqueezy product/checkout setup~~ — Obsolete: LemonSqueezy licensing integration removed; tier gating preserved. Keygen will replace it in a future release.
 
 ---
 

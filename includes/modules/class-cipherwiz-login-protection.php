@@ -121,7 +121,7 @@ class CipherWiz_Login_Protection {
 			'login_failed',
 			sprintf(
 				/* translators: 1: username, 2: attempt number, 3: max attempts */
-				'Failed login for "%1$s" — attempt %2$d of %3$d',
+				__( 'Failed login for "%1$s" — attempt %2$d of %3$d', 'cipherwiz' ),
 				sanitize_user( $username ),
 				$attempts,
 				$max_attempts
@@ -149,7 +149,7 @@ class CipherWiz_Login_Protection {
 				'login_lockout',
 				sprintf(
 					/* translators: 1: IP address, 2: attempt count, 3: lockout duration in minutes */
-					'IP %1$s locked out after %2$d failed attempts (%3$d min lockout)',
+					__( 'IP %1$s locked out after %2$d failed attempts (%3$d min lockout)', 'cipherwiz' ),
 					$ip,
 					$attempts,
 					(int) ceil( $lockout_duration / 60 )
@@ -179,7 +179,7 @@ class CipherWiz_Login_Protection {
 			'login_success',
 			sprintf(
 				/* translators: %s: username */
-				'Successful login for "%s"',
+				__( 'Successful login for "%s"', 'cipherwiz' ),
 				sanitize_user( $user_login )
 			),
 			'info',
@@ -223,7 +223,11 @@ class CipherWiz_Login_Protection {
 
 		CipherWiz_Logger::log(
 			'login_unlocked',
-			sprintf( 'IP %s manually unlocked.', $ip ),
+			sprintf(
+				/* translators: %s: IP address */
+				__( 'IP %s manually unlocked.', 'cipherwiz' ),
+				$ip
+			),
 			'info',
 			array( 'ip' => $ip )
 		);
