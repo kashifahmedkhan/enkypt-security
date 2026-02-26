@@ -6,7 +6,7 @@
 	beStrictAboutTestsThatDoNotTestAnything="true"
 >
 	<testsuites>
-		<testsuite name="CipherWiz PHPUnit">
+		<testsuite name="Enkypt Security PHPUnit">
 			<directory suffix="Test.php">tests/phpunit</directory>
 		</testsuite>
 	</testsuites>

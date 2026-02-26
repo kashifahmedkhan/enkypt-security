@@ -1,10 +1,10 @@
 export const ROUTES = {
-	DASHBOARD: 'cipherwiz',
-	PROTECTION: 'cipherwiz-protection',
-	REPORTS: 'cipherwiz-reports',
-	SETTINGS: 'cipherwiz-settings',
-	MULTISITE: 'cipherwiz-multisite',
-	UPGRADE: 'cipherwiz-upgrade',
+	DASHBOARD: 'enkypt-security',
+	PROTECTION: 'enkypt-security-protection',
+	REPORTS: 'enkypt-security-reports',
+	SETTINGS: 'enkypt-security-settings',
+	MULTISITE: 'enkypt-security-multisite',
+	UPGRADE: 'enkypt-security-upgrade',
 } as const;
 
 export const SEVERITY_COLORS = {
@@ -57,11 +57,16 @@ export const GROWTH_FEATURES = [
 	'country_blocking',
 	'2fa',
 	'reports',
-	'multisite_dashboard',
+	'notifications',
+	'scheduler',
+	'data_management',
+	'settings_export_import',
 	'priority_support',
 ] as const;
 
 export const SCALE_FEATURES = [
 	...GROWTH_FEATURES,
 	'white_label',
+	'multisite_support',
+	'multisite_dashboard',
 ] as const;

@@ -5,18 +5,18 @@
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\Endpoints\Settings_Endpoint;
+use Enkypt\API\Endpoints\Settings_Endpoint;
 
-final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
+final class SettingsEndpointHardeningTest extends Enkypt_Test_Case {
 	public function test_enabling_hardening_applies_baseline_profile_atomically(): void {
 		$endpoint = new Settings_Endpoint();
-		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
+		$request  = new \WP_REST_Request( 'POST', '/enkypt/v1/settings' );
 		$request->set_param( 'scope', 'site' );
 		$request->set_json_params(
 			array(
@@ -37,7 +37,7 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 
 	public function test_disabling_hardening_reverts_baseline_controls_atomically(): void {
 		update_option(
-			'cipherwiz_settings',
+			'enkypt_settings',
 			array(
 				'hardening_enabled'                => true,
 				'hardening_profile'                => 'baseline',
@@ -48,7 +48,7 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 		);
 
 		$endpoint = new Settings_Endpoint();
-		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
+		$request  = new \WP_REST_Request( 'POST', '/enkypt/v1/settings' );
 		$request->set_param( 'scope', 'site' );
 		$request->set_json_params(
 			array(
@@ -67,10 +67,10 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 	}
 
 	public function test_starter_tier_cannot_persist_advanced_hardening_policy_settings(): void {
-		update_option( 'cipherwiz_license_tier', 'starter' );
+		update_option( 'enkypt_license_tier', 'starter' );
 
 		$endpoint = new Settings_Endpoint();
-		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
+		$request  = new \WP_REST_Request( 'POST', '/enkypt/v1/settings' );
 		$request->set_param( 'scope', 'site' );
 		$request->set_json_params(
 			array(
@@ -86,10 +86,10 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 	}
 
 	public function test_growth_tier_can_persist_advanced_hardening_policy_settings(): void {
-		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'enkypt_license_tier', 'growth' );
 
 		$endpoint = new Settings_Endpoint();
-		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
+		$request  = new \WP_REST_Request( 'POST', '/enkypt/v1/settings' );
 		$request->set_param( 'scope', 'site' );
 		$request->set_json_params(
 			array(
@@ -105,10 +105,10 @@ final class SettingsEndpointHardeningTest extends CipherWiz_Test_Case {
 	}
 
 	public function test_growth_tier_cannot_set_scale_only_site_override_flag(): void {
-		update_option( 'cipherwiz_license_tier', 'growth' );
+		update_option( 'enkypt_license_tier', 'growth' );
 
 		$endpoint = new Settings_Endpoint();
-		$request  = new \WP_REST_Request( 'POST', '/cipherwiz/v1/settings' );
+		$request  = new \WP_REST_Request( 'POST', '/enkypt/v1/settings' );
 		$request->set_param( 'scope', 'site' );
 		$request->set_json_params(
 			array(

@@ -2,21 +2,21 @@
 /**
  * Reports REST API endpoint
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\CipherWiz_API;
-use CipherWiz\Modules\CipherWiz_Reports;
+use Enkypt\API\Enkypt_API;
+use Enkypt\Modules\Enkypt_Reports;
 
 /**
  * Class Reports_Endpoint
@@ -39,7 +39,7 @@ class Reports_Endpoint {
 	public function register_routes(): void {
 		// GET /reports/latest.
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/reports/latest',
 			array(
 				'methods'             => 'GET',
@@ -50,7 +50,7 @@ class Reports_Endpoint {
 
 		// GET /reports/history.
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/reports/history',
 			array(
 				'methods'             => 'GET',
@@ -61,7 +61,7 @@ class Reports_Endpoint {
 
 		// POST /reports/generate.
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/reports/generate',
 			array(
 				'methods'             => 'POST',
@@ -72,7 +72,7 @@ class Reports_Endpoint {
 
 		// POST /reports/email.
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/reports/email',
 			array(
 				'methods'             => 'POST',
@@ -89,7 +89,7 @@ class Reports_Endpoint {
 
 		// GET /reports/download.
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/reports/download',
 			array(
 				'methods'             => 'GET',
@@ -105,7 +105,7 @@ class Reports_Endpoint {
 	 * @return \WP_REST_Response Report or null.
 	 */
 	public function get_latest(): \WP_REST_Response {
-		$report = CipherWiz_Reports::get_latest();
+		$report = Enkypt_Reports::get_latest();
 
 		return rest_ensure_response(
 			array(
@@ -124,7 +124,7 @@ class Reports_Endpoint {
 		return rest_ensure_response(
 			array(
 				'success' => true,
-				'data'    => CipherWiz_Reports::get_history(),
+				'data'    => Enkypt_Reports::get_history(),
 			)
 		);
 	}
@@ -135,7 +135,7 @@ class Reports_Endpoint {
 	 * @return \WP_REST_Response Generated report.
 	 */
 	public function generate(): \WP_REST_Response {
-		$report = CipherWiz_Reports::generate();
+		$report = Enkypt_Reports::generate();
 
 		return rest_ensure_response(
 			array(
@@ -152,22 +152,22 @@ class Reports_Endpoint {
 	 * @return \WP_REST_Response Send result.
 	 */
 	public function send_email( \WP_REST_Request $request ): \WP_REST_Response {
-		$report = CipherWiz_Reports::get_latest();
+		$report = Enkypt_Reports::get_latest();
 
 		if ( null === $report ) {
 			// Generate one first.
-			$report = CipherWiz_Reports::generate();
+			$report = Enkypt_Reports::generate();
 		}
 
 		// Allow overriding the recipient.
 		$to = sanitize_email( (string) $request->get_param( 'to' ) );
 		if ( ! empty( $to ) ) {
-			$settings                  = get_option( 'cipherwiz_settings', array() );
+			$settings                  = get_option( 'enkypt_settings', array() );
 			$settings['reports_email'] = $to;
-			update_option( 'cipherwiz_settings', $settings );
+			update_option( 'enkypt_settings', $settings );
 		}
 
-		$sent = CipherWiz_Reports::send_email( $report );
+		$sent = Enkypt_Reports::send_email( $report );
 
 		return rest_ensure_response(
 			array(
@@ -184,13 +184,13 @@ class Reports_Endpoint {
 	 * @return \WP_REST_Response JSON response with base64-encoded PDF data.
 	 */
 	public function download(): \WP_REST_Response {
-		$report = CipherWiz_Reports::get_latest();
+		$report = Enkypt_Reports::get_latest();
 		if ( null === $report ) {
-			$report = CipherWiz_Reports::generate();
+			$report = Enkypt_Reports::generate();
 		}
 
-		$pdf      = CipherWiz_Reports::generate_pdf( $report );
-		$filename = 'cipherwiz-report-' . gmdate( 'Y-m-d' ) . '.pdf';
+		$pdf      = Enkypt_Reports::generate_pdf( $report );
+		$filename = 'enkypt-report-' . gmdate( 'Y-m-d' ) . '.pdf';
 
 		return rest_ensure_response(
 			array(

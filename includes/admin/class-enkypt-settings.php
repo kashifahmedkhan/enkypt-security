@@ -2,41 +2,41 @@
 /**
  * Settings management
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Admin
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_Settings
+ * Class Enkypt_Settings
  *
  * Manages plugin settings via the WordPress Options API.
  *
  * @since 1.0.0
  */
-class CipherWiz_Settings {
+class Enkypt_Settings {
 
 	/**
 	 * Option name for site-level settings.
 	 *
 	 * @var string
 	 */
-	private string $site_option_name = 'cipherwiz_settings';
+	private string $site_option_name = 'enkypt_settings';
 
 	/**
 	 * Option name for network-level settings.
 	 *
 	 * @var string
 	 */
-	private string $network_option_name = 'cipherwiz_network_settings';
+	private string $network_option_name = 'enkypt_network_settings';
 
 	/**
 	 * Get all settings with defaults applied.
@@ -110,7 +110,7 @@ class CipherWiz_Settings {
 	 * @return array<string, mixed> Default settings.
 	 */
 	public function get_defaults(): array {
-		return \CipherWiz\CipherWiz_Activator::get_default_settings();
+		return \Enkypt\Enkypt_Activator::get_default_settings();
 	}
 
 	/**

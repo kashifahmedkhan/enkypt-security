@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 type Theme = 'dark' | 'light';
-const THEME_STORAGE_KEY = 'cipherwiz-theme';
+const THEME_STORAGE_KEY = 'enkypt-theme';
 
 const parseCssColor = (color: string): [number, number, number] | null => {
 	const value = color.trim().toLowerCase();

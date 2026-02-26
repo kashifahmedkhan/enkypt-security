@@ -5,12 +5,12 @@
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
-use CipherWiz\Modules\CipherWiz_Health_Score;
-use CipherWiz\Modules\CipherWiz_Malware_Scanner;
+use Enkypt\Modules\Enkypt_Health_Score;
+use Enkypt\Modules\Enkypt_Malware_Scanner;
 
-final class PerformanceBaselineTest extends CipherWiz_Test_Case {
+final class PerformanceBaselineTest extends Enkypt_Test_Case {
 	public function test_malware_scan_processes_100_files_under_five_seconds(): void {
 		$plugin_dir = WP_CONTENT_DIR . '/plugins/perf-fixtures';
 		if ( ! is_dir( $plugin_dir ) ) {
@@ -23,12 +23,12 @@ final class PerformanceBaselineTest extends CipherWiz_Test_Case {
 
 		$start   = microtime( true );
 		$scan_id = 'perf-scan-100';
-		$result  = CipherWiz_Malware_Scanner::start_scan( $scan_id, 'quick' );
+		$result  = Enkypt_Malware_Scanner::start_scan( $scan_id, 'quick' );
 
 		$iterations = 0;
 		while ( 'running' === ( $result['status'] ?? '' ) && $iterations < 10 ) {
-			CipherWiz_Malware_Scanner::run_scan_chunk( $scan_id );
-			$result = CipherWiz_Malware_Scanner::get_scan_progress( $scan_id );
+			Enkypt_Malware_Scanner::run_scan_chunk( $scan_id );
+			$result = Enkypt_Malware_Scanner::get_scan_progress( $scan_id );
 			++$iterations;
 		}
 
@@ -44,7 +44,7 @@ final class PerformanceBaselineTest extends CipherWiz_Test_Case {
 		set_site_transient( 'update_themes', (object) array( 'response' => array() ) );
 		update_option( 'active_plugins', array( 'updraftplus/updraftplus.php' ) );
 
-		$module  = new CipherWiz_Health_Score();
+		$module  = new Enkypt_Health_Score();
 		$start   = microtime( true );
 		$result  = $module->calculate_score();
 		$elapsed = microtime( true ) - $start;

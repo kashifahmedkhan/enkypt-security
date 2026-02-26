@@ -2,27 +2,27 @@
 /**
  * File handler utility class
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Utils
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_File_Handler
+ * Class Enkypt_File_Handler
  *
  * Handles file path sanitization, validation, and directory operations.
  *
  * @since 1.0.0
  */
-class CipherWiz_File_Handler {
+class Enkypt_File_Handler {
 
 	/**
 	 * Directories to skip during file listing.
@@ -35,7 +35,7 @@ class CipherWiz_File_Handler {
 		'vendor',
 		'.svn',
 		'.hg',
-		'cipherwiz-quarantine',
+		'enkypt-quarantine',
 	);
 
 	/**

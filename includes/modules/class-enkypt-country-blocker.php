@@ -2,24 +2,24 @@
 /**
  * Country Blocking module
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 use GeoIp2\Database\Reader;
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\Utils\Enkypt_Logger;
 
 /**
- * Class CipherWiz_Country_Blocker
+ * Class Enkypt_Country_Blocker
  *
  * Blocks or allows requests based on the visitor's country using the
  * MaxMind GeoLite2-Country database (MMDB format).
@@ -29,7 +29,7 @@ use CipherWiz\Utils\CipherWiz_Logger;
  *  - 'allow'  — deny access from every country NOT in `allowed_countries`.
  *
  * Preferred location for GeoLite2-Country.mmdb:
- *   wp-content/uploads/cipherwiz/GeoLite2-Country.mmdb
+ *   wp-content/uploads/enkypt/GeoLite2-Country.mmdb
  *
  * Legacy fallback location (still supported):
  *   {plugin_dir}/data/geoip/GeoLite2-Country.mmdb
@@ -38,7 +38,7 @@ use CipherWiz\Utils\CipherWiz_Logger;
  *
  * @since 1.0.0
  */
-class CipherWiz_Country_Blocker {
+class Enkypt_Country_Blocker {
 
 	/**
 	 * GeoIP database filename.
@@ -46,21 +46,21 @@ class CipherWiz_Country_Blocker {
 	const DB_FILENAME = 'GeoLite2-Country.mmdb';
 
 	/**
-	 * Uploads subdirectory used by CipherWiz.
+	 * Uploads subdirectory used by Enkypt Security.
 	 */
-	const UPLOADS_SUBDIR = 'cipherwiz';
+	const UPLOADS_SUBDIR = 'enkypt';
 
 	/**
 	 * Legacy path to the MaxMind GeoLite2-Country database in plugin directory.
 	 *
 	 * Kept for backward compatibility.
 	 */
-	const DB_PATH = CIPHERWIZ_PLUGIN_DIR . 'data/geoip/GeoLite2-Country.mmdb';
+	const DB_PATH = ENKYPT_PLUGIN_DIR . 'data/geoip/GeoLite2-Country.mmdb';
 
 	/**
 	 * Option key for block-stats counter.
 	 */
-	const STATS_OPTION = 'cipherwiz_country_block_stats';
+	const STATS_OPTION = 'enkypt_country_block_stats';
 
 	// -------------------------------------------------------------------------
 	// Hooks
@@ -99,7 +99,7 @@ class CipherWiz_Country_Blocker {
 	 * @return void
 	 */
 	public function inspect_request(): void {
-		$settings = get_option( 'cipherwiz_settings', array() );
+		$settings = get_option( 'enkypt_settings', array() );
 
 		if ( empty( $settings['country_blocking_enabled'] ) ) {
 			return;
@@ -228,7 +228,7 @@ class CipherWiz_Country_Blocker {
 	 */
 	public static function get_active_database_display_path(): string {
 		if ( 'legacy' === self::get_database_source() ) {
-			return 'wp-content/plugins/cipherwiz/data/geoip/' . self::DB_FILENAME;
+			return 'wp-content/plugins/enkypt-security/data/geoip/' . self::DB_FILENAME;
 		}
 
 		return self::get_preferred_database_relative_path();
@@ -254,7 +254,7 @@ class CipherWiz_Country_Blocker {
 	 * @return array<array{code: string, name: string}> Country list.
 	 */
 	public static function get_countries(): array {
-		$file = CIPHERWIZ_PLUGIN_DIR . 'data/countries.json';
+		$file = ENKYPT_PLUGIN_DIR . 'data/countries.json';
 
 		if ( ! file_exists( $file ) ) {
 			return array();
@@ -371,11 +371,11 @@ class CipherWiz_Country_Blocker {
 		update_option( self::STATS_OPTION, $stats, false );
 
 		// Log the event.
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'country_blocked',
 			sprintf(
 				/* translators: 1: country code, 2: IP address */
-				__( 'Request blocked from country %1$s (IP: %2$s)', 'cipherwiz' ),
+				__( 'Request blocked from country %1$s (IP: %2$s)', 'enkypt-security' ),
 				$country_code,
 				$ip
 			),
@@ -389,8 +389,8 @@ class CipherWiz_Country_Blocker {
 		status_header( 403 );
 		nocache_headers();
 		wp_die(
-			esc_html__( 'Access from your country is restricted.', 'cipherwiz' ),
-			esc_html__( 'Access Denied', 'cipherwiz' ),
+			esc_html__( 'Access from your country is restricted.', 'enkypt-security' ),
+			esc_html__( 'Access Denied', 'enkypt-security' ),
 			array( 'response' => 403 )
 		);
 	}

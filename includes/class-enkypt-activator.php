@@ -2,27 +2,27 @@
 /**
  * Plugin activation logic
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_Activator
+ * Class Enkypt_Activator
  *
  * Handles plugin activation tasks including database table creation
  * and default settings initialization.
  *
  * @since 1.0.0
  */
-class CipherWiz_Activator {
+class Enkypt_Activator {
 
 	/**
 	 * Run activation tasks.
@@ -62,7 +62,7 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	private static function create_logs_table( \wpdb $wpdb, string $charset_collate ): void {
-		$table_name = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs';
+		$table_name = $wpdb->prefix . ENKYPT_DB_PREFIX . 'logs';
 
 		$sql = "CREATE TABLE $table_name (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -96,7 +96,7 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	private static function create_scan_results_table( \wpdb $wpdb, string $charset_collate ): void {
-		$table_name = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
+		$table_name = $wpdb->prefix . ENKYPT_DB_PREFIX . 'scan_results';
 
 		$sql = "CREATE TABLE $table_name (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -131,7 +131,7 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	private static function create_waf_logs_table( \wpdb $wpdb, string $charset_collate ): void {
-		$table_name = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
+		$table_name = $wpdb->prefix . ENKYPT_DB_PREFIX . 'waf_logs';
 
 		$sql = "CREATE TABLE $table_name (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -163,7 +163,7 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	private static function create_2fa_table( \wpdb $wpdb, string $charset_collate ): void {
-		$table_name = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . '2fa';
+		$table_name = $wpdb->prefix . ENKYPT_DB_PREFIX . '2fa';
 
 		$sql = "CREATE TABLE $table_name (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -188,7 +188,7 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	private static function create_vulnerabilities_table( \wpdb $wpdb, string $charset_collate ): void {
-		$table_name = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'vulnerabilities';
+		$table_name = $wpdb->prefix . ENKYPT_DB_PREFIX . 'vulnerabilities';
 
 		$sql = "CREATE TABLE $table_name (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -219,10 +219,10 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	public static function set_default_settings(): void {
-		$existing = get_option( 'cipherwiz_settings' );
+		$existing = get_option( 'enkypt_settings' );
 
 		if ( false === $existing ) {
-			update_option( 'cipherwiz_settings', self::get_default_settings() );
+			update_option( 'enkypt_settings', self::get_default_settings() );
 		}
 	}
 
@@ -234,7 +234,7 @@ class CipherWiz_Activator {
 	public static function get_default_settings(): array {
 		return array(
 			// General.
-			'plugin_version'                       => CIPHERWIZ_VERSION,
+			'plugin_version'                       => ENKYPT_VERSION,
 			'setup_complete'                       => false,
 
 			// License.
@@ -288,7 +288,7 @@ class CipherWiz_Activator {
 
 			// White-Label (Scale tier only).
 			'white_label_enabled'                  => false,
-			'white_label_plugin_name'              => 'CipherWiz',
+			'white_label_plugin_name'              => 'Enkypt Security',
 			'white_label_logo_url'                 => '',
 			'white_label_support_email'            => '',
 		);
@@ -300,10 +300,10 @@ class CipherWiz_Activator {
 	 * @return void
 	 */
 	private static function set_activation_meta(): void {
-		if ( ! get_option( 'cipherwiz_first_installed' ) ) {
-			update_option( 'cipherwiz_first_installed', current_time( 'mysql' ) );
+		if ( ! get_option( 'enkypt_first_installed' ) ) {
+			update_option( 'enkypt_first_installed', current_time( 'mysql' ) );
 		}
 
-		update_option( 'cipherwiz_version', CIPHERWIZ_VERSION );
+		update_option( 'enkypt_version', ENKYPT_VERSION );
 	}
 }

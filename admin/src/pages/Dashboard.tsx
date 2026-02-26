@@ -65,7 +65,7 @@ export const Dashboard: React.FC = () => {
 	const [error, setError] = useState<string | null>(null);
 	const [activeThreatsCount, setActiveThreatsCount] = useState(0);
 	const [blockedAttacksCount, setBlockedAttacksCount] = useState(0);
-	const adminUrl = window.cipherwizData?.adminUrl ?? '';
+	const adminUrl = window.enkyptData?.adminUrl ?? '';
 
 	const fetchHealthScore = useCallback(async () => {
 		setLoadingHealthScore(true);
@@ -109,17 +109,17 @@ export const Dashboard: React.FC = () => {
 	const hasScore = grade !== 'F' || healthScore > 0;
 
 	const handleViewActivityLog = useCallback(() => {
-		const section = document.getElementById('cipherwiz-recent-activity');
+		const section = document.getElementById('enkypt-recent-activity');
 		if (section) {
 			section.scrollIntoView({ behavior: 'smooth', block: 'start' });
 			return;
 		}
 
-		window.location.href = `${adminUrl}admin.php?page=cipherwiz#cipherwiz-recent-activity`;
+		window.location.href = `${adminUrl}admin.php?page=enkypt-security#enkypt-recent-activity`;
 	}, [adminUrl]);
 
 	const handleCheckVulnerabilities = useCallback(() => {
-		window.location.href = `${adminUrl}admin.php?page=cipherwiz-protection&wpc_tab=vulnerabilities`;
+		window.location.href = `${adminUrl}admin.php?page=enkypt-security-protection&wpc_tab=vulnerabilities`;
 	}, [adminUrl]);
 
 	return (
@@ -215,7 +215,7 @@ export const Dashboard: React.FC = () => {
 			/>
 
 			{/* Recent Activity */}
-			<div id="cipherwiz-recent-activity">
+			<div id="enkypt-recent-activity">
 				<Card
 					title="Recent Activity"
 					description="Latest security events and actions"

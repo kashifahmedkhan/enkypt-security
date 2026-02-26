@@ -157,7 +157,7 @@ export const CountryBlocking: React.FC = () => {
 		.filter(Boolean) as Country[];
 	const geoipUploadDirectory = (() => {
 		const expectedPath =
-			config?.expected_path ?? 'wp-content/uploads/cipherwiz/GeoLite2-Country.mmdb';
+			config?.expected_path ?? 'wp-content/uploads/enkypt/GeoLite2-Country.mmdb';
 		const lastSlash = expectedPath.lastIndexOf('/');
 		return lastSlash >= 0 ? expectedPath.slice(0, lastSlash + 1) : expectedPath;
 	})();

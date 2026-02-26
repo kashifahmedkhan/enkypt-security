@@ -1,15 +1,15 @@
 <?php
 /**
- * Tests for CipherWiz_File_Integrity.
+ * Tests for Enkypt_File_Integrity.
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
-use CipherWiz\Modules\CipherWiz_File_Integrity;
+use Enkypt\Modules\Enkypt_File_Integrity;
 
-final class FileIntegrityTest extends CipherWiz_Test_Case {
+final class FileIntegrityTest extends Enkypt_Test_Case {
 	private function create_monitored_fixture_files(): void {
 		file_put_contents( ABSPATH . 'wp-login.php', "<?php echo 'login';\n" );
 		file_put_contents( ABSPATH . 'wp-includes/functions.php', "<?php echo 'functions';\n" );
@@ -17,7 +17,7 @@ final class FileIntegrityTest extends CipherWiz_Test_Case {
 	}
 
 	public function test_run_check_returns_no_baseline_when_not_initialized(): void {
-		$module = new CipherWiz_File_Integrity();
+		$module = new Enkypt_File_Integrity();
 		$result = $module->run_check();
 
 		$this->assertSame( 'no_baseline', $result['status'] );
@@ -27,7 +27,7 @@ final class FileIntegrityTest extends CipherWiz_Test_Case {
 	public function test_set_baseline_and_run_check_returns_clean_status(): void {
 		$this->create_monitored_fixture_files();
 
-		$module    = new CipherWiz_File_Integrity();
+		$module    = new Enkypt_File_Integrity();
 		$baseline  = $module->set_baseline();
 		$check     = $module->run_check();
 
@@ -39,7 +39,7 @@ final class FileIntegrityTest extends CipherWiz_Test_Case {
 	public function test_run_check_detects_modified_file_after_baseline(): void {
 		$this->create_monitored_fixture_files();
 
-		$module = new CipherWiz_File_Integrity();
+		$module = new Enkypt_File_Integrity();
 		$module->set_baseline();
 
 		file_put_contents( ABSPATH . 'wp-login.php', "<?php echo 'changed';\n" );

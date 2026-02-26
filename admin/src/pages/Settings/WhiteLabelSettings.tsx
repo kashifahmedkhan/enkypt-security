@@ -27,7 +27,7 @@ export const WhiteLabelSettings: React.FC<WhiteLabelSettingsProps> = ({
 	saveStatus,
 	isUnlocked,
 }) => {
-	const pluginName = settings.white_label_plugin_name || 'CipherWiz';
+	const pluginName = settings.white_label_plugin_name || 'Enkypt Security';
 	const logoUrl = settings.white_label_logo_url || '';
 	const supportEmail = settings.white_label_support_email || '';
 	const isEnabled = Boolean(settings.white_label_enabled) && isUnlocked;
@@ -47,7 +47,7 @@ export const WhiteLabelSettings: React.FC<WhiteLabelSettingsProps> = ({
 				<div className="space-y-5">
 					<Switch
 						label="Enable White-Label Mode"
-						description="Replace CipherWiz branding in the admin interface."
+						description="Replace Enkypt Security branding in the admin interface."
 						checked={isEnabled}
 						onChange={(checked) =>
 							onChange('white_label_enabled', checked)
@@ -118,7 +118,7 @@ export const WhiteLabelSettings: React.FC<WhiteLabelSettingsProps> = ({
 					<div className="flex-1">
 						<p className="text-sm text-slate-400">Plugin Name</p>
 						<p className="text-base font-semibold text-white">
-							{isEnabled ? pluginName : 'CipherWiz'}
+							{isEnabled ? pluginName : 'Enkypt Security'}
 						</p>
 						{isEnabled && supportEmail && (
 							<p className="text-xs text-slate-400 mt-1">

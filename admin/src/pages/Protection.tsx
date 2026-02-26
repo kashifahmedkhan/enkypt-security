@@ -69,7 +69,7 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 	description,
 	isLocked,
 }) => {
-	const upgradeUrl = 'https://cipherwiz.com';
+	const upgradeUrl = 'https://enkypt.com';
 
 	return (
 		<Card>

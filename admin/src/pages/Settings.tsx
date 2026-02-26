@@ -226,7 +226,7 @@ const LicenseSettings: React.FC = () => {
 		<div className="space-y-6">
 			<Card
 				title="License"
-				description="Your current CipherWiz plan"
+				description="Your current Enkypt Security plan"
 			>
 				<div className="space-y-5">
 					<div className="flex flex-wrap items-center gap-3">
@@ -264,7 +264,7 @@ export const Settings: React.FC = () => {
 	const [activeTab, setActiveTab] = useState('general');
 	const [saveStatus, setSaveStatus] =
 		useState<SaveStatusProps['status']>('idle');
-	const settingsScope = window.cipherwizData?.isNetwork ? 'network' : 'site';
+	const settingsScope = window.enkyptData?.isNetwork ? 'network' : 'site';
 	const licenseTier = useUserStore((state) => state.licenseTier);
 
 	const { settings, setSettings, updateSetting, isLoading, setLoading } =

@@ -2,25 +2,25 @@
 /**
  * Settings REST API endpoint
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\CipherWiz_API;
-use CipherWiz\Admin\CipherWiz_Settings;
-use CipherWiz\Modules\CipherWiz_Hardening;
-use CipherWiz\Utils\CipherWiz_Logger;
-use CipherWiz\CipherWiz_Core;
-use CipherWiz\CipherWiz_License_Manager;
+use Enkypt\API\Enkypt_API;
+use Enkypt\Admin\Enkypt_Settings;
+use Enkypt\Modules\Enkypt_Hardening;
+use Enkypt\Utils\Enkypt_Logger;
+use Enkypt\Enkypt_Core;
+use Enkypt\Enkypt_License_Manager;
 
 /**
  * Class Settings_Endpoint
@@ -34,15 +34,15 @@ class Settings_Endpoint {
 	/**
 	 * Settings instance.
 	 *
-	 * @var CipherWiz_Settings
+	 * @var Enkypt_Settings
 	 */
-	private CipherWiz_Settings $settings;
+	private Enkypt_Settings $settings;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->settings = new CipherWiz_Settings();
+		$this->settings = new Enkypt_Settings();
 	}
 
 	/**
@@ -52,7 +52,7 @@ class Settings_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/settings',
 			array(
 				array(
@@ -83,7 +83,7 @@ class Settings_Endpoint {
 		);
 
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/settings/export',
 			array(
 				'methods'             => 'GET',
@@ -100,7 +100,7 @@ class Settings_Endpoint {
 		);
 
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/settings/import',
 			array(
 				'methods'             => 'POST',
@@ -149,7 +149,7 @@ class Settings_Endpoint {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'No settings provided', 'cipherwiz' ),
+					'message' => __( 'No settings provided', 'enkypt-security' ),
 				),
 				400
 			);
@@ -165,7 +165,7 @@ class Settings_Endpoint {
 
 		// Keep cron schedules synchronized after settings changes.
 		if ( 'site' === $scope ) {
-			CipherWiz_Core::sync_cron_schedules( $updated_settings );
+			Enkypt_Core::sync_cron_schedules( $updated_settings );
 		}
 
 		return new \WP_REST_Response(
@@ -191,7 +191,7 @@ class Settings_Endpoint {
 			array(
 				'success' => true,
 				'data'    => array(
-					'version'     => CIPHERWIZ_VERSION,
+					'version'     => ENKYPT_VERSION,
 					'scope'       => $scope,
 					'exported_at' => current_time( 'mysql' ),
 					'settings'    => $this->settings->get_all( $scope ),
@@ -226,7 +226,7 @@ class Settings_Endpoint {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'No settings found in import payload.', 'cipherwiz' ),
+					'message' => __( 'No settings found in import payload.', 'enkypt-security' ),
 				),
 				400
 			);
@@ -239,7 +239,7 @@ class Settings_Endpoint {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'No valid settings could be imported.', 'cipherwiz' ),
+					'message' => __( 'No valid settings could be imported.', 'enkypt-security' ),
 				),
 				400
 			);
@@ -250,7 +250,7 @@ class Settings_Endpoint {
 		$this->log_hardening_toggle( $current_settings, $updated_settings, $scope );
 
 		if ( 'site' === $scope ) {
-			CipherWiz_Core::sync_cron_schedules( $updated_settings );
+			Enkypt_Core::sync_cron_schedules( $updated_settings );
 		}
 
 		return new \WP_REST_Response(
@@ -258,7 +258,7 @@ class Settings_Endpoint {
 				'success' => true,
 				'data'    => $updated_settings,
 				'scope'   => $scope,
-				'message' => __( 'Settings imported successfully.', 'cipherwiz' ),
+				'message' => __( 'Settings imported successfully.', 'enkypt-security' ),
 			),
 			200
 		);
@@ -273,7 +273,7 @@ class Settings_Endpoint {
 	private function sanitize_settings( array $params ): array {
 		$sanitized              = array();
 		$defaults               = $this->settings->get_defaults();
-		$license                = new CipherWiz_License_Manager();
+		$license                = new Enkypt_License_Manager();
 		$can_white_label        = $license->has_feature( 'white_label' );
 		$can_advanced_hardening = $license->has_feature( 'hardening_advanced_policy' );
 		$is_scale_tier          = 'scale' === $license->get_tier();
@@ -355,14 +355,14 @@ class Settings_Endpoint {
 	 * @return array<string, mixed> Updated settings payload.
 	 */
 	private function apply_one_click_hardening_profile( array $sanitized, array $current ): array {
-		if ( ! array_key_exists( CipherWiz_Hardening::SETTING_ENABLED, $sanitized ) ) {
+		if ( ! array_key_exists( Enkypt_Hardening::SETTING_ENABLED, $sanitized ) ) {
 			return $sanitized;
 		}
 
-		$enabled = (bool) $sanitized[ CipherWiz_Hardening::SETTING_ENABLED ];
+		$enabled = (bool) $sanitized[ Enkypt_Hardening::SETTING_ENABLED ];
 		$merged  = array_merge( $current, $sanitized );
 
-		return CipherWiz_Hardening::apply_one_click_profile( $merged, $enabled );
+		return Enkypt_Hardening::apply_one_click_profile( $merged, $enabled );
 	}
 
 	/**
@@ -374,21 +374,21 @@ class Settings_Endpoint {
 	 * @return void
 	 */
 	private function log_hardening_toggle( array $before, array $after, string $scope ): void {
-		$before_enabled = ! empty( $before[ CipherWiz_Hardening::SETTING_ENABLED ] );
-		$after_enabled  = ! empty( $after[ CipherWiz_Hardening::SETTING_ENABLED ] );
+		$before_enabled = ! empty( $before[ Enkypt_Hardening::SETTING_ENABLED ] );
+		$after_enabled  = ! empty( $after[ Enkypt_Hardening::SETTING_ENABLED ] );
 		if ( $before_enabled === $after_enabled ) {
 			return;
 		}
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'hardening_toggle',
 			$after_enabled
-				? __( 'One-click security hardening enabled.', 'cipherwiz' )
-				: __( 'One-click security hardening disabled.', 'cipherwiz' ),
+				? __( 'One-click security hardening enabled.', 'enkypt-security' )
+				: __( 'One-click security hardening disabled.', 'enkypt-security' ),
 			'info',
 			array(
 				'scope'   => $scope,
-				'profile' => (string) ( $after[ CipherWiz_Hardening::SETTING_PROFILE ] ?? 'baseline' ),
+				'profile' => (string) ( $after[ Enkypt_Hardening::SETTING_PROFILE ] ?? 'baseline' ),
 			)
 		);
 	}

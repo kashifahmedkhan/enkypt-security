@@ -2,25 +2,25 @@
 /**
  * Web Application Firewall (WAF) module
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\Utils\Enkypt_Logger;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- WAF analytics rely on direct aggregate queries.
 
 /**
- * Class CipherWiz_WAF
+ * Class Enkypt_WAF
  *
  * Inspects incoming HTTP requests against a rule set loaded from
  * data/waf-rules.json. Supports two operating modes:
@@ -33,17 +33,17 @@ use CipherWiz\Utils\CipherWiz_Logger;
  *
  * @since 1.0.0
  */
-class CipherWiz_WAF {
+class Enkypt_WAF {
 
 	/**
 	 * Option key for the IP whitelist.
 	 */
-	const WHITELIST_OPTION = 'cipherwiz_waf_whitelist';
+	const WHITELIST_OPTION = 'enkypt_waf_whitelist';
 
 	/**
 	 * Option key for the IP blacklist.
 	 */
-	const BLACKLIST_OPTION = 'cipherwiz_waf_blacklist';
+	const BLACKLIST_OPTION = 'enkypt_waf_blacklist';
 
 	/**
 	 * POST body keys excluded from inspection to avoid false-positives.
@@ -77,7 +77,7 @@ class CipherWiz_WAF {
 	/**
 	 * Register the request inspection hook.
 	 *
-	 * Called by CipherWiz_Core::load_modules(). Hooks into 'init' with the
+	 * Called by Enkypt_Core::load_modules(). Hooks into 'init' with the
 	 * highest-possible priority so the WAF fires before any plugin or theme
 	 * code processes the request.
 	 *
@@ -97,7 +97,7 @@ class CipherWiz_WAF {
 	 * @return void
 	 */
 	public function inspect_request(): void {
-		$settings = get_option( 'cipherwiz_settings', array() );
+		$settings = get_option( 'enkypt_settings', array() );
 
 		if ( empty( $settings['waf_enabled'] ) ) {
 			return;
@@ -129,7 +129,7 @@ class CipherWiz_WAF {
 					'severity'       => 'high',
 				)
 			);
-			self::block_request( __( 'IP is blacklisted.', 'cipherwiz' ) );
+			self::block_request( __( 'IP is blacklisted.', 'enkypt-security' ) );
 			return;
 		}
 
@@ -156,7 +156,7 @@ class CipherWiz_WAF {
 
 		// In block mode (and when the rule action is 'block'), terminate the request.
 		if ( 'block' === $mode && ( $matched['action'] ?? 'block' ) === 'block' ) {
-			self::block_request( __( 'Request blocked by CipherWiz WAF.', 'cipherwiz' ) );
+			self::block_request( __( 'Request blocked by Enkypt Security WAF.', 'enkypt-security' ) );
 		}
 	}
 
@@ -173,7 +173,7 @@ class CipherWiz_WAF {
 	public static function get_logs( array $args ): array {
 		global $wpdb;
 
-		$table       = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
+		$table       = $wpdb->prefix . ENKYPT_DB_PREFIX . 'waf_logs';
 		$limit       = max( 1, (int) ( $args['limit'] ?? 50 ) );
 		$offset      = max( 0, (int) ( $args['offset'] ?? 0 ) );
 		$attack_type = ! empty( $args['attack_type'] ) ? sanitize_text_field( (string) $args['attack_type'] ) : '';
@@ -242,8 +242,8 @@ class CipherWiz_WAF {
 	public static function get_stats(): array {
 		global $wpdb;
 
-		$settings    = get_option( 'cipherwiz_settings', array() );
-		$table       = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
+		$settings    = get_option( 'enkypt_settings', array() );
+		$table       = $wpdb->prefix . ENKYPT_DB_PREFIX . 'waf_logs';
 		$week_ago    = gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) );
 		$month_ago   = gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) );
 		$today_start = gmdate( 'Y-m-d 00:00:00' );
@@ -329,11 +329,11 @@ class CipherWiz_WAF {
 		$list[] = $ip;
 		update_option( $option, $list );
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'waf_ip_' . $list_type,
 			sprintf(
 				/* translators: 1: IP address, 2: list type (whitelist/blacklist) */
-				__( 'IP %1$s added to WAF %2$s', 'cipherwiz' ),
+				__( 'IP %1$s added to WAF %2$s', 'enkypt-security' ),
 				$ip,
 				$list_type
 			),
@@ -371,11 +371,11 @@ class CipherWiz_WAF {
 
 		update_option( $option, $new_list );
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'waf_ip_removed',
 			sprintf(
 				/* translators: 1: IP address, 2: list type (whitelist/blacklist) */
-				__( 'IP %1$s removed from WAF %2$s', 'cipherwiz' ),
+				__( 'IP %1$s removed from WAF %2$s', 'enkypt-security' ),
 				$ip,
 				$list_type
 			),
@@ -400,10 +400,10 @@ class CipherWiz_WAF {
 			return false;
 		}
 
-		$settings             = get_option( 'cipherwiz_settings', array() );
+		$settings             = get_option( 'enkypt_settings', array() );
 		$settings['waf_mode'] = $mode;
 
-		return (bool) update_option( 'cipherwiz_settings', $settings );
+		return (bool) update_option( 'enkypt_settings', $settings );
 	}
 
 	/**
@@ -413,10 +413,10 @@ class CipherWiz_WAF {
 	 * @return bool True on success.
 	 */
 	public static function set_enabled( bool $enabled ): bool {
-		$settings                = get_option( 'cipherwiz_settings', array() );
+		$settings                = get_option( 'enkypt_settings', array() );
 		$settings['waf_enabled'] = $enabled;
 
-		return (bool) update_option( 'cipherwiz_settings', $settings );
+		return (bool) update_option( 'enkypt_settings', $settings );
 	}
 
 	// -------------------------------------------------------------------------
@@ -509,7 +509,7 @@ class CipherWiz_WAF {
 			return self::$rules_cache;
 		}
 
-		$json_path = CIPHERWIZ_PLUGIN_DIR . 'data/waf-rules.json';
+		$json_path = ENKYPT_PLUGIN_DIR . 'data/waf-rules.json';
 
 		if ( ! file_exists( $json_path ) ) {
 			self::$rules_cache = array();
@@ -536,7 +536,7 @@ class CipherWiz_WAF {
 		global $wpdb;
 
 		$wpdb->insert(
-			$wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs',
+			$wpdb->prefix . ENKYPT_DB_PREFIX . 'waf_logs',
 			array(
 				'ip_address'     => $data['ip_address'] ?? '',
 				'attack_type'    => $data['attack_type'] ?? 'unknown',

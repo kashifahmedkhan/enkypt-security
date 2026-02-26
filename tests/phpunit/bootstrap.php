@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit bootstrap for CipherWiz tests.
+ * PHPUnit bootstrap for Enkypt Security tests.
  */
 
 declare( strict_types=1 );
@@ -8,32 +8,32 @@ declare( strict_types=1 );
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Test bootstrap provides WordPress core function shims.
 
 if ( ! defined( 'ABSPATH' ) ) {
-	$cipherwiz_tmp_root = realpath( sys_get_temp_dir() );
-	if ( false === $cipherwiz_tmp_root ) {
-		$cipherwiz_tmp_root = sys_get_temp_dir();
+	$enkypt_tmp_root = realpath( sys_get_temp_dir() );
+	if ( false === $enkypt_tmp_root ) {
+		$enkypt_tmp_root = sys_get_temp_dir();
 	}
 
-	define( 'ABSPATH', rtrim( str_replace( '\\', '/', $cipherwiz_tmp_root ), '/\\' ) . '/cipherwiz-test-site/' );
+	define( 'ABSPATH', rtrim( str_replace( '\\', '/', $enkypt_tmp_root ), '/\\' ) . '/enkypt-test-site/' );
 }
 
 if ( ! defined( 'WP_CONTENT_DIR' ) ) {
 	define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
 }
 
-if ( ! defined( 'CIPHERWIZ_PLUGIN_DIR' ) ) {
-	define( 'CIPHERWIZ_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
+if ( ! defined( 'ENKYPT_PLUGIN_DIR' ) ) {
+	define( 'ENKYPT_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
 }
 
-if ( ! defined( 'CIPHERWIZ_PLUGIN_FILE' ) ) {
-	define( 'CIPHERWIZ_PLUGIN_FILE', CIPHERWIZ_PLUGIN_DIR . 'cipherwiz.php' );
+if ( ! defined( 'ENKYPT_PLUGIN_FILE' ) ) {
+	define( 'ENKYPT_PLUGIN_FILE', ENKYPT_PLUGIN_DIR . 'enkypt-security.php' );
 }
 
-if ( ! defined( 'CIPHERWIZ_VERSION' ) ) {
-	define( 'CIPHERWIZ_VERSION', '1.0.0' );
+if ( ! defined( 'ENKYPT_VERSION' ) ) {
+	define( 'ENKYPT_VERSION', '1.0.0' );
 }
 
-if ( ! defined( 'CIPHERWIZ_DB_PREFIX' ) ) {
-	define( 'CIPHERWIZ_DB_PREFIX', 'cipherwiz_' );
+if ( ! defined( 'ENKYPT_DB_PREFIX' ) ) {
+	define( 'ENKYPT_DB_PREFIX', 'enkypt_' );
 }
 
 if ( ! defined( 'DAY_IN_SECONDS' ) ) {
@@ -179,8 +179,8 @@ if ( ! class_exists( 'WP_REST_Response' ) ) {
 	}
 }
 
-if ( ! class_exists( 'CipherWiz_Test_WPDB' ) ) {
-	class CipherWiz_Test_WPDB {
+if ( ! class_exists( 'Enkypt_Test_WPDB' ) ) {
+	class Enkypt_Test_WPDB {
 		public string $prefix = 'wp_';
 		public int $insert_id = 0;
 
@@ -493,8 +493,8 @@ if ( ! class_exists( 'CipherWiz_Test_WPDB' ) ) {
 	}
 }
 
-if ( ! function_exists( 'cipherwiz_test_rrmdir' ) ) {
-	function cipherwiz_test_rrmdir( string $dir ): void {
+if ( ! function_exists( 'enkypt_test_rrmdir' ) ) {
+	function enkypt_test_rrmdir( string $dir ): void {
 		if ( ! is_dir( $dir ) ) {
 			return;
 		}
@@ -511,7 +511,7 @@ if ( ! function_exists( 'cipherwiz_test_rrmdir' ) ) {
 
 				$path = $dir . DIRECTORY_SEPARATOR . $item;
 				if ( is_dir( $path ) ) {
-					cipherwiz_test_rrmdir( $path );
+					enkypt_test_rrmdir( $path );
 				} else {
 					wp_delete_file( $path );
 				}
@@ -522,58 +522,58 @@ if ( ! function_exists( 'cipherwiz_test_rrmdir' ) ) {
 		}
 	}
 
-if ( ! function_exists( 'cipherwiz_test_reset_env' ) ) {
-	function cipherwiz_test_reset_env(): void {
+if ( ! function_exists( 'enkypt_test_reset_env' ) ) {
+	function enkypt_test_reset_env(): void {
 		global $wpdb, $wp_version;
 
-		if ( ! $wpdb instanceof CipherWiz_Test_WPDB ) {
-			$wpdb = new CipherWiz_Test_WPDB();
+		if ( ! $wpdb instanceof Enkypt_Test_WPDB ) {
+			$wpdb = new Enkypt_Test_WPDB();
 		} else {
 			$wpdb->reset();
 		}
 
 		$wp_version = '6.5.0';
 
-		$GLOBALS['cipherwiz_test_options']           = array(
+		$GLOBALS['enkypt_test_options']           = array(
 			'siteurl'     => 'https://example.test',
 			'admin_email' => 'admin@example.test',
 		);
-		$GLOBALS['cipherwiz_test_options_by_blog']   = array(
-			1 => $GLOBALS['cipherwiz_test_options'],
+		$GLOBALS['enkypt_test_options_by_blog']   = array(
+			1 => $GLOBALS['enkypt_test_options'],
 		);
-		$GLOBALS['cipherwiz_test_transients']        = array();
-		$GLOBALS['cipherwiz_test_transients_by_blog'] = array();
-		$GLOBALS['cipherwiz_test_site_transients']   = array();
-		$GLOBALS['cipherwiz_test_network_options']   = array();
-		$GLOBALS['cipherwiz_test_filters']           = array();
-		$GLOBALS['cipherwiz_test_mail']              = array();
-		$GLOBALS['cipherwiz_test_remote_post']       = null;
-		$GLOBALS['cipherwiz_test_is_ssl']            = true;
-		$GLOBALS['cipherwiz_test_is_multisite']      = false;
-		$GLOBALS['cipherwiz_test_sites']             = array( 1 );
-		$GLOBALS['cipherwiz_test_current_blog_id']   = 1;
-		$GLOBALS['cipherwiz_test_blog_stack']        = array( 1 );
-		$GLOBALS['cipherwiz_test_blog_details']      = array(
+		$GLOBALS['enkypt_test_transients']        = array();
+		$GLOBALS['enkypt_test_transients_by_blog'] = array();
+		$GLOBALS['enkypt_test_site_transients']   = array();
+		$GLOBALS['enkypt_test_network_options']   = array();
+		$GLOBALS['enkypt_test_filters']           = array();
+		$GLOBALS['enkypt_test_mail']              = array();
+		$GLOBALS['enkypt_test_remote_post']       = null;
+		$GLOBALS['enkypt_test_is_ssl']            = true;
+		$GLOBALS['enkypt_test_is_multisite']      = false;
+		$GLOBALS['enkypt_test_sites']             = array( 1 );
+		$GLOBALS['enkypt_test_current_blog_id']   = 1;
+		$GLOBALS['enkypt_test_blog_stack']        = array( 1 );
+		$GLOBALS['enkypt_test_blog_details']      = array(
 			1 => (object) array(
-				'blogname' => 'CipherWiz Test Site',
+				'blogname' => 'Enkypt Security Test Site',
 				'siteurl'  => 'https://example.test',
 			),
 		);
-		$GLOBALS['cipherwiz_test_current_user_id']   = 1;
-		$GLOBALS['cipherwiz_test_capabilities']      = array();
-		$GLOBALS['cipherwiz_test_is_admin']          = false;
-		$GLOBALS['cipherwiz_test_is_user_logged_in'] = false;
-		$GLOBALS['cipherwiz_test_last_redirect']     = null;
-		$GLOBALS['cipherwiz_test_scheduled_events']  = array();
-		$GLOBALS['cipherwiz_test_bloginfo']          = array(
-			'name'    => 'CipherWiz Test Site',
+		$GLOBALS['enkypt_test_current_user_id']   = 1;
+		$GLOBALS['enkypt_test_capabilities']      = array();
+		$GLOBALS['enkypt_test_is_admin']          = false;
+		$GLOBALS['enkypt_test_is_user_logged_in'] = false;
+		$GLOBALS['enkypt_test_last_redirect']     = null;
+		$GLOBALS['enkypt_test_scheduled_events']  = array();
+		$GLOBALS['enkypt_test_bloginfo']          = array(
+			'name'    => 'Enkypt Security Test Site',
 			'version' => $wp_version,
 		);
-		$GLOBALS['cipherwiz_test_users_by_id']       = array(
+		$GLOBALS['enkypt_test_users_by_id']       = array(
 			1 => new WP_User( 1, 'admin', 'admin@example.test', array( 'administrator' ) ),
 		);
-		$GLOBALS['cipherwiz_test_users_by_login']    = array(
-			'admin' => $GLOBALS['cipherwiz_test_users_by_id'][1],
+		$GLOBALS['enkypt_test_users_by_login']    = array(
+			'admin' => $GLOBALS['enkypt_test_users_by_id'][1],
 		);
 
 		$_SERVER = array(
@@ -586,7 +586,7 @@ if ( ! function_exists( 'cipherwiz_test_reset_env' ) ) {
 		$_POST   = array();
 		$_COOKIE = array();
 
-		cipherwiz_test_rrmdir( ABSPATH );
+		enkypt_test_rrmdir( ABSPATH );
 
 			wp_mkdir_p( ABSPATH );
 			wp_mkdir_p( WP_CONTENT_DIR );
@@ -627,7 +627,7 @@ if ( ! function_exists( 'add_filter' ) ) {
 	 * @param callable|array|string $callback
 	 */
 	function add_filter( string $hook_name, $callback, int $priority = 10, int $accepted_args = 1 ): bool {
-		$GLOBALS['cipherwiz_test_filters'][ $hook_name ][] = $callback;
+		$GLOBALS['enkypt_test_filters'][ $hook_name ][] = $callback;
 		return true;
 	}
 }
@@ -785,9 +785,9 @@ if ( ! function_exists( 'get_site_url' ) ) {
 	}
 
 if ( ! function_exists( 'get_option' ) ) {
-	if ( ! function_exists( 'cipherwiz_test_current_blog_id' ) ) {
-		function cipherwiz_test_current_blog_id(): int {
-			return (int) ( $GLOBALS['cipherwiz_test_current_blog_id'] ?? 1 );
+	if ( ! function_exists( 'enkypt_test_current_blog_id' ) ) {
+		function enkypt_test_current_blog_id(): int {
+			return (int) ( $GLOBALS['enkypt_test_current_blog_id'] ?? 1 );
 		}
 	}
 
@@ -796,17 +796,17 @@ if ( ! function_exists( 'get_option' ) ) {
 	 * @return mixed
 	 */
 	function get_option( string $option, $default = false ) {
-		$blog_id = cipherwiz_test_current_blog_id();
-		if ( isset( $GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ] ) ) {
-			if ( array_key_exists( $option, $GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ] ) ) {
-				return $GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ][ $option ];
+		$blog_id = enkypt_test_current_blog_id();
+		if ( isset( $GLOBALS['enkypt_test_options_by_blog'][ $blog_id ] ) ) {
+			if ( array_key_exists( $option, $GLOBALS['enkypt_test_options_by_blog'][ $blog_id ] ) ) {
+				return $GLOBALS['enkypt_test_options_by_blog'][ $blog_id ][ $option ];
 			}
 
 			return $default;
 		}
 
-		if ( isset( $GLOBALS['cipherwiz_test_options'][ $option ] ) ) {
-			return $GLOBALS['cipherwiz_test_options'][ $option ];
+		if ( isset( $GLOBALS['enkypt_test_options'][ $option ] ) ) {
+			return $GLOBALS['enkypt_test_options'][ $option ];
 		}
 
 		return $default;
@@ -818,21 +818,21 @@ if ( ! function_exists( 'update_option' ) ) {
 	 * @param mixed $value
 	 */
 	function update_option( string $option, $value, bool $autoload = true ): bool {
-		$blog_id = cipherwiz_test_current_blog_id();
-		if ( ! isset( $GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ] ) ) {
-			$GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ] = array();
+		$blog_id = enkypt_test_current_blog_id();
+		if ( ! isset( $GLOBALS['enkypt_test_options_by_blog'][ $blog_id ] ) ) {
+			$GLOBALS['enkypt_test_options_by_blog'][ $blog_id ] = array();
 		}
-		$GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ][ $option ] = $value;
-		$GLOBALS['cipherwiz_test_options'][ $option ] = $value;
+		$GLOBALS['enkypt_test_options_by_blog'][ $blog_id ][ $option ] = $value;
+		$GLOBALS['enkypt_test_options'][ $option ] = $value;
 		return true;
 	}
 }
 
 if ( ! function_exists( 'delete_option' ) ) {
 	function delete_option( string $option ): bool {
-		$blog_id = cipherwiz_test_current_blog_id();
-		unset( $GLOBALS['cipherwiz_test_options_by_blog'][ $blog_id ][ $option ] );
-		unset( $GLOBALS['cipherwiz_test_options'][ $option ] );
+		$blog_id = enkypt_test_current_blog_id();
+		unset( $GLOBALS['enkypt_test_options_by_blog'][ $blog_id ][ $option ] );
+		unset( $GLOBALS['enkypt_test_options'][ $option ] );
 		return true;
 	}
 }
@@ -842,16 +842,16 @@ if ( ! function_exists( 'get_transient' ) ) {
 	 * @return mixed
 	 */
 	function get_transient( string $key ) {
-		$blog_id = cipherwiz_test_current_blog_id();
-		if ( isset( $GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ] ) ) {
-			if ( array_key_exists( $key, $GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ] ) ) {
-				return $GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ][ $key ];
+		$blog_id = enkypt_test_current_blog_id();
+		if ( isset( $GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ] ) ) {
+			if ( array_key_exists( $key, $GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ] ) ) {
+				return $GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ][ $key ];
 			}
 
 			return false;
 		}
 
-		return $GLOBALS['cipherwiz_test_transients'][ $key ] ?? false;
+		return $GLOBALS['enkypt_test_transients'][ $key ] ?? false;
 	}
 }
 
@@ -860,21 +860,21 @@ if ( ! function_exists( 'set_transient' ) ) {
 	 * @param mixed $value
 	 */
 	function set_transient( string $key, $value, int $expiration = 0 ): bool {
-		$blog_id = cipherwiz_test_current_blog_id();
-		if ( ! isset( $GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ] ) ) {
-			$GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ] = array();
+		$blog_id = enkypt_test_current_blog_id();
+		if ( ! isset( $GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ] ) ) {
+			$GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ] = array();
 		}
-		$GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ][ $key ] = $value;
-		$GLOBALS['cipherwiz_test_transients'][ $key ] = $value;
+		$GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ][ $key ] = $value;
+		$GLOBALS['enkypt_test_transients'][ $key ] = $value;
 		return true;
 	}
 }
 
 if ( ! function_exists( 'delete_transient' ) ) {
 	function delete_transient( string $key ): bool {
-		$blog_id = cipherwiz_test_current_blog_id();
-		unset( $GLOBALS['cipherwiz_test_transients_by_blog'][ $blog_id ][ $key ] );
-		unset( $GLOBALS['cipherwiz_test_transients'][ $key ] );
+		$blog_id = enkypt_test_current_blog_id();
+		unset( $GLOBALS['enkypt_test_transients_by_blog'][ $blog_id ][ $key ] );
+		unset( $GLOBALS['enkypt_test_transients'][ $key ] );
 		return true;
 	}
 }
@@ -885,7 +885,7 @@ if ( ! function_exists( 'get_site_option' ) ) {
 	 * @return mixed
 	 */
 	function get_site_option( string $option, $default = false ) {
-		return $GLOBALS['cipherwiz_test_network_options'][ $option ] ?? $default;
+		return $GLOBALS['enkypt_test_network_options'][ $option ] ?? $default;
 	}
 }
 
@@ -894,14 +894,14 @@ if ( ! function_exists( 'update_site_option' ) ) {
 	 * @param mixed $value
 	 */
 	function update_site_option( string $option, $value ): bool {
-		$GLOBALS['cipherwiz_test_network_options'][ $option ] = $value;
+		$GLOBALS['enkypt_test_network_options'][ $option ] = $value;
 		return true;
 	}
 }
 
 if ( ! function_exists( 'delete_site_option' ) ) {
 	function delete_site_option( string $option ): bool {
-		unset( $GLOBALS['cipherwiz_test_network_options'][ $option ] );
+		unset( $GLOBALS['enkypt_test_network_options'][ $option ] );
 		return true;
 	}
 }
@@ -911,7 +911,7 @@ if ( ! function_exists( 'get_site_transient' ) ) {
 	 * @return mixed
 	 */
 	function get_site_transient( string $key ) {
-		return $GLOBALS['cipherwiz_test_site_transients'][ $key ] ?? false;
+		return $GLOBALS['enkypt_test_site_transients'][ $key ] ?? false;
 	}
 }
 
@@ -920,7 +920,7 @@ if ( ! function_exists( 'set_site_transient' ) ) {
 	 * @param mixed $value
 	 */
 	function set_site_transient( string $key, $value, int $expiration = 0 ): bool {
-		$GLOBALS['cipherwiz_test_site_transients'][ $key ] = $value;
+		$GLOBALS['enkypt_test_site_transients'][ $key ] = $value;
 		return true;
 	}
 }
@@ -940,7 +940,7 @@ if ( ! function_exists( 'wp_remote_post' ) ) {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	function wp_remote_post( string $url, array $args = array() ) {
-		$handler = $GLOBALS['cipherwiz_test_remote_post'] ?? null;
+		$handler = $GLOBALS['enkypt_test_remote_post'] ?? null;
 		if ( is_callable( $handler ) ) {
 			return $handler( $url, $args );
 		}
@@ -982,13 +982,13 @@ if ( ! function_exists( 'current_time' ) ) {
 
 if ( ! function_exists( 'is_ssl' ) ) {
 	function is_ssl(): bool {
-		return (bool) ( $GLOBALS['cipherwiz_test_is_ssl'] ?? false );
+		return (bool) ( $GLOBALS['enkypt_test_is_ssl'] ?? false );
 	}
 }
 
 if ( ! function_exists( 'get_bloginfo' ) ) {
 	function get_bloginfo( string $show = '' ): string {
-		return (string) ( $GLOBALS['cipherwiz_test_bloginfo'][ $show ] ?? '' );
+		return (string) ( $GLOBALS['enkypt_test_bloginfo'][ $show ] ?? '' );
 	}
 }
 
@@ -998,11 +998,11 @@ if ( ! function_exists( 'get_user_by' ) ) {
 	 */
 	function get_user_by( string $field, $value ) {
 		if ( 'id' === $field ) {
-			return $GLOBALS['cipherwiz_test_users_by_id'][ (int) $value ] ?? false;
+			return $GLOBALS['enkypt_test_users_by_id'][ (int) $value ] ?? false;
 		}
 
 		if ( 'login' === $field ) {
-			return $GLOBALS['cipherwiz_test_users_by_login'][ (string) $value ] ?? false;
+			return $GLOBALS['enkypt_test_users_by_login'][ (string) $value ] ?? false;
 		}
 
 		return false;
@@ -1011,38 +1011,38 @@ if ( ! function_exists( 'get_user_by' ) ) {
 
 if ( ! function_exists( 'current_user_can' ) ) {
 	function current_user_can( string $capability ): bool {
-		return (bool) ( $GLOBALS['cipherwiz_test_capabilities'][ $capability ] ?? false );
+		return (bool) ( $GLOBALS['enkypt_test_capabilities'][ $capability ] ?? false );
 	}
 }
 
 if ( ! function_exists( 'get_current_user_id' ) ) {
 	function get_current_user_id(): int {
-		return (int) ( $GLOBALS['cipherwiz_test_current_user_id'] ?? 0 );
+		return (int) ( $GLOBALS['enkypt_test_current_user_id'] ?? 0 );
 	}
 }
 
 if ( ! function_exists( 'wp_get_current_user' ) ) {
 	function wp_get_current_user(): WP_User {
 		$user_id = get_current_user_id();
-		return $GLOBALS['cipherwiz_test_users_by_id'][ $user_id ] ?? new WP_User();
+		return $GLOBALS['enkypt_test_users_by_id'][ $user_id ] ?? new WP_User();
 	}
 }
 
 if ( ! function_exists( 'is_user_logged_in' ) ) {
 	function is_user_logged_in(): bool {
-		return (bool) ( $GLOBALS['cipherwiz_test_is_user_logged_in'] ?? false );
+		return (bool) ( $GLOBALS['enkypt_test_is_user_logged_in'] ?? false );
 	}
 }
 
 if ( ! function_exists( 'is_admin' ) ) {
 	function is_admin(): bool {
-		return (bool) ( $GLOBALS['cipherwiz_test_is_admin'] ?? false );
+		return (bool) ( $GLOBALS['enkypt_test_is_admin'] ?? false );
 	}
 }
 
 if ( ! function_exists( 'is_multisite' ) ) {
 	function is_multisite(): bool {
-		return (bool) ( $GLOBALS['cipherwiz_test_is_multisite'] ?? false );
+		return (bool) ( $GLOBALS['enkypt_test_is_multisite'] ?? false );
 	}
 }
 
@@ -1052,40 +1052,40 @@ if ( ! function_exists( 'get_sites' ) ) {
 	 * @return array<int, int>
 	 */
 	function get_sites( array $args = array() ): array {
-		return (array) ( $GLOBALS['cipherwiz_test_sites'] ?? array() );
+		return (array) ( $GLOBALS['enkypt_test_sites'] ?? array() );
 	}
 }
 
 if ( ! function_exists( 'get_current_blog_id' ) ) {
 	function get_current_blog_id(): int {
-		return (int) ( $GLOBALS['cipherwiz_test_current_blog_id'] ?? 1 );
+		return (int) ( $GLOBALS['enkypt_test_current_blog_id'] ?? 1 );
 	}
 }
 
 if ( ! function_exists( 'switch_to_blog' ) ) {
 	function switch_to_blog( int $new_blog_id ): bool {
 		$new_blog_id = max( 1, $new_blog_id );
-		$stack       = (array) ( $GLOBALS['cipherwiz_test_blog_stack'] ?? array( get_current_blog_id() ) );
+		$stack       = (array) ( $GLOBALS['enkypt_test_blog_stack'] ?? array( get_current_blog_id() ) );
 		$stack[]     = $new_blog_id;
 
-		if ( ! isset( $GLOBALS['cipherwiz_test_options_by_blog'][ $new_blog_id ] ) ) {
-			$GLOBALS['cipherwiz_test_options_by_blog'][ $new_blog_id ] = array(
+		if ( ! isset( $GLOBALS['enkypt_test_options_by_blog'][ $new_blog_id ] ) ) {
+			$GLOBALS['enkypt_test_options_by_blog'][ $new_blog_id ] = array(
 				'siteurl'     => 'https://example.test/site-' . $new_blog_id,
 				'admin_email' => 'admin@example.test',
 			);
 		}
-		if ( ! isset( $GLOBALS['cipherwiz_test_transients_by_blog'][ $new_blog_id ] ) ) {
-			$GLOBALS['cipherwiz_test_transients_by_blog'][ $new_blog_id ] = array();
+		if ( ! isset( $GLOBALS['enkypt_test_transients_by_blog'][ $new_blog_id ] ) ) {
+			$GLOBALS['enkypt_test_transients_by_blog'][ $new_blog_id ] = array();
 		}
-		if ( ! isset( $GLOBALS['cipherwiz_test_blog_details'][ $new_blog_id ] ) ) {
-			$GLOBALS['cipherwiz_test_blog_details'][ $new_blog_id ] = (object) array(
+		if ( ! isset( $GLOBALS['enkypt_test_blog_details'][ $new_blog_id ] ) ) {
+			$GLOBALS['enkypt_test_blog_details'][ $new_blog_id ] = (object) array(
 				'blogname' => 'Site ' . $new_blog_id,
 				'siteurl'  => 'https://example.test/site-' . $new_blog_id,
 			);
 		}
 
-		$GLOBALS['cipherwiz_test_blog_stack']      = $stack;
-		$GLOBALS['cipherwiz_test_current_blog_id'] = $new_blog_id;
+		$GLOBALS['enkypt_test_blog_stack']      = $stack;
+		$GLOBALS['enkypt_test_current_blog_id'] = $new_blog_id;
 
 		return true;
 	}
@@ -1093,13 +1093,13 @@ if ( ! function_exists( 'switch_to_blog' ) ) {
 
 if ( ! function_exists( 'restore_current_blog' ) ) {
 	function restore_current_blog(): bool {
-		$stack = (array) ( $GLOBALS['cipherwiz_test_blog_stack'] ?? array( get_current_blog_id() ) );
+		$stack = (array) ( $GLOBALS['enkypt_test_blog_stack'] ?? array( get_current_blog_id() ) );
 		if ( count( $stack ) > 1 ) {
 			array_pop( $stack );
 		}
 
-		$GLOBALS['cipherwiz_test_blog_stack']      = $stack;
-		$GLOBALS['cipherwiz_test_current_blog_id'] = (int) end( $stack );
+		$GLOBALS['enkypt_test_blog_stack']      = $stack;
+		$GLOBALS['enkypt_test_current_blog_id'] = (int) end( $stack );
 
 		return true;
 	}
@@ -1110,11 +1110,11 @@ if ( ! function_exists( 'get_blog_details' ) ) {
 	 * @return object|false
 	 */
 	function get_blog_details( int $blog_id ) {
-		if ( isset( $GLOBALS['cipherwiz_test_blog_details'][ $blog_id ] ) ) {
-			return $GLOBALS['cipherwiz_test_blog_details'][ $blog_id ];
+		if ( isset( $GLOBALS['enkypt_test_blog_details'][ $blog_id ] ) ) {
+			return $GLOBALS['enkypt_test_blog_details'][ $blog_id ];
 		}
 
-		if ( in_array( $blog_id, (array) ( $GLOBALS['cipherwiz_test_sites'] ?? array() ), true ) ) {
+		if ( in_array( $blog_id, (array) ( $GLOBALS['enkypt_test_sites'] ?? array() ), true ) ) {
 			return (object) array(
 				'blogname' => 'Site ' . $blog_id,
 				'siteurl'  => 'https://example.test/site-' . $blog_id,
@@ -1234,7 +1234,7 @@ if ( ! function_exists( 'wp_login_url' ) ) {
 
 if ( ! function_exists( 'wp_safe_redirect' ) ) {
 	function wp_safe_redirect( string $location ): void {
-		$GLOBALS['cipherwiz_test_last_redirect'] = $location;
+		$GLOBALS['enkypt_test_last_redirect'] = $location;
 	}
 }
 
@@ -1291,7 +1291,7 @@ if ( ! function_exists( 'login_footer' ) ) {
 
 if ( ! function_exists( 'plugins_url' ) ) {
 	function plugins_url( string $path = '', string $plugin = '' ): string {
-		return 'https://example.test/wp-content/plugins/cipherwiz/' . ltrim( $path, '/' );
+		return 'https://example.test/wp-content/plugins/enkypt-security/' . ltrim( $path, '/' );
 	}
 }
 
@@ -1303,7 +1303,7 @@ if ( ! function_exists( 'is_email' ) ) {
 
 if ( ! function_exists( 'wp_mail' ) ) {
 	function wp_mail( string $to, string $subject, string $message ): bool {
-		$GLOBALS['cipherwiz_test_mail'][] = array(
+		$GLOBALS['enkypt_test_mail'][] = array(
 			'to'      => $to,
 			'subject' => $subject,
 			'body'    => $message,
@@ -1335,7 +1335,7 @@ if ( ! function_exists( 'wp_schedule_single_event' ) ) {
 	 * @param array<int, mixed> $args
 	 */
 	function wp_schedule_single_event( int $timestamp, string $hook, array $args = array() ): bool {
-		$GLOBALS['cipherwiz_test_scheduled_events'][] = array(
+		$GLOBALS['enkypt_test_scheduled_events'][] = array(
 			'timestamp' => $timestamp,
 			'hook'      => $hook,
 			'args'      => $args,
@@ -1349,7 +1349,7 @@ if ( ! function_exists( 'wp_schedule_event' ) ) {
 	 * @param array<int, mixed> $args
 	 */
 	function wp_schedule_event( int $timestamp, string $recurrence, string $hook, array $args = array() ): bool {
-		$GLOBALS['cipherwiz_test_scheduled_events'][] = array(
+		$GLOBALS['enkypt_test_scheduled_events'][] = array(
 			'timestamp'  => $timestamp,
 			'recurrence' => $recurrence,
 			'hook'       => $hook,
@@ -1364,7 +1364,7 @@ if ( ! function_exists( 'wp_next_scheduled' ) ) {
 	 * @param array<int, mixed> $args
 	 */
 	function wp_next_scheduled( string $hook, array $args = array() ) {
-		foreach ( (array) $GLOBALS['cipherwiz_test_scheduled_events'] as $event ) {
+		foreach ( (array) $GLOBALS['enkypt_test_scheduled_events'] as $event ) {
 			if ( $event['hook'] === $hook ) {
 				return (int) $event['timestamp'];
 			}
@@ -1382,7 +1382,7 @@ if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
 		$remaining = array();
 		$removed   = 0;
 
-		foreach ( (array) $GLOBALS['cipherwiz_test_scheduled_events'] as $event ) {
+		foreach ( (array) $GLOBALS['enkypt_test_scheduled_events'] as $event ) {
 			if ( $event['hook'] === $hook ) {
 				++$removed;
 				continue;
@@ -1391,7 +1391,7 @@ if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
 			$remaining[] = $event;
 		}
 
-		$GLOBALS['cipherwiz_test_scheduled_events'] = $remaining;
+		$GLOBALS['enkypt_test_scheduled_events'] = $remaining;
 		return $removed;
 	}
 }
@@ -1404,7 +1404,7 @@ if ( ! function_exists( 'wp_unschedule_event' ) ) {
 		$remaining = array();
 		$removed   = false;
 
-		foreach ( (array) $GLOBALS['cipherwiz_test_scheduled_events'] as $event ) {
+		foreach ( (array) $GLOBALS['enkypt_test_scheduled_events'] as $event ) {
 			if ( (int) ( $event['timestamp'] ?? 0 ) === $timestamp && (string) ( $event['hook'] ?? '' ) === $hook ) {
 				$removed = true;
 				continue;
@@ -1413,12 +1413,12 @@ if ( ! function_exists( 'wp_unschedule_event' ) ) {
 			$remaining[] = $event;
 		}
 
-		$GLOBALS['cipherwiz_test_scheduled_events'] = $remaining;
+		$GLOBALS['enkypt_test_scheduled_events'] = $remaining;
 		return $removed;
 	}
 }
 
 require dirname( __DIR__, 2 ) . '/vendor/autoload.php';
-require __DIR__ . '/CipherWiz_Test_Case.php';
+require __DIR__ . '/Enkypt_Test_Case.php';
 
-cipherwiz_test_reset_env();
+enkypt_test_reset_env();

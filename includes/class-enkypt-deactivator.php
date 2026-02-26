@@ -2,26 +2,26 @@
 /**
  * Plugin deactivation logic
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_Deactivator
+ * Class Enkypt_Deactivator
  *
  * Handles plugin deactivation tasks including scheduled event cleanup.
  *
  * @since 1.0.0
  */
-class CipherWiz_Deactivator {
+class Enkypt_Deactivator {
 
 	/**
 	 * Run deactivation tasks.
@@ -39,15 +39,15 @@ class CipherWiz_Deactivator {
 	 */
 	private static function clear_scheduled_events(): void {
 		$events = array(
-			'cipherwiz_malware_scan',
-			\CipherWiz\Modules\CipherWiz_Malware_Scanner::CRON_HOOK,
-			\CipherWiz\Modules\CipherWiz_Malware_Scanner::MULTISITE_RUNNER_HOOK,
-			'cipherwiz_scheduled_malware_scan',
-			'cipherwiz_file_integrity_check',
-			'cipherwiz_vulnerability_scan',
-			'cipherwiz_log_cleanup',
-			'cipherwiz_generate_report',
-			\CipherWiz\Modules\CipherWiz_Reports::CRON_HOOK,
+			'enkypt_malware_scan',
+			\Enkypt\Modules\Enkypt_Malware_Scanner::CRON_HOOK,
+			\Enkypt\Modules\Enkypt_Malware_Scanner::MULTISITE_RUNNER_HOOK,
+			'enkypt_scheduled_malware_scan',
+			'enkypt_file_integrity_check',
+			'enkypt_vulnerability_scan',
+			'enkypt_log_cleanup',
+			'enkypt_generate_report',
+			\Enkypt\Modules\Enkypt_Reports::CRON_HOOK,
 		);
 
 		foreach ( $events as $event ) {

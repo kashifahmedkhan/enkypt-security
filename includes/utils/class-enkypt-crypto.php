@@ -2,28 +2,28 @@
 /**
  * Crypto utility class
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Utils
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_Crypto
+ * Class Enkypt_Crypto
  *
  * Provides encryption, decryption, and hashing utilities using
  * WordPress salts and OpenSSL.
  *
  * @since 1.0.0
  */
-class CipherWiz_Crypto {
+class Enkypt_Crypto {
 
 	/**
 	 * Cipher method for OpenSSL.
@@ -89,7 +89,7 @@ class CipherWiz_Crypto {
 	 * @return string SHA-256 hash.
 	 */
 	public static function hash( string $data ): string {
-		$salt = defined( 'SECURE_AUTH_SALT' ) ? SECURE_AUTH_SALT : 'cipherwiz-fallback-salt';
+		$salt = defined( 'SECURE_AUTH_SALT' ) ? SECURE_AUTH_SALT : 'enkypt-fallback-salt';
 		return hash( 'sha256', $data . $salt );
 	}
 
@@ -110,8 +110,8 @@ class CipherWiz_Crypto {
 	 * @return string 32-byte encryption key.
 	 */
 	private static function get_encryption_key(): string {
-		$auth_key = defined( 'AUTH_KEY' ) ? AUTH_KEY : 'cipherwiz-fallback-key';
-		$salt     = defined( 'SECURE_AUTH_SALT' ) ? SECURE_AUTH_SALT : 'cipherwiz-fallback-salt';
+		$auth_key = defined( 'AUTH_KEY' ) ? AUTH_KEY : 'enkypt-fallback-key';
+		$salt     = defined( 'SECURE_AUTH_SALT' ) ? SECURE_AUTH_SALT : 'enkypt-fallback-salt';
 
 		return substr( hash( 'sha256', $auth_key . $salt, true ), 0, 32 );
 	}

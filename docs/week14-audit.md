@@ -27,25 +27,25 @@
 
 ### 3) Database Optimization
 - Updated dynamic query handling:
-  - `includes/utils/class-cipherwiz-logger.php`
+  - `includes/utils/class-enkypt-logger.php`
   - Fixed filtered/unfiltered log query preparation path.
 - Reduced WAF stats query load:
-  - `includes/modules/class-cipherwiz-waf.php`
+  - `includes/modules/class-enkypt-waf.php`
   - Replaced 3 separate count queries with a single aggregate query.
 - Added composite indexes in table schema definitions:
-  - `includes/class-cipherwiz-activator.php`
+  - `includes/class-enkypt-activator.php`
   - Added additional keys for common filter/order combinations in logs, scan results, waf logs, and vulnerabilities.
 - Added regression tests:
   - `tests/phpunit/QueryOptimizationTest.php`
 
 ### 4) Security Hardening
 - Hardened client IP trust model:
-  - `includes/utils/class-cipherwiz-logger.php`
-  - `includes/modules/class-cipherwiz-waf.php`
-  - `includes/modules/class-cipherwiz-country-blocker.php`
+  - `includes/utils/class-enkypt-logger.php`
+  - `includes/modules/class-enkypt-waf.php`
+  - `includes/modules/class-enkypt-country-blocker.php`
 - Forwarded headers are now trusted only when `REMOTE_ADDR` is private/reserved.
 - Hardened 2FA pending cookie:
-  - `includes/modules/class-cipherwiz-2fa.php`
+  - `includes/modules/class-enkypt-2fa.php`
   - Enforced secure cookie attributes with `SameSite=Lax`.
 - Tightened scan parameter normalization:
   - `includes/api/endpoints/class-scan-endpoint.php`
@@ -126,14 +126,14 @@
 ### Browser Smoke Automation (2026-02-21)
 - Executed Playwright-based smoke checks against localhost admin:
   - Base URL: `http://localhost:10019/wp-admin/`
-  - Routes: `cipherwiz`, `cipherwiz-protection`, `cipherwiz-reports`, `cipherwiz-settings`, `cipherwiz-upgrade`
+  - Routes: `enkypt-security`, `enkypt-security-protection`, `enkypt-security-reports`, `enkypt-security-settings`, `enkypt-security-upgrade`
 - Chromium (headless): ✅ pass
   - All routes returned HTTP 200
-  - `#cipherwiz-root` present on all routes
+  - `#enkypt-root` present on all routes
   - No console/page runtime errors captured
 - Firefox (headless): ✅ pass
   - All routes returned HTTP 200
-  - `#cipherwiz-root` present on all routes
+  - `#enkypt-root` present on all routes
   - No console/page runtime errors captured
 - WebKit (headless): ⚠️ blocked on host runtime compatibility
   - Playwright WebKit launch failed with dynamic linker symbol mismatch (`_WKBrowserContext`) against system WebKit framework.

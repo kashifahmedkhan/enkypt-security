@@ -1,4 +1,4 @@
-# CipherWiz
+# Enkypt Security
 
 Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
 
@@ -38,7 +38,7 @@ If you delete the plugin folder and clone from GitHub again, run this from the p
 
 ```bash
 git clone <your-repo-url>
-cd cipherwiz
+cd enkypt-security
 composer install
 npm install
 npm run build

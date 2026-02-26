@@ -46,20 +46,24 @@ const features: PlanFeature[] = [
 	{ name: 'Two-Factor Auth', starter: false, growth: true, scale: false },
 	{ name: 'Country Blocking', starter: false, growth: true, scale: false },
 	{ name: 'Security Reports', starter: false, growth: true, scale: false },
-		{
-			name: 'Multi-Site Dashboard (5 sites)',
-			starter: false,
-			growth: true,
-			scale: false,
-		},
+	{ name: 'Notifications', starter: false, growth: true, scale: false },
+	{ name: 'Scheduler', starter: false, growth: true, scale: false },
+	{ name: 'Data Management', starter: false, growth: true, scale: false },
+	{
+		name: 'Export & Import Settings',
+		starter: false,
+		growth: true,
+		scale: false,
+	},
 	{ name: 'Priority Support', starter: false, growth: true, scale: false },
 	{ name: 'Everything in Growth', starter: false, growth: false, scale: true },
-		{
-			name: 'Multi-Site Dashboard (25 sites)',
-			starter: false,
-			growth: false,
-			scale: true,
-		},
+	{ name: 'Multi-Site Support', starter: false, growth: false, scale: true },
+	{
+		name: 'Multi-Site Dashboard',
+		starter: false,
+		growth: false,
+		scale: true,
+	},
 	{ name: 'White-Label Branding', starter: false, growth: false, scale: true },
 ];
 
@@ -136,7 +140,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
 				Current Plan
 			</Button>
 			) : canUpgrade ? (
-				<a href="https://cipherwiz.com" target="_blank" rel="noopener noreferrer">
+				<a href="https://enkypt.com" target="_blank" rel="noopener noreferrer">
 					<Button
 						variant={isPopular ? 'primary' : 'secondary'}
 						className="w-full mb-6"
@@ -223,7 +227,7 @@ export const Upgrade: React.FC = () => {
 				/>
 
 				<PricingCard
-					name="Scale (Up to 25 Sites)"
+					name="Scale"
 					price="$49"
 					period="month"
 					annualPrice="$499"
