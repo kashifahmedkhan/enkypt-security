@@ -113,7 +113,7 @@ export const Reports: React.FC = () => {
 			const url = window.URL.createObjectURL(blob);
 			const link = document.createElement('a');
 			link.href = url;
-			link.download = `cipherwiz-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+			link.download = `enkypt-report-${new Date().toISOString().slice(0, 10)}.pdf`;
 			document.body.appendChild(link);
 			link.click();
 			link.remove();
@@ -150,7 +150,7 @@ export const Reports: React.FC = () => {
 								<Badge variant="warning">Growth Tier Required</Badge>
 							</div>
 								<a
-									href="https://cipherwiz.com"
+									href="https://enkypt.com"
 									target="_blank"
 									rel="noopener noreferrer"
 								>

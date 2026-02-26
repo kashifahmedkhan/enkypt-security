@@ -24,7 +24,7 @@ import type {
 	SettingsExportPayload,
 } from './types';
 
-const BASE_PATH = '/cipherwiz/v1';
+const BASE_PATH = '/enkypt/v1';
 type SettingsScope = 'site' | 'network';
 
 function decodeBase64(base64: string): string {

@@ -4,10 +4,10 @@ import { gzipSync } from 'node:zlib';
 
 const rootDir = process.cwd();
 const bundlePath = path.join(rootDir, 'admin', 'dist', 'dashboard.js');
-const maxKb = Number(process.env.CIPHERWIZ_MAX_BUNDLE_KB ?? 200);
+const maxKb = Number(process.env.ENKYPT_MAX_BUNDLE_KB ?? 200);
 
 if (!Number.isFinite(maxKb) || maxKb <= 0) {
-	console.error('Invalid CIPHERWIZ_MAX_BUNDLE_KB value.');
+	console.error('Invalid ENKYPT_MAX_BUNDLE_KB value.');
 	process.exit(1);
 }
 

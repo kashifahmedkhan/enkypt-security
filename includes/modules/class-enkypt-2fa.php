@@ -2,27 +2,27 @@
 /**
  * Two-Factor Authentication module
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 use OTPHP\TOTP;
-use CipherWiz\Utils\CipherWiz_Crypto;
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\Utils\Enkypt_Crypto;
+use Enkypt\Utils\Enkypt_Logger;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- 2FA records are stored in a dedicated plugin table.
 
 /**
- * Class CipherWiz_2FA
+ * Class Enkypt_2FA
  *
  * Provides TOTP-based two-factor authentication using RFC 6238.
  * Compatible with Google Authenticator, Authy, and other TOTP apps.
@@ -36,7 +36,7 @@ use CipherWiz\Utils\CipherWiz_Logger;
  *
  * @since 1.0.0
  */
-class CipherWiz_2FA {
+class Enkypt_2FA {
 
 	/**
 	 * DB table suffix.
@@ -46,17 +46,17 @@ class CipherWiz_2FA {
 	/**
 	 * Setup transient prefix.
 	 */
-	const SETUP_TRANSIENT_PREFIX = 'cipherwiz_2fa_setup_';
+	const SETUP_TRANSIENT_PREFIX = 'enkypt_2fa_setup_';
 
 	/**
 	 * Pending-login transient prefix.
 	 */
-	const PENDING_TRANSIENT_PREFIX = 'cipherwiz_2fa_pending_';
+	const PENDING_TRANSIENT_PREFIX = 'enkypt_2fa_pending_';
 
 	/**
 	 * Cookie name for the pending login token.
 	 */
-	const COOKIE_NAME = 'cipherwiz_2fa_token';
+	const COOKIE_NAME = 'enkypt_2fa_token';
 
 	/**
 	 * TOTP secret size in bytes.
@@ -107,7 +107,7 @@ class CipherWiz_2FA {
 		self::set_pending_token_cookie( $token, time() + 5 * MINUTE_IN_SECONDS );
 
 		// Redirect to the 2FA verification page.
-		$redirect = add_query_arg( 'action', 'cipherwiz_2fa', wp_login_url() );
+		$redirect = add_query_arg( 'action', 'enkypt_2fa', wp_login_url() );
 		wp_safe_redirect( $redirect );
 		exit;
 	}
@@ -124,7 +124,7 @@ class CipherWiz_2FA {
 			? sanitize_text_field( wp_unslash( (string) $_GET['action'] ) )
 			: '';
 
-		if ( 'cipherwiz_2fa' !== $action ) {
+		if ( 'enkypt_2fa' !== $action ) {
 			return;
 		}
 
@@ -150,15 +150,15 @@ class CipherWiz_2FA {
 			: 'GET';
 
 		if ( 'POST' === $request_method ) {
-			$nonce = isset( $_POST['cipherwiz_2fa_nonce'] )
-				? sanitize_text_field( wp_unslash( (string) $_POST['cipherwiz_2fa_nonce'] ) )
+			$nonce = isset( $_POST['enkypt_2fa_nonce'] )
+				? sanitize_text_field( wp_unslash( (string) $_POST['enkypt_2fa_nonce'] ) )
 				: '';
 
-			if ( ! wp_verify_nonce( $nonce, 'cipherwiz_2fa_verify' ) ) {
-				$error_message = __( 'Security check failed. Please try again.', 'cipherwiz' );
+			if ( ! wp_verify_nonce( $nonce, 'enkypt_2fa_verify' ) ) {
+				$error_message = __( 'Security check failed. Please try again.', 'enkypt-security' );
 			} else {
-				$code = isset( $_POST['cipherwiz_2fa_code'] )
-					? sanitize_text_field( wp_unslash( (string) $_POST['cipherwiz_2fa_code'] ) )
+				$code = isset( $_POST['enkypt_2fa_code'] )
+					? sanitize_text_field( wp_unslash( (string) $_POST['enkypt_2fa_code'] ) )
 					: '';
 
 				if ( self::verify_code( $user_id, $code ) ) {
@@ -175,7 +175,7 @@ class CipherWiz_2FA {
 					);
 					exit;
 				} else {
-					$error_message = __( 'Invalid authentication code. Please try again.', 'cipherwiz' );
+					$error_message = __( 'Invalid authentication code. Please try again.', 'enkypt-security' );
 				}
 			}
 		}
@@ -206,7 +206,7 @@ class CipherWiz_2FA {
 		$label  = $user ? $user->user_email : 'user@' . wp_parse_url( get_site_url(), PHP_URL_HOST );
 		$issuer = get_bloginfo( 'name' );
 		if ( empty( $issuer ) ) {
-			$issuer = 'CipherWiz';
+			$issuer = 'Enkypt Security';
 		}
 
 		$totp->setLabel( $label );
@@ -266,7 +266,7 @@ class CipherWiz_2FA {
 		list( $plain_codes, $hashed_codes ) = self::generate_backup_codes();
 
 		global $wpdb;
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . self::TABLE_SUFFIX;
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . self::TABLE_SUFFIX;
 		$now   = current_time( 'mysql' );
 
 		// Upsert the 2FA record.
@@ -301,10 +301,10 @@ class CipherWiz_2FA {
 
 		delete_transient( self::SETUP_TRANSIENT_PREFIX . $user_id );
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'2fa_enabled',
 			/* translators: %d: WordPress user ID */
-			sprintf( __( '2FA enabled for user #%d', 'cipherwiz' ), $user_id ),
+			sprintf( __( '2FA enabled for user #%d', 'enkypt-security' ), $user_id ),
 			'info',
 			array( 'user_id' => $user_id )
 		);
@@ -329,16 +329,16 @@ class CipherWiz_2FA {
 
 		global $wpdb;
 		$deleted = $wpdb->delete(
-			$wpdb->prefix . CIPHERWIZ_DB_PREFIX . self::TABLE_SUFFIX,
+			$wpdb->prefix . ENKYPT_DB_PREFIX . self::TABLE_SUFFIX,
 			array( 'user_id' => $user_id ),
 			array( '%d' )
 		);
 
 		if ( $deleted ) {
-			CipherWiz_Logger::log(
+			Enkypt_Logger::log(
 				'2fa_disabled',
 				/* translators: %d: WordPress user ID */
-				sprintf( __( '2FA disabled for user #%d', 'cipherwiz' ), $user_id ),
+				sprintf( __( '2FA disabled for user #%d', 'enkypt-security' ), $user_id ),
 				'warning',
 				array( 'user_id' => $user_id )
 			);
@@ -356,7 +356,7 @@ class CipherWiz_2FA {
 	public static function regenerate_backup_codes( int $user_id ) {
 		global $wpdb;
 
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . self::TABLE_SUFFIX;
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . self::TABLE_SUFFIX;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . $table . ' WHERE user_id = %d AND enabled = 1', $user_id ) );
 
@@ -400,7 +400,7 @@ class CipherWiz_2FA {
 	 */
 	public static function is_enabled( int $user_id ): bool {
 		global $wpdb;
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . self::TABLE_SUFFIX;
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . self::TABLE_SUFFIX;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE user_id = %d AND enabled = 1', $user_id ) );
 		return $count > 0;
@@ -420,7 +420,7 @@ class CipherWiz_2FA {
 	private static function verify_code( int $user_id, string $code ): bool {
 		global $wpdb;
 
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . self::TABLE_SUFFIX;
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . self::TABLE_SUFFIX;
 		$row   = $wpdb->get_row(
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 			$wpdb->prepare( 'SELECT * FROM ' . $table . ' WHERE user_id = %d AND enabled = 1', $user_id ),
@@ -446,7 +446,7 @@ class CipherWiz_2FA {
 			return false;
 		}
 
-		$code_hash = CipherWiz_Crypto::hash( $code );
+		$code_hash = Enkypt_Crypto::hash( $code );
 		$index     = array_search( $code_hash, $hashed_codes, true );
 
 		if ( false !== $index ) {
@@ -477,7 +477,7 @@ class CipherWiz_2FA {
 		for ( $i = 0; $i < self::BACKUP_CODE_COUNT; $i++ ) {
 			$code           = strtoupper( bin2hex( random_bytes( 4 ) ) ); // 8 hex chars.
 			$plain_codes[]  = substr( $code, 0, 4 ) . '-' . substr( $code, 4 ); // XXXX-XXXX format.
-			$hashed_codes[] = CipherWiz_Crypto::hash( str_replace( '-', '', $code ) );
+			$hashed_codes[] = Enkypt_Crypto::hash( str_replace( '-', '', $code ) );
 		}
 
 		return array( $plain_codes, $hashed_codes );
@@ -493,7 +493,7 @@ class CipherWiz_2FA {
 		global $wpdb;
 
 		$wpdb->update(
-			$wpdb->prefix . CIPHERWIZ_DB_PREFIX . self::TABLE_SUFFIX,
+			$wpdb->prefix . ENKYPT_DB_PREFIX . self::TABLE_SUFFIX,
 			array( 'last_used' => current_time( 'mysql' ) ),
 			array( 'user_id' => $user_id ),
 			array( '%s' ),
@@ -541,27 +541,27 @@ class CipherWiz_2FA {
 	 * @return void
 	 */
 	private static function render_2fa_form( string $error_message ): void {
-		$nonce = wp_create_nonce( 'cipherwiz_2fa_verify' );
-		$logo  = esc_url( plugins_url( 'admin/src/assets/logo.svg', CIPHERWIZ_PLUGIN_FILE ) );
+		$nonce = wp_create_nonce( 'enkypt_2fa_verify' );
+		$logo  = esc_url( plugins_url( 'admin/src/assets/logo.svg', ENKYPT_PLUGIN_FILE ) );
 
 		// Output the login page using WP's helpers.
-		login_header( esc_html__( 'Two-Factor Authentication', 'cipherwiz' ), '', null );
+		login_header( esc_html__( 'Two-Factor Authentication', 'enkypt-security' ), '', null );
 
 		if ( $error_message ) {
 			echo '<div id="login_error"><strong>Error:</strong> ' . esc_html( $error_message ) . '</div>';
 		}
 
 		?>
-		<form name="loginform" id="loginform" action="<?php echo esc_url( add_query_arg( 'action', 'cipherwiz_2fa', wp_login_url() ) ); ?>" method="post">
+		<form name="loginform" id="loginform" action="<?php echo esc_url( add_query_arg( 'action', 'enkypt_2fa', wp_login_url() ) ); ?>" method="post">
 			<p style="margin-bottom:1em;color:#646970;font-size:0.875rem;">
-				<?php echo esc_html__( 'Enter the 6-digit code from your authenticator app, or use a backup code.', 'cipherwiz' ); ?>
+				<?php echo esc_html__( 'Enter the 6-digit code from your authenticator app, or use a backup code.', 'enkypt-security' ); ?>
 			</p>
 			<p>
-				<label for="cipherwiz_2fa_code"><?php echo esc_html__( 'Authentication Code', 'cipherwiz' ); ?></label>
+				<label for="enkypt_2fa_code"><?php echo esc_html__( 'Authentication Code', 'enkypt-security' ); ?></label>
 				<input
 					type="text"
-					name="cipherwiz_2fa_code"
-					id="cipherwiz_2fa_code"
+					name="enkypt_2fa_code"
+					id="enkypt_2fa_code"
 					class="input"
 					autocomplete="one-time-code"
 					inputmode="numeric"
@@ -572,24 +572,24 @@ class CipherWiz_2FA {
 					placeholder="000000"
 				/>
 			</p>
-			<input type="hidden" name="cipherwiz_2fa_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
+			<input type="hidden" name="enkypt_2fa_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
 			<p class="submit">
 				<input
 					type="submit"
 					name="wp-submit"
 					id="wp-submit"
 					class="button button-primary button-large"
-					value="<?php echo esc_attr__( 'Verify', 'cipherwiz' ); ?>"
+					value="<?php echo esc_attr__( 'Verify', 'enkypt-security' ); ?>"
 				/>
 			</p>
 		</form>
 		<p id="nav">
 			<a href="<?php echo esc_url( wp_login_url() ); ?>">
-				&larr; <?php echo esc_html__( 'Back to login', 'cipherwiz' ); ?>
+				&larr; <?php echo esc_html__( 'Back to login', 'enkypt-security' ); ?>
 			</a>
 		</p>
 		<?php
 
-		login_footer( 'cipherwiz_2fa_code' );
+		login_footer( 'enkypt_2fa_code' );
 	}
 }

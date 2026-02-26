@@ -2,21 +2,21 @@
 /**
  * Security hardening module
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_Hardening
+ * Class Enkypt_Hardening
  *
  * Provides hardening controls:
  * - One-click baseline mode (all tiers)
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class CipherWiz_Hardening {
+class Enkypt_Hardening {
 
 	/**
 	 * Settings keys.
@@ -119,7 +119,7 @@ class CipherWiz_Hardening {
 			if ( ! empty( $decision['override'] ) ) {
 				$this->log_policy_event(
 					'hardening_policy_override',
-					__( 'XML-RPC policy bypassed by advanced exception.', 'cipherwiz' ),
+					__( 'XML-RPC policy bypassed by advanced exception.', 'enkypt-security' ),
 					'info',
 					array(
 						'policy'   => $decision['policy'],
@@ -132,7 +132,7 @@ class CipherWiz_Hardening {
 
 		$this->log_policy_event(
 			'hardening_policy_block',
-			__( 'XML-RPC request blocked by hardening policy.', 'cipherwiz' ),
+			__( 'XML-RPC request blocked by hardening policy.', 'enkypt-security' ),
 			'warning',
 			array(
 				'policy' => $decision['policy'],
@@ -201,7 +201,7 @@ class CipherWiz_Hardening {
 		if ( $this->is_request_bypassed( $settings, $override_reason ) ) {
 			$this->log_policy_event(
 				'hardening_policy_override',
-				__( 'User-enumeration policy bypassed by advanced exception.', 'cipherwiz' ),
+				__( 'User-enumeration policy bypassed by advanced exception.', 'enkypt-security' ),
 				'info',
 				array(
 					'vector'   => 'author_request',
@@ -239,7 +239,7 @@ class CipherWiz_Hardening {
 
 		$this->log_policy_event(
 			'hardening_policy_block',
-			__( 'User-enumeration request blocked by hardening policy.', 'cipherwiz' ),
+			__( 'User-enumeration request blocked by hardening policy.', 'enkypt-security' ),
 			'warning',
 			array(
 				'vector' => $vector,
@@ -274,7 +274,7 @@ class CipherWiz_Hardening {
 		if ( $this->is_request_bypassed( $settings, $override_reason ) ) {
 			$this->log_policy_event(
 				'hardening_policy_override',
-				__( 'REST user-enumeration policy bypassed by advanced exception.', 'cipherwiz' ),
+				__( 'REST user-enumeration policy bypassed by advanced exception.', 'enkypt-security' ),
 				'info',
 				array(
 					'vector'   => 'rest_users',
@@ -466,7 +466,7 @@ class CipherWiz_Hardening {
 			return $this->cached_settings;
 		}
 
-		$site_settings = get_option( 'cipherwiz_settings', array() );
+		$site_settings = get_option( 'enkypt_settings', array() );
 		if ( ! is_array( $site_settings ) ) {
 			$site_settings = array();
 		}
@@ -476,7 +476,7 @@ class CipherWiz_Hardening {
 			return $this->cached_settings;
 		}
 
-		$network_settings = get_site_option( 'cipherwiz_network_settings', array() );
+		$network_settings = get_site_option( 'enkypt_network_settings', array() );
 		if ( ! is_array( $network_settings ) ) {
 			$network_settings = array();
 		}
@@ -502,7 +502,7 @@ class CipherWiz_Hardening {
 			$effective_settings[ $baseline_key ] = ! empty( $site_settings[ $baseline_key ] ) || ! empty( $network_settings[ $baseline_key ] );
 		}
 
-		$license_manager = new \CipherWiz\CipherWiz_License_Manager();
+		$license_manager = new \Enkypt\Enkypt_License_Manager();
 		$can_advanced    = $license_manager->has_feature( 'hardening_advanced_policy' );
 		$is_scale        = 'scale' === $license_manager->get_tier();
 		$site_override   = $is_scale && ! empty( $site_settings[ self::SETTING_ADVANCED_OVERRIDE ] );
@@ -547,7 +547,7 @@ class CipherWiz_Hardening {
 	 * @return bool True when current tier includes advanced policy controls.
 	 */
 	private function has_advanced_policy_feature(): bool {
-		$license_manager = new \CipherWiz\CipherWiz_License_Manager();
+		$license_manager = new \Enkypt\Enkypt_License_Manager();
 		return $license_manager->has_feature( 'hardening_advanced_policy' );
 	}
 
@@ -734,7 +734,7 @@ class CipherWiz_Hardening {
 			return false;
 		}
 
-		$request_ip = \CipherWiz\Utils\CipherWiz_Logger::get_client_ip();
+		$request_ip = \Enkypt\Utils\Enkypt_Logger::get_client_ip();
 		if ( ! filter_var( $request_ip, FILTER_VALIDATE_IP ) ) {
 			return false;
 		}
@@ -914,7 +914,7 @@ class CipherWiz_Hardening {
 	 * @return void
 	 */
 	private function log_policy_event( string $event_type, string $description, string $severity, array $metadata = array() ): void {
-		\CipherWiz\Utils\CipherWiz_Logger::log( $event_type, $description, $severity, $metadata );
+		\Enkypt\Utils\Enkypt_Logger::log( $event_type, $description, $severity, $metadata );
 	}
 
 	/**

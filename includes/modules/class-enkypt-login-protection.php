@@ -2,42 +2,42 @@
 /**
  * Login Protection module
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\Utils\Enkypt_Logger;
 
 /**
- * Class CipherWiz_Login_Protection
+ * Class Enkypt_Login_Protection
  *
  * Rate-limits login attempts per IP address. Once an IP exceeds the
  * configured threshold it is locked out for the configured duration.
- * All significant events are recorded via CipherWiz_Logger.
+ * All significant events are recorded via Enkypt_Logger.
  *
  * @since 1.0.0
  */
-class CipherWiz_Login_Protection {
+class Enkypt_Login_Protection {
 
 	/**
 	 * Transient key prefix for per-IP failed attempt counts.
 	 * IPs are stored as MD5 hashes so plain-text addresses never sit in the options table.
 	 */
-	const ATTEMPTS_KEY_PREFIX = 'cipherwiz_lattempts_';
+	const ATTEMPTS_KEY_PREFIX = 'enkypt_lattempts_';
 
 	/**
 	 * Transient key prefix for locked-out IPs.
 	 */
-	const LOCKOUT_KEY_PREFIX = 'cipherwiz_llockout_';
+	const LOCKOUT_KEY_PREFIX = 'enkypt_llockout_';
 
 	/**
 	 * Register all WordPress hooks.
@@ -72,19 +72,19 @@ class CipherWiz_Login_Protection {
 			return $user;
 		}
 
-		$ip          = CipherWiz_Logger::get_client_ip();
+		$ip          = Enkypt_Logger::get_client_ip();
 		$lockout_key = self::LOCKOUT_KEY_PREFIX . md5( $ip );
 
 		if ( false !== get_transient( $lockout_key ) ) {
-			$settings         = get_option( 'cipherwiz_settings', array() );
+			$settings         = get_option( 'enkypt_settings', array() );
 			$lockout_duration = (int) ( $settings['login_lockout_duration'] ?? 900 );
 			$minutes          = (int) ceil( $lockout_duration / 60 );
 
 			return new \WP_Error(
-				'cipherwiz_lockout',
+				'enkypt_lockout',
 				sprintf(
 					/* translators: %d: lock duration in minutes */
-					__( 'Too many failed login attempts. Your IP has been temporarily blocked for %d minutes.', 'cipherwiz' ),
+					__( 'Too many failed login attempts. Your IP has been temporarily blocked for %d minutes.', 'enkypt-security' ),
 					$minutes
 				)
 			);
@@ -103,9 +103,9 @@ class CipherWiz_Login_Protection {
 	 * @return void
 	 */
 	public function record_failed_attempt( string $username ): void {
-		$ip = CipherWiz_Logger::get_client_ip();
+		$ip = Enkypt_Logger::get_client_ip();
 
-		$settings         = get_option( 'cipherwiz_settings', array() );
+		$settings         = get_option( 'enkypt_settings', array() );
 		$max_attempts     = (int) ( $settings['login_attempts_max'] ?? 5 );
 		$lockout_duration = (int) ( $settings['login_lockout_duration'] ?? 900 );
 
@@ -117,11 +117,11 @@ class CipherWiz_Login_Protection {
 		++$attempts;
 		set_transient( $attempts_key, $attempts, HOUR_IN_SECONDS );
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'login_failed',
 			sprintf(
 				/* translators: 1: username, 2: attempt number, 3: max attempts */
-				__( 'Failed login for "%1$s" — attempt %2$d of %3$d', 'cipherwiz' ),
+				__( 'Failed login for "%1$s" — attempt %2$d of %3$d', 'enkypt-security' ),
 				sanitize_user( $username ),
 				$attempts,
 				$max_attempts
@@ -145,11 +145,11 @@ class CipherWiz_Login_Protection {
 				$lockout_duration
 			);
 
-			CipherWiz_Logger::log(
+			Enkypt_Logger::log(
 				'login_lockout',
 				sprintf(
 					/* translators: 1: IP address, 2: attempt count, 3: lockout duration in minutes */
-					__( 'IP %1$s locked out after %2$d failed attempts (%3$d min lockout)', 'cipherwiz' ),
+					__( 'IP %1$s locked out after %2$d failed attempts (%3$d min lockout)', 'enkypt-security' ),
 					$ip,
 					$attempts,
 					(int) ceil( $lockout_duration / 60 )
@@ -170,16 +170,16 @@ class CipherWiz_Login_Protection {
 	 * @return void
 	 */
 	public function clear_attempts_on_success( string $user_login ): void {
-		$ip           = CipherWiz_Logger::get_client_ip();
+		$ip           = Enkypt_Logger::get_client_ip();
 		$attempts_key = self::ATTEMPTS_KEY_PREFIX . md5( $ip );
 
 		delete_transient( $attempts_key );
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'login_success',
 			sprintf(
 				/* translators: %s: username */
-				__( 'Successful login for "%s"', 'cipherwiz' ),
+				__( 'Successful login for "%s"', 'enkypt-security' ),
 				sanitize_user( $user_login )
 			),
 			'info',
@@ -221,11 +221,11 @@ class CipherWiz_Login_Protection {
 		delete_transient( self::ATTEMPTS_KEY_PREFIX . md5( $ip ) );
 		delete_transient( self::LOCKOUT_KEY_PREFIX . md5( $ip ) );
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'login_unlocked',
 			sprintf(
 				/* translators: %s: IP address */
-				__( 'IP %s manually unlocked.', 'cipherwiz' ),
+				__( 'IP %s manually unlocked.', 'enkypt-security' ),
 				$ip
 			),
 			'info',

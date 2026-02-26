@@ -2,14 +2,14 @@
 /**
  * Logger utility class
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Utils
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,13 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Centralized logging utility intentionally writes/queries dedicated tables.
 
 /**
- * Class CipherWiz_Logger
+ * Class Enkypt_Logger
  *
- * Handles activity logging to the cipherwiz_logs database table.
+ * Handles activity logging to the enkypt_logs database table.
  *
  * @since 1.0.0
  */
-class CipherWiz_Logger {
+class Enkypt_Logger {
 
 	/**
 	 * Log an event to the activity log.
@@ -48,7 +48,7 @@ class CipherWiz_Logger {
 		$username = $user->exists() ? $user->user_login : '';
 
 		$result = $wpdb->insert(
-			$wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs',
+			$wpdb->prefix . ENKYPT_DB_PREFIX . 'logs',
 			array(
 				'event_type'  => sanitize_text_field( $event_type ),
 				'user_id'     => $user_id,
@@ -106,7 +106,7 @@ class CipherWiz_Logger {
 		$limit  = max( 1, (int) $args['limit'] );
 		$offset = max( 0, (int) $args['offset'] );
 
-		$table  = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs';
+		$table  = $wpdb->prefix . ENKYPT_DB_PREFIX . 'logs';
 		$where  = array();
 		$values = array();
 
@@ -173,7 +173,7 @@ class CipherWiz_Logger {
 	public static function clear_logs(): bool {
 		global $wpdb;
 
-		$table  = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs';
+		$table  = $wpdb->prefix . ENKYPT_DB_PREFIX . 'logs';
 		$result = $wpdb->query( "TRUNCATE TABLE {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		return false !== $result;
@@ -188,7 +188,7 @@ class CipherWiz_Logger {
 	public static function cleanup_old_logs( int $days = 30 ): int {
 		global $wpdb;
 
-		$table  = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs';
+		$table  = $wpdb->prefix . ENKYPT_DB_PREFIX . 'logs';
 		$result = $wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$table} WHERE created_at < DATE_SUB(NOW(), INTERVAL %d DAY)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

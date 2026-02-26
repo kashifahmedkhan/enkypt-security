@@ -2,21 +2,21 @@
 /**
  * File Integrity REST API endpoint
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\CipherWiz_API;
-use CipherWiz\Modules\CipherWiz_File_Integrity;
+use Enkypt\API\Enkypt_API;
+use Enkypt\Modules\Enkypt_File_Integrity;
 
 /**
  * Class File_Integrity_Endpoint
@@ -24,9 +24,9 @@ use CipherWiz\Modules\CipherWiz_File_Integrity;
  * Exposes file integrity status, baseline management, and manual checks.
  *
  * Routes:
- *   GET  /cipherwiz/v1/file-integrity            — get stored status
- *   POST /cipherwiz/v1/file-integrity/baseline   — set/reset baseline
- *   POST /cipherwiz/v1/file-integrity/check      — run a manual check
+ *   GET  /enkypt/v1/file-integrity            — get stored status
+ *   POST /enkypt/v1/file-integrity/baseline   — set/reset baseline
+ *   POST /enkypt/v1/file-integrity/check      — run a manual check
  *
  * @since 1.0.0
  */
@@ -35,15 +35,15 @@ class File_Integrity_Endpoint {
 	/**
 	 * File integrity module instance.
 	 *
-	 * @var CipherWiz_File_Integrity
+	 * @var Enkypt_File_Integrity
 	 */
-	private CipherWiz_File_Integrity $module;
+	private Enkypt_File_Integrity $module;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->module = new CipherWiz_File_Integrity();
+		$this->module = new Enkypt_File_Integrity();
 	}
 
 	/**
@@ -53,7 +53,7 @@ class File_Integrity_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/file-integrity',
 			array(
 				'methods'             => 'GET',
@@ -63,7 +63,7 @@ class File_Integrity_Endpoint {
 		);
 
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/file-integrity/baseline',
 			array(
 				'methods'             => 'POST',
@@ -73,7 +73,7 @@ class File_Integrity_Endpoint {
 		);
 
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/file-integrity/check',
 			array(
 				'methods'             => 'POST',

@@ -77,14 +77,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
 	const { theme, toggleTheme } = useThemeStore();
 	const { displayName, licenseTier } = useUserStore();
-	const adminUrl = window.cipherwizData?.adminUrl ?? '';
-	const branding = window.cipherwizData?.branding;
-	const pluginName = branding?.pluginName || 'CipherWiz';
+	const adminUrl = window.enkyptData?.adminUrl ?? '';
+	const branding = window.enkyptData?.branding;
+	const pluginName = branding?.pluginName || 'Enkypt Security';
 	const logoUrl = branding?.logoUrl || '';
 	const showMultisite =
-		window.cipherwizData?.isMultisite &&
-		window.cipherwizData?.isNetwork &&
-		licenseTier !== 'starter';
+		window.enkyptData?.isMultisite &&
+		window.enkyptData?.isNetwork &&
+		licenseTier === 'scale';
 
 	const navWithMultisite = showMultisite
 		? [...navItems, multisiteItem]
@@ -116,7 +116,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 							</span>
 						</div>
 						<Badge variant="neutral" size="sm">
-							v{window.cipherwizData?.version ?? '1.0.0'}
+							v{window.enkyptData?.version ?? '1.0.0'}
 						</Badge>
 					</div>
 

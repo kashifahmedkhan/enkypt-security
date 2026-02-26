@@ -2,51 +2,51 @@
 /**
  * REST API handler
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage API
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\API; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\API; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\Endpoints\Scan_Endpoint;
-use CipherWiz\API\Endpoints\Threats_Endpoint;
-use CipherWiz\API\Endpoints\Settings_Endpoint;
-use CipherWiz\API\Endpoints\Logs_Endpoint;
-use CipherWiz\API\Endpoints\File_Integrity_Endpoint;
-use CipherWiz\API\Endpoints\WAF_Endpoint;
-use CipherWiz\API\Endpoints\Vulnerabilities_Endpoint;
-use CipherWiz\API\Endpoints\TwoFA_Endpoint;
-use CipherWiz\API\Endpoints\Country_Blocking_Endpoint;
-use CipherWiz\API\Endpoints\Reports_Endpoint;
-use CipherWiz\Modules\CipherWiz_Health_Score;
-use CipherWiz\Modules\CipherWiz_Malware_Scanner;
-use CipherWiz\Modules\CipherWiz_Vulnerability_Scanner;
-use CipherWiz\Modules\CipherWiz_WAF;
-use CipherWiz\CipherWiz_License_Manager;
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\API\Endpoints\Scan_Endpoint;
+use Enkypt\API\Endpoints\Threats_Endpoint;
+use Enkypt\API\Endpoints\Settings_Endpoint;
+use Enkypt\API\Endpoints\Logs_Endpoint;
+use Enkypt\API\Endpoints\File_Integrity_Endpoint;
+use Enkypt\API\Endpoints\WAF_Endpoint;
+use Enkypt\API\Endpoints\Vulnerabilities_Endpoint;
+use Enkypt\API\Endpoints\TwoFA_Endpoint;
+use Enkypt\API\Endpoints\Country_Blocking_Endpoint;
+use Enkypt\API\Endpoints\Reports_Endpoint;
+use Enkypt\Modules\Enkypt_Health_Score;
+use Enkypt\Modules\Enkypt_Malware_Scanner;
+use Enkypt\Modules\Enkypt_Vulnerability_Scanner;
+use Enkypt\Modules\Enkypt_WAF;
+use Enkypt\Enkypt_License_Manager;
+use Enkypt\Utils\Enkypt_Logger;
 
 /**
- * Class CipherWiz_API
+ * Class Enkypt_API
  *
  * Registers all REST API routes and loads endpoint controllers.
  *
  * @since 1.0.0
  */
-class CipherWiz_API {
+class Enkypt_API {
 
 	/**
 	 * REST API namespace.
 	 *
 	 * @var string
 	 */
-	public const NAMESPACE = 'cipherwiz/v1';
+	public const NAMESPACE = 'enkypt/v1';
 
 	/**
 	 * Endpoint instances.
@@ -63,8 +63,8 @@ class CipherWiz_API {
 	public function init(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_action(
-			CipherWiz_Malware_Scanner::MULTISITE_RUNNER_HOOK,
-			array( 'CipherWiz\Modules\CipherWiz_Malware_Scanner', 'process_multisite_scan_queue' )
+			Enkypt_Malware_Scanner::MULTISITE_RUNNER_HOOK,
+			array( 'Enkypt\Modules\Enkypt_Malware_Scanner', 'process_multisite_scan_queue' )
 		);
 	}
 
@@ -157,14 +157,14 @@ class CipherWiz_API {
 	 * @return \WP_REST_Response Health score response.
 	 */
 	public function get_health_score(): \WP_REST_Response {
-		$health_score = new CipherWiz_Health_Score();
+		$health_score = new Enkypt_Health_Score();
 		$result       = $health_score->calculate_score();
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'health_check',
 			sprintf(
 				/* translators: 1: score, 2: grade */
-				__( 'Health score calculated: %1$d (%2$s)', 'cipherwiz' ),
+				__( 'Health score calculated: %1$d (%2$s)', 'enkypt-security' ),
 				$result['score'],
 				$result['grade']
 			),
@@ -190,7 +190,7 @@ class CipherWiz_API {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multisite is not enabled.', 'cipherwiz' ),
+					'message' => __( 'Multisite is not enabled.', 'enkypt-security' ),
 				),
 				400
 			);
@@ -204,12 +204,12 @@ class CipherWiz_API {
 		);
 		$site_ids = array_map( 'intval', $site_ids );
 
-		$license_manager = new CipherWiz_License_Manager();
+		$license_manager = new Enkypt_License_Manager();
 		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'cipherwiz' ),
+					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'enkypt-security' ),
 				),
 				403
 			);
@@ -247,12 +247,12 @@ class CipherWiz_API {
 
 			switch_to_blog( $site_id );
 			try {
-				$health          = ( new CipherWiz_Health_Score() )->calculate_score();
-				$latest_scan     = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
-				$site_scan_state = CipherWiz_Malware_Scanner::get_site_scan_status();
-				$threats         = CipherWiz_Malware_Scanner::get_threats( 1, 0, 'all' );
-				$vulnerabilities = CipherWiz_Vulnerability_Scanner::get_scan_status();
-				$waf_stats       = CipherWiz_WAF::get_stats();
+				$health          = ( new Enkypt_Health_Score() )->calculate_score();
+				$latest_scan     = get_option( Enkypt_Malware_Scanner::LAST_SCAN_OPTION, array() );
+				$site_scan_state = Enkypt_Malware_Scanner::get_site_scan_status();
+				$threats         = Enkypt_Malware_Scanner::get_threats( 1, 0, 'all' );
+				$vulnerabilities = Enkypt_Vulnerability_Scanner::get_scan_status();
+				$waf_stats       = Enkypt_WAF::get_stats();
 
 				$scan_status_raw = (string) ( $site_scan_state['status'] ?? '' );
 				if ( '' === $scan_status_raw ) {
@@ -321,18 +321,18 @@ class CipherWiz_API {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multisite is not enabled.', 'cipherwiz' ),
+					'message' => __( 'Multisite is not enabled.', 'enkypt-security' ),
 				),
 				400
 			);
 		}
 
-		$license_manager = new CipherWiz_License_Manager();
+		$license_manager = new Enkypt_License_Manager();
 		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'cipherwiz' ),
+					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'enkypt-security' ),
 				),
 				403
 			);
@@ -358,7 +358,7 @@ class CipherWiz_API {
 					'success' => false,
 					'message' => sprintf(
 						/* translators: %d: subsite limit */
-						__( 'Your plan supports bulk scans for up to %d subsites at a time.', 'cipherwiz' ),
+						__( 'Your plan supports bulk scans for up to %d subsites at a time.', 'enkypt-security' ),
 						$site_limit
 					),
 				),
@@ -370,7 +370,7 @@ class CipherWiz_API {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'No eligible subsites found for bulk scan.', 'cipherwiz' ),
+					'message' => __( 'No eligible subsites found for bulk scan.', 'enkypt-security' ),
 				),
 				400
 			);
@@ -386,7 +386,7 @@ class CipherWiz_API {
 		$active  = 0;
 
 		foreach ( $target_site_ids as $site_id ) {
-			$queue_result = CipherWiz_Malware_Scanner::queue_multisite_scan( $site_id, $scan_type );
+			$queue_result = Enkypt_Malware_Scanner::queue_multisite_scan( $site_id, $scan_type );
 			$started[]    = array(
 				'blog_id'        => (int) ( $queue_result['blog_id'] ?? $site_id ),
 				'scan_id'        => (string) ( $queue_result['scan_id'] ?? '' ),
@@ -402,7 +402,7 @@ class CipherWiz_API {
 				++$active;
 			}
 		}
-		$run_summary = CipherWiz_Malware_Scanner::process_multisite_scan_queue();
+		$run_summary = Enkypt_Malware_Scanner::process_multisite_scan_queue();
 
 		return new \WP_REST_Response(
 			array(

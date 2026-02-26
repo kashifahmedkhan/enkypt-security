@@ -14,7 +14,7 @@ export default defineConfig({
 			},
 			output: {
 				format: 'iife',
-				name: 'CipherWizDashboard',
+				name: 'EnkyptDashboard',
 				banner: '/* phpcs:ignoreFile */',
 				entryFileNames: '[name].js',
 				chunkFileNames: 'chunks/[name]-[hash].js',

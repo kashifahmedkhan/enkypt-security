@@ -2,21 +2,21 @@
 /**
  * Country Blocking REST API endpoint
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\CipherWiz_API;
-use CipherWiz\Modules\CipherWiz_Country_Blocker;
+use Enkypt\API\Enkypt_API;
+use Enkypt\Modules\Enkypt_Country_Blocker;
 
 /**
  * Class Country_Blocking_Endpoint
@@ -47,7 +47,7 @@ class Country_Blocking_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/country-blocking',
 			array(
 				array(
@@ -77,7 +77,7 @@ class Country_Blocking_Endpoint {
 		);
 
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/country-blocking/database',
 			array(
 				array(
@@ -95,7 +95,7 @@ class Country_Blocking_Endpoint {
 	 * @return \WP_REST_Response Config response.
 	 */
 	public function get_config(): \WP_REST_Response {
-		$settings = get_option( 'cipherwiz_settings', array() );
+		$settings = get_option( 'enkypt_settings', array() );
 
 		return rest_ensure_response(
 			array(
@@ -149,7 +149,7 @@ class Country_Blocking_Endpoint {
 			return $this->error_response( 'File is too large. Maximum allowed size is 60MB.', 400 );
 		}
 
-		$destination = CipherWiz_Country_Blocker::get_preferred_database_path();
+		$destination = Enkypt_Country_Blocker::get_preferred_database_path();
 		$directory   = dirname( $destination );
 
 		if ( ! is_dir( $directory ) && ! wp_mkdir_p( $directory ) ) {
@@ -183,7 +183,7 @@ class Country_Blocking_Endpoint {
 			return $this->error_response( 'Uploaded database appears invalid or empty.', 500 );
 		}
 
-		$settings = get_option( 'cipherwiz_settings', array() );
+		$settings = get_option( 'enkypt_settings', array() );
 
 		return rest_ensure_response(
 			array(
@@ -201,7 +201,7 @@ class Country_Blocking_Endpoint {
 	 * @return \WP_REST_Response Update response.
 	 */
 	public function update_config( \WP_REST_Request $request ): \WP_REST_Response {
-		$settings = get_option( 'cipherwiz_settings', array() );
+		$settings = get_option( 'enkypt_settings', array() );
 
 		if ( $request->has_param( 'enabled' ) ) {
 			$settings['country_blocking_enabled'] = (bool) $request->get_param( 'enabled' );
@@ -226,7 +226,7 @@ class Country_Blocking_Endpoint {
 			}
 		}
 
-		update_option( 'cipherwiz_settings', $settings );
+		update_option( 'enkypt_settings', $settings );
 
 		return rest_ensure_response(
 			array(
@@ -257,12 +257,12 @@ class Country_Blocking_Endpoint {
 			'mode'              => $settings['country_blocking_mode'] ?? 'block',
 			'blocked_countries' => (array) ( $settings['blocked_countries'] ?? array() ),
 			'allowed_countries' => (array) ( $settings['allowed_countries'] ?? array() ),
-			'has_database'      => CipherWiz_Country_Blocker::has_database(),
-			'database_source'   => CipherWiz_Country_Blocker::get_database_source(),
-			'database_path'     => CipherWiz_Country_Blocker::get_active_database_display_path(),
-			'expected_path'     => CipherWiz_Country_Blocker::get_preferred_database_relative_path(),
-			'stats'             => CipherWiz_Country_Blocker::get_stats(),
-			'countries'         => CipherWiz_Country_Blocker::get_countries(),
+			'has_database'      => Enkypt_Country_Blocker::has_database(),
+			'database_source'   => Enkypt_Country_Blocker::get_database_source(),
+			'database_path'     => Enkypt_Country_Blocker::get_active_database_display_path(),
+			'expected_path'     => Enkypt_Country_Blocker::get_preferred_database_relative_path(),
+			'stats'             => Enkypt_Country_Blocker::get_stats(),
+			'countries'         => Enkypt_Country_Blocker::get_countries(),
 		);
 	}
 

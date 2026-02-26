@@ -1,18 +1,18 @@
 <?php
 /**
- * Base PHPUnit test case for CipherWiz.
+ * Base PHPUnit test case for Enkypt Security.
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Tests\PHPUnit; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 use PHPUnit\Framework\TestCase;
 
-abstract class CipherWiz_Test_Case extends TestCase {
+abstract class Enkypt_Test_Case extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
-		\cipherwiz_test_reset_env();
+		\enkypt_test_reset_env();
 	}
 
 	/**

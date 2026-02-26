@@ -5,21 +5,21 @@
  * Handles tier-based feature gating. License activation/deactivation
  * will be handled by Keygen in a future release.
  *
- * @package CipherWiz
+ * @package Enkypt Security
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_License_Manager
+ * Class Enkypt_License_Manager
  */
-class CipherWiz_License_Manager {
+class Enkypt_License_Manager {
 
 	/**
 	 * Features available per tier.
@@ -47,7 +47,10 @@ class CipherWiz_License_Manager {
 			'country_blocking',
 			'2fa',
 			'reports',
-			'multisite_dashboard',
+			'notifications',
+			'scheduler',
+			'data_management',
+			'settings_export_import',
 			'priority_support',
 		),
 		'scale'   => array(
@@ -62,7 +65,12 @@ class CipherWiz_License_Manager {
 			'country_blocking',
 			'2fa',
 			'reports',
+			'notifications',
+			'scheduler',
+			'data_management',
+			'settings_export_import',
 			'white_label',
+			'multisite_support',
 			'multisite_dashboard',
 			'priority_support',
 		),
@@ -75,8 +83,8 @@ class CipherWiz_License_Manager {
 	 */
 	private const MULTISITE_LIMITS = array(
 		'starter' => 0,
-		'growth'  => 5,
-		'scale'   => 25,
+		'growth'  => 0,
+		'scale'   => 0,
 	);
 
 	// =========================================================================
@@ -113,7 +121,7 @@ class CipherWiz_License_Manager {
 	 * @return string 'starter' | 'growth' | 'scale'
 	 */
 	public function get_tier(): string {
-		$tier = (string) get_option( 'cipherwiz_license_tier', 'starter' );
+		$tier = (string) get_option( 'enkypt_license_tier', 'starter' );
 		if ( ! in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ) {
 			return 'starter';
 		}
@@ -132,47 +140,19 @@ class CipherWiz_License_Manager {
 	}
 
 	/**
-	 * Validate whether the current network is within the license subsite limit.
+	 * Validate whether the current tier supports multisite management.
 	 *
-	 * @return true|\WP_Error True when allowed, WP_Error when the limit is exceeded.
+	 * @return true|\WP_Error True when allowed, WP_Error when multisite is not available.
 	 */
 	public function check_multisite_limit() {
 		if ( ! is_multisite() ) {
 			return true;
 		}
 
-		$tier  = $this->get_tier();
-		$limit = $this->get_multisite_limit();
-
-		if ( $limit <= 0 ) {
+		if ( ! $this->has_feature( 'multisite_support' ) ) {
 			return new \WP_Error(
-				'cipherwiz_multisite_not_available',
-				__( 'Multi-site management requires a Growth or Scale plan.', 'cipherwiz' )
-			);
-		}
-
-		$subsite_count = count(
-			get_sites(
-				array(
-					'fields' => 'ids',
-					'number' => 0,
-				)
-			)
-		);
-
-		if ( $subsite_count > $limit ) {
-			return new \WP_Error(
-				'cipherwiz_multisite_limit_exceeded',
-				sprintf(
-					/* translators: 1: plan name, 2: site limit, 3: current subsite count */
-					__(
-						'Your %1$s plan supports up to %2$d subsites. You currently have %3$d subsites.',
-						'cipherwiz'
-					),
-					ucfirst( $tier ),
-					$limit,
-					$subsite_count
-				)
+				'enkypt_multisite_not_available',
+				__( 'Multi-site management requires a Scale plan.', 'enkypt-security' )
 			);
 		}
 

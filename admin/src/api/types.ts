@@ -355,7 +355,7 @@ export interface SettingsExportPayload {
 	settings: PluginSettings;
 }
 
-export interface CipherWizData {
+export interface EnkyptData {
 	restRoot: string;
 	apiUrl: string;
 	nonce: string;
@@ -382,6 +382,6 @@ export interface CipherWizData {
 
 declare global {
 	interface Window {
-		cipherwizData: CipherWizData;
+		enkyptData: EnkyptData;
 	}
 }

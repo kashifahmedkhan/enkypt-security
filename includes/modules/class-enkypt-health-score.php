@@ -2,33 +2,33 @@
 /**
  * Security Health Score calculator
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\CipherWiz_License_Manager;
-use CipherWiz\Utils\CipherWiz_File_Handler;
+use Enkypt\Enkypt_License_Manager;
+use Enkypt\Utils\Enkypt_File_Handler;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Health score needs lightweight direct aggregates.
 
 /**
- * Class CipherWiz_Health_Score
+ * Class Enkypt_Health_Score
  *
  * Calculates a security health score (0-100) based on 10 checks
  * and converts it to a letter grade (A+ through F).
  *
  * @since 1.0.0
  */
-class CipherWiz_Health_Score {
+class Enkypt_Health_Score {
 
 	/**
 	 * Calculate the complete security health score.
@@ -121,17 +121,17 @@ class CipherWiz_Health_Score {
 		}
 
 		return array(
-			'name'       => __( 'WordPress Version', 'cipherwiz' ),
+			'name'       => __( 'WordPress Version', 'enkypt-security' ),
 			'score'      => $is_current ? 15 : 0,
 			'max_score'  => 15,
 			'status'     => $is_current ? 'pass' : 'fail',
 			'message'    => $is_current
 				? sprintf(
 					/* translators: %s: WordPress version */
-					__( 'WordPress %s is up to date', 'cipherwiz' ),
+					__( 'WordPress %s is up to date', 'enkypt-security' ),
 					$wp_version
 				)
-				: __( 'A WordPress update is available', 'cipherwiz' ),
+				: __( 'A WordPress update is available', 'enkypt-security' ),
 			'action_url' => $is_current ? null : admin_url( 'update-core.php' ),
 		);
 	}
@@ -151,21 +151,21 @@ class CipherWiz_Health_Score {
 			$score  = 10;
 			$status = 'pass';
 			/* translators: %s: PHP version */
-			$message = sprintf( __( 'PHP %s meets recommended version', 'cipherwiz' ), $php_version );
+			$message = sprintf( __( 'PHP %s meets recommended version', 'enkypt-security' ), $php_version );
 		} elseif ( $is_minimum ) {
 			$score  = 5;
 			$status = 'warning';
 			/* translators: %s: PHP version */
-			$message = sprintf( __( 'PHP %s is supported but upgrading to 8.0+ is recommended', 'cipherwiz' ), $php_version );
+			$message = sprintf( __( 'PHP %s is supported but upgrading to 8.0+ is recommended', 'enkypt-security' ), $php_version );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %s: PHP version */
-			$message = sprintf( __( 'PHP %s is outdated and unsupported', 'cipherwiz' ), $php_version );
+			$message = sprintf( __( 'PHP %s is outdated and unsupported', 'enkypt-security' ), $php_version );
 		}
 
 		return array(
-			'name'       => __( 'PHP Version', 'cipherwiz' ),
+			'name'       => __( 'PHP Version', 'enkypt-security' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,
@@ -184,13 +184,13 @@ class CipherWiz_Health_Score {
 		$is_ssl = is_ssl() || ( 0 === strpos( get_option( 'siteurl' ), 'https://' ) );
 
 		return array(
-			'name'       => __( 'SSL Certificate', 'cipherwiz' ),
+			'name'       => __( 'SSL Certificate', 'enkypt-security' ),
 			'score'      => $is_ssl ? 10 : 0,
 			'max_score'  => 10,
 			'status'     => $is_ssl ? 'pass' : 'fail',
 			'message'    => $is_ssl
-				? __( 'Site is using HTTPS', 'cipherwiz' )
-				: __( 'Site is not using HTTPS — SSL certificate required', 'cipherwiz' ),
+				? __( 'Site is using HTTPS', 'enkypt-security' )
+				: __( 'Site is not using HTTPS — SSL certificate required', 'enkypt-security' ),
 			'action_url' => null,
 		);
 	}
@@ -202,27 +202,27 @@ class CipherWiz_Health_Score {
 	 * @return array Check result.
 	 */
 	private function check_file_permissions(): array {
-		$permission_checks = CipherWiz_File_Handler::check_critical_permissions();
+		$permission_checks = Enkypt_File_Handler::check_critical_permissions();
 		$issues            = array_filter( $permission_checks, fn( $check ) => ! $check['ok'] );
 		$issue_count       = count( $issues );
 
 		if ( 0 === $issue_count ) {
 			$score   = 10;
 			$status  = 'pass';
-			$message = __( 'All critical file permissions are secure', 'cipherwiz' );
+			$message = __( 'All critical file permissions are secure', 'enkypt-security' );
 		} elseif ( 1 === $issue_count ) {
 			$score   = 5;
 			$status  = 'warning';
-			$message = __( '1 file has insecure permissions', 'cipherwiz' );
+			$message = __( '1 file has insecure permissions', 'enkypt-security' );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %d: Number of files with issues */
-			$message = sprintf( __( '%d files have insecure permissions', 'cipherwiz' ), $issue_count );
+			$message = sprintf( __( '%d files have insecure permissions', 'enkypt-security' ), $issue_count );
 		}
 
 		return array(
-			'name'       => __( 'File Permissions', 'cipherwiz' ),
+			'name'       => __( 'File Permissions', 'enkypt-security' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,
@@ -243,13 +243,13 @@ class CipherWiz_Health_Score {
 		$is_custom = 'wp_' !== $wpdb->prefix;
 
 		return array(
-			'name'       => __( 'Database Prefix', 'cipherwiz' ),
+			'name'       => __( 'Database Prefix', 'enkypt-security' ),
 			'score'      => $is_custom ? 5 : 0,
 			'max_score'  => 5,
 			'status'     => $is_custom ? 'pass' : 'fail',
 			'message'    => $is_custom
-				? __( 'Custom database prefix is set', 'cipherwiz' )
-				: __( 'Default database prefix "wp_" is in use', 'cipherwiz' ),
+				? __( 'Custom database prefix is set', 'enkypt-security' )
+				: __( 'Default database prefix "wp_" is in use', 'enkypt-security' ),
 			'action_url' => null,
 		);
 	}
@@ -265,13 +265,13 @@ class CipherWiz_Health_Score {
 		$is_safe    = false === $admin_user || ! in_array( 'administrator', $admin_user->roles, true );
 
 		return array(
-			'name'       => __( 'Admin Username', 'cipherwiz' ),
+			'name'       => __( 'Admin Username', 'enkypt-security' ),
 			'score'      => $is_safe ? 5 : 0,
 			'max_score'  => 5,
 			'status'     => $is_safe ? 'pass' : 'fail',
 			'message'    => $is_safe
-				? __( 'No administrator account uses the "admin" username', 'cipherwiz' )
-				: __( 'An administrator account uses the default "admin" username', 'cipherwiz' ),
+				? __( 'No administrator account uses the "admin" username', 'enkypt-security' )
+				: __( 'An administrator account uses the default "admin" username', 'enkypt-security' ),
 			'action_url' => $is_safe ? null : admin_url( 'users.php' ),
 		);
 	}
@@ -293,21 +293,21 @@ class CipherWiz_Health_Score {
 		if ( 0 === $updates_needed ) {
 			$score   = 15;
 			$status  = 'pass';
-			$message = __( 'All plugins are up to date', 'cipherwiz' );
+			$message = __( 'All plugins are up to date', 'enkypt-security' );
 		} elseif ( $updates_needed <= 2 ) {
 			$score  = 10;
 			$status = 'warning';
 			/* translators: %d: Number of plugin updates */
-			$message = sprintf( __( '%d plugin update(s) available', 'cipherwiz' ), $updates_needed );
+			$message = sprintf( __( '%d plugin update(s) available', 'enkypt-security' ), $updates_needed );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %d: Number of plugin updates */
-			$message = sprintf( __( '%d plugin updates available — update immediately', 'cipherwiz' ), $updates_needed );
+			$message = sprintf( __( '%d plugin updates available — update immediately', 'enkypt-security' ), $updates_needed );
 		}
 
 		return array(
-			'name'       => __( 'Plugin Updates', 'cipherwiz' ),
+			'name'       => __( 'Plugin Updates', 'enkypt-security' ),
 			'score'      => $score,
 			'max_score'  => 15,
 			'status'     => $status,
@@ -333,20 +333,20 @@ class CipherWiz_Health_Score {
 		if ( 0 === $updates_needed ) {
 			$score   = 10;
 			$status  = 'pass';
-			$message = __( 'All themes are up to date', 'cipherwiz' );
+			$message = __( 'All themes are up to date', 'enkypt-security' );
 		} elseif ( 1 === $updates_needed ) {
 			$score   = 5;
 			$status  = 'warning';
-			$message = __( '1 theme update available', 'cipherwiz' );
+			$message = __( '1 theme update available', 'enkypt-security' );
 		} else {
 			$score  = 0;
 			$status = 'fail';
 			/* translators: %d: Number of theme updates */
-			$message = sprintf( __( '%d theme updates available', 'cipherwiz' ), $updates_needed );
+			$message = sprintf( __( '%d theme updates available', 'enkypt-security' ), $updates_needed );
 		}
 
 		return array(
-			'name'       => __( 'Theme Updates', 'cipherwiz' ),
+			'name'       => __( 'Theme Updates', 'enkypt-security' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,
@@ -386,13 +386,13 @@ class CipherWiz_Health_Score {
 		}
 
 		return array(
-			'name'       => __( 'Backup Solution', 'cipherwiz' ),
+			'name'       => __( 'Backup Solution', 'enkypt-security' ),
 			'score'      => $has_backup ? 10 : 0,
 			'max_score'  => 10,
 			'status'     => $has_backup ? 'pass' : 'fail',
 			'message'    => $has_backup
-				? __( 'A backup plugin is active', 'cipherwiz' )
-				: __( 'No backup plugin detected — install a backup solution', 'cipherwiz' ),
+				? __( 'A backup plugin is active', 'enkypt-security' )
+				: __( 'No backup plugin detected — install a backup solution', 'enkypt-security' ),
 			'action_url' => $has_backup ? null : admin_url( 'plugin-install.php?s=backup&tab=search&type=term' ),
 		);
 	}
@@ -404,23 +404,23 @@ class CipherWiz_Health_Score {
 	 * @return array Check result.
 	 */
 	private function check_malware_status(): array {
-		$license_tier = ( new CipherWiz_License_Manager() )->get_tier();
+		$license_tier = ( new Enkypt_License_Manager() )->get_tier();
 
 		if ( 'starter' === $license_tier ) {
 			return array(
-				'name'       => __( 'Malware Scan', 'cipherwiz' ),
+				'name'       => __( 'Malware Scan', 'enkypt-security' ),
 				'score'      => 10,
 				'max_score'  => 10,
 				'status'     => 'skipped',
-				'message'    => __( 'Upgrade to Growth tier for malware scanning', 'cipherwiz' ),
+				'message'    => __( 'Upgrade to Growth tier for malware scanning', 'enkypt-security' ),
 				'action_url' => null,
 			);
 		}
 
 		global $wpdb;
 
-		$table        = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
-		$scan_meta    = get_option( CipherWiz_Malware_Scanner::LAST_SCAN_OPTION, array() );
+		$table        = $wpdb->prefix . ENKYPT_DB_PREFIX . 'scan_results';
+		$scan_meta    = get_option( Enkypt_Malware_Scanner::LAST_SCAN_OPTION, array() );
 		$last_scan    = is_array( $scan_meta ) ? (string) ( $scan_meta['scanned_at'] ?? '' ) : '';
 		$last_scan_id = is_array( $scan_meta ) ? (string) ( $scan_meta['scan_id'] ?? '' ) : '';
 		$last_state   = is_array( $scan_meta ) ? (string) ( $scan_meta['status'] ?? '' ) : '';
@@ -428,11 +428,11 @@ class CipherWiz_Health_Score {
 		if ( '' === $last_scan ) {
 			$score   = 0;
 			$status  = 'fail';
-			$message = __( 'No malware scan has been run yet', 'cipherwiz' );
+			$message = __( 'No malware scan has been run yet', 'enkypt-security' );
 		} elseif ( 'failed' === $last_state ) {
 			$score   = 0;
 			$status  = 'fail';
-			$message = __( 'Last malware scan failed — run a new scan', 'cipherwiz' );
+			$message = __( 'Last malware scan failed — run a new scan', 'enkypt-security' );
 		} else {
 			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 			if ( '' !== $last_scan_id ) {
@@ -456,16 +456,16 @@ class CipherWiz_Health_Score {
 			if ( $infected_count > 0 ) {
 				$score   = 5;
 				$status  = 'warning';
-				$message = __( 'Active threats detected — quarantine or remove them', 'cipherwiz' );
+				$message = __( 'Active threats detected — quarantine or remove them', 'enkypt-security' );
 			} else {
 				$score   = 10;
 				$status  = 'pass';
-				$message = __( 'No malware detected in last scan', 'cipherwiz' );
+				$message = __( 'No malware detected in last scan', 'enkypt-security' );
 			}
 		}
 
 		return array(
-			'name'       => __( 'Malware Scan', 'cipherwiz' ),
+			'name'       => __( 'Malware Scan', 'enkypt-security' ),
 			'score'      => $score,
 			'max_score'  => 10,
 			'status'     => $status,

@@ -2,27 +2,27 @@
 /**
  * Validator utility class
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Utils
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Class CipherWiz_Validator
+ * Class Enkypt_Validator
  *
  * Provides input validation methods for the plugin.
  *
  * @since 1.0.0
  */
-class CipherWiz_Validator {
+class Enkypt_Validator {
 
 	/**
 	 * Valid severity levels.

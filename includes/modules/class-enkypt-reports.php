@@ -2,48 +2,48 @@
 /**
  * Security Reports module
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage Modules
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\Modules; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\Utils\Enkypt_Logger;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Module requires aggregate/security reporting queries.
 
 /**
- * Class CipherWiz_Reports
+ * Class Enkypt_Reports
  *
  * Generates security reports aggregating data from all active modules:
  * health score, malware scan results, WAF events, vulnerabilities,
  * and recent activity logs.
  *
- * Reports are stored as JSON in the `cipherwiz_latest_report` option and
- * the last 10 reports are kept in `cipherwiz_report_history`.
+ * Reports are stored as JSON in the `enkypt_latest_report` option and
+ * the last 10 reports are kept in `enkypt_report_history`.
  *
  * Supports scheduled delivery via wp_cron (daily / weekly).
  *
  * @since 1.0.0
  */
-class CipherWiz_Reports {
+class Enkypt_Reports {
 
 	/**
 	 * Option key for the latest report.
 	 */
-	const LATEST_REPORT_OPTION = 'cipherwiz_latest_report';
+	const LATEST_REPORT_OPTION = 'enkypt_latest_report';
 
 	/**
 	 * Option key for report history (last 10).
 	 */
-	const HISTORY_OPTION = 'cipherwiz_report_history';
+	const HISTORY_OPTION = 'enkypt_report_history';
 
 	/**
 	 * Maximum reports to keep in history.
@@ -53,7 +53,7 @@ class CipherWiz_Reports {
 	/**
 	 * Cron hook name for scheduled reports.
 	 */
-	const CRON_HOOK = 'cipherwiz_send_scheduled_report';
+	const CRON_HOOK = 'enkypt_send_scheduled_report';
 
 	// -------------------------------------------------------------------------
 	// Hooks
@@ -62,7 +62,7 @@ class CipherWiz_Reports {
 	/**
 	 * Register cron hook callback.
 	 *
-	 * Called from CipherWiz_Core::init().
+	 * Called from Enkypt_Core::init().
 	 *
 	 * @return void
 	 */
@@ -120,7 +120,7 @@ class CipherWiz_Reports {
 		$history = array_slice( $history, 0, self::MAX_HISTORY );
 		update_option( self::HISTORY_OPTION, $history, false );
 
-		CipherWiz_Logger::log( 'report_generated', __( 'Security report generated', 'cipherwiz' ), 'info' );
+		Enkypt_Logger::log( 'report_generated', __( 'Security report generated', 'enkypt-security' ), 'info' );
 
 		return $report;
 	}
@@ -166,25 +166,25 @@ class CipherWiz_Reports {
 		$line_specs   = array();
 		$line_specs[] = array(
 			'style' => 'title',
-			'text'  => __( 'CipherWiz Report', 'cipherwiz' ),
+			'text'  => __( 'Enkypt Security Report', 'enkypt-security' ),
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
-			'text'  => __( 'Generated:', 'cipherwiz' ) . ' ' . self::truncate_pdf_text(
+			'text'  => __( 'Generated:', 'enkypt-security' ) . ' ' . self::truncate_pdf_text(
 				(string) ( $report['generated_at'] ?? current_time( 'mysql' ) ),
 				40
 			),
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
-			'text'  => __( 'Site:', 'cipherwiz' ) . ' ' . self::truncate_pdf_text(
+			'text'  => __( 'Site:', 'enkypt-security' ) . ' ' . self::truncate_pdf_text(
 				(string) ( $report['site_name'] ?? get_bloginfo( 'name' ) ),
 				70
 			),
 		);
 		$line_specs[] = array(
 			'style' => 'meta',
-			'text'  => __( 'URL:', 'cipherwiz' ) . ' ' . self::truncate_pdf_text(
+			'text'  => __( 'URL:', 'enkypt-security' ) . ' ' . self::truncate_pdf_text(
 				(string) ( $report['site_url'] ?? get_site_url() ),
 				90
 			),
@@ -196,13 +196,13 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => __( 'Executive Summary', 'cipherwiz' ),
+			'text'  => __( 'Executive Summary', 'enkypt-security' ),
 		);
 		$line_specs[] = array(
 			'style' => 'body',
 			'text'  => sprintf(
 				/* translators: 1: numeric score, 2: letter grade */
-				__( 'Security Score: %1$d/100 (Grade %2$s)', 'cipherwiz' ),
+				__( 'Security Score: %1$d/100 (Grade %2$s)', 'enkypt-security' ),
 				(int) ( $report['health']['score'] ?? 0 ),
 				self::truncate_pdf_text( (string) ( $report['health']['grade'] ?? 'F' ), 3 )
 			),
@@ -211,7 +211,7 @@ class CipherWiz_Reports {
 			'style' => 'body',
 			'text'  => sprintf(
 				/* translators: 1: threat count, 2: WAF block count, 3: vulnerability count */
-				__( 'Active Threats: %1$d | WAF Blocks (30d): %2$d | Open Vulnerabilities: %3$d', 'cipherwiz' ),
+				__( 'Active Threats: %1$d | WAF Blocks (30d): %2$d | Open Vulnerabilities: %3$d', 'enkypt-security' ),
 				(int) ( $report['malware']['total_active'] ?? 0 ),
 				(int) ( $report['waf']['total_month'] ?? 0 ),
 				(int) ( $report['vulnerabilities']['total_open'] ?? 0 )
@@ -224,12 +224,12 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => __( 'Health Checks', 'cipherwiz' ),
+			'text'  => __( 'Health Checks', 'enkypt-security' ),
 		);
 		if ( empty( $checks ) ) {
 			$line_specs[] = array(
 				'style' => 'body',
-				'text'  => __( '- No health checks available.', 'cipherwiz' ),
+				'text'  => __( '- No health checks available.', 'enkypt-security' ),
 			);
 		} else {
 			foreach ( $checks as $check ) {
@@ -252,12 +252,12 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => __( 'Recent Activity (max 12)', 'cipherwiz' ),
+			'text'  => __( 'Recent Activity (max 12)', 'enkypt-security' ),
 		);
 		if ( empty( $activity ) ) {
 			$line_specs[] = array(
 				'style' => 'body',
-				'text'  => __( '- No activity records found.', 'cipherwiz' ),
+				'text'  => __( '- No activity records found.', 'enkypt-security' ),
 			);
 		} else {
 			foreach ( $activity as $entry ) {
@@ -281,12 +281,12 @@ class CipherWiz_Reports {
 
 		$line_specs[] = array(
 			'style' => 'section',
-			'text'  => __( 'Report History', 'cipherwiz' ),
+			'text'  => __( 'Report History', 'enkypt-security' ),
 		);
 		if ( empty( $history ) ) {
 			$line_specs[] = array(
 				'style' => 'body',
-				'text'  => __( '- No previous reports available.', 'cipherwiz' ),
+				'text'  => __( '- No previous reports available.', 'enkypt-security' ),
 			);
 		} else {
 			foreach ( $history as $item ) {
@@ -333,7 +333,7 @@ class CipherWiz_Reports {
 			$render_lines   = array_slice( $render_lines, 0, $max_render_lines - 1 );
 			$render_lines[] = array(
 				'style' => 'detail',
-				'text'  => __( '... Output truncated to keep the PDF on a single page.', 'cipherwiz' ),
+				'text'  => __( '... Output truncated to keep the PDF on a single page.', 'enkypt-security' ),
 			);
 		}
 
@@ -398,7 +398,7 @@ class CipherWiz_Reports {
 	 * @return bool True if the email was sent.
 	 */
 	public static function send_email( array $report ): bool {
-		$settings = get_option( 'cipherwiz_settings', array() );
+		$settings = get_option( 'enkypt_settings', array() );
 		$to       = ! empty( $settings['reports_email'] )
 			? $settings['reports_email']
 			: get_option( 'admin_email' );
@@ -410,7 +410,7 @@ class CipherWiz_Reports {
 
 		$subject = sprintf(
 			/* translators: 1: site name, 2: date */
-			__( '[%1$s] Security Report — %2$s', 'cipherwiz' ),
+			__( '[%1$s] Security Report — %2$s', 'enkypt-security' ),
 			get_bloginfo( 'name' ),
 			wp_date( 'Y-m-d' )
 		);
@@ -419,16 +419,16 @@ class CipherWiz_Reports {
 
 		$headers = array(
 			'Content-Type: text/html; charset=UTF-8',
-			sprintf( 'From: CipherWiz <%s>', get_option( 'admin_email' ) ),
+			sprintf( 'From: Enkypt Security <%s>', get_option( 'admin_email' ) ),
 		);
 
 		$sent = wp_mail( $to, $subject, $body, $headers );
 
 		if ( $sent ) {
-			CipherWiz_Logger::log(
+			Enkypt_Logger::log(
 				'report_emailed',
 				/* translators: %s: email address */
-				sprintf( __( 'Security report emailed to %s', 'cipherwiz' ), $to ),
+				sprintf( __( 'Security report emailed to %s', 'enkypt-security' ), $to ),
 				'info'
 			);
 		}
@@ -447,7 +447,7 @@ class CipherWiz_Reports {
 	 */
 	private static function collect_health(): array {
 		try {
-			$health = new CipherWiz_Health_Score();
+			$health = new Enkypt_Health_Score();
 			$result = $health->calculate_score();
 			return array(
 				'score'  => $result['score'] ?? 0,
@@ -479,7 +479,7 @@ class CipherWiz_Reports {
 	 * @return array<string, mixed> Malware summary.
 	 */
 	private static function collect_malware( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'scan_results';
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . 'scan_results';
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$total_active    = (int) $wpdb->get_var(
@@ -523,7 +523,7 @@ class CipherWiz_Reports {
 	 * @return array<string, mixed> WAF summary.
 	 */
 	private static function collect_waf( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'waf_logs';
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . 'waf_logs';
 		$now   = current_time( 'mysql' );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
@@ -574,7 +574,7 @@ class CipherWiz_Reports {
 	 * @return array<string, mixed> Vulnerability summary.
 	 */
 	private static function collect_vulnerabilities( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'vulnerabilities';
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . 'vulnerabilities';
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$total_open = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s', 'open' ) );
 		$critical   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s AND severity = %s', 'open', 'critical' ) );
@@ -603,7 +603,7 @@ class CipherWiz_Reports {
 	 * @return array<int, array<string, mixed>> Recent log entries.
 	 */
 	private static function collect_activity( \wpdb $wpdb ): array {
-		$table = $wpdb->prefix . CIPHERWIZ_DB_PREFIX . 'logs';
+		$table = $wpdb->prefix . ENKYPT_DB_PREFIX . 'logs';
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Plugin table names are static/trusted.
 		$rows = $wpdb->get_results(
 			'SELECT event_type, ip_address, description, severity, created_at FROM ' . $table . ' ORDER BY created_at DESC LIMIT 20',
@@ -650,7 +650,7 @@ class CipherWiz_Reports {
 
   <!-- Header -->
   <tr><td style="background:#1d4ed8;padding:24px 32px;">
-    <h1 style="margin:0;color:#fff;font-size:20px;"><?php echo esc_html__( 'CipherWiz Report', 'cipherwiz' ); ?></h1>
+    <h1 style="margin:0;color:#fff;font-size:20px;"><?php echo esc_html__( 'Enkypt Security Report', 'enkypt-security' ); ?></h1>
     <p style="margin:4px 0 0;color:#bfdbfe;font-size:13px;"><?php echo esc_html( $site ); ?> &bull; <?php echo esc_html( $date ); ?></p>
   </td></tr>
 
@@ -659,7 +659,7 @@ class CipherWiz_Reports {
     <table width="100%" cellpadding="0" cellspacing="0">
       <tr>
         <td>
-          <p style="margin:0;color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:1px;"><?php echo esc_html__( 'Security Score', 'cipherwiz' ); ?></p>
+          <p style="margin:0;color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:1px;"><?php echo esc_html__( 'Security Score', 'enkypt-security' ); ?></p>
           <p style="margin:4px 0 0;font-size:40px;font-weight:bold;color:<?php echo esc_attr( $score_color ); ?>;"><?php echo esc_html( (string) $score ); ?>/100</p>
           <p style="margin:4px 0 0;color:#94a3b8;font-size:14px;">Grade: <strong style="color:#fff;"><?php echo esc_html( $grade ); ?></strong></p>
         </td>
@@ -668,7 +668,7 @@ class CipherWiz_Reports {
             <tr>
               <td style="padding:8px 16px;background:#0f172a;border-radius:8px;text-align:center;margin:4px;">
                 <p style="margin:0;font-size:24px;font-weight:bold;color:<?php echo esc_attr( $threats_count > 0 ? '#ef4444' : '#22c55e' ); ?>;"><?php echo esc_html( (string) $threats_count ); ?></p>
-                <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Active Threats', 'cipherwiz' ); ?></p>
+                <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Active Threats', 'enkypt-security' ); ?></p>
               </td>
             </tr>
           </table>
@@ -683,17 +683,17 @@ class CipherWiz_Reports {
       <tr>
         <td style="text-align:center;padding:12px;background:#0f172a;border-radius:8px;width:31%;">
           <p style="margin:0;font-size:22px;font-weight:bold;color:#f97316;"><?php echo esc_html( (string) $waf_month ); ?></p>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'WAF Blocks (30d)', 'cipherwiz' ); ?></p>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'WAF Blocks (30d)', 'enkypt-security' ); ?></p>
         </td>
         <td style="width:3%;"></td>
         <td style="text-align:center;padding:12px;background:#0f172a;border-radius:8px;width:31%;">
           <p style="margin:0;font-size:22px;font-weight:bold;color:<?php echo esc_attr( $open_vulns > 0 ? '#ef4444' : '#22c55e' ); ?>;"><?php echo esc_html( (string) $open_vulns ); ?></p>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Open Vulnerabilities', 'cipherwiz' ); ?></p>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Open Vulnerabilities', 'enkypt-security' ); ?></p>
         </td>
         <td style="width:3%;"></td>
         <td style="text-align:center;padding:12px;background:#0f172a;border-radius:8px;width:31%;">
           <p style="margin:0;font-size:22px;font-weight:bold;color:#22c55e;"><?php echo esc_html( (string) (int) ( $report['malware']['quarantined'] ?? 0 ) ); ?></p>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Quarantined Files', 'cipherwiz' ); ?></p>
+          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;"><?php echo esc_html__( 'Quarantined Files', 'enkypt-security' ); ?></p>
         </td>
       </tr>
     </table>
@@ -702,7 +702,7 @@ class CipherWiz_Reports {
   <!-- Footer -->
   <tr><td style="padding:16px 32px;">
     <p style="margin:0;font-size:12px;color:#475569;text-align:center;">
-      Generated by <strong style="color:#94a3b8;">CipherWiz</strong> for <a href="<?php echo esc_url( $url ); ?>" style="color:#60a5fa;"><?php echo esc_html( $url ); ?></a>
+      Generated by <strong style="color:#94a3b8;">Enkypt Security</strong> for <a href="<?php echo esc_url( $url ); ?>" style="color:#60a5fa;"><?php echo esc_html( $url ); ?></a>
     </p>
   </td></tr>
 

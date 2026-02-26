@@ -1,11 +1,11 @@
 <?php
 /**
- * Uninstall CipherWiz
+ * Uninstall Enkypt Security
  *
  * Fired when the plugin is deleted (uninstalled).
  * Removes all database tables, options, and transients.
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since   1.0.0
  */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-$prefix = $wpdb->prefix . 'cipherwiz_';
+$prefix = $wpdb->prefix . 'enkypt_';
 
 // Drop all plugin tables.
 $tables = array(
@@ -37,16 +37,16 @@ foreach ( $tables as $table ) {
 
 // Delete all plugin options.
 $options = array(
-	'cipherwiz_settings',
-	'cipherwiz_version',
-	'cipherwiz_first_installed',
-	'cipherwiz_license_tier',
-	'cipherwiz_license_key',
-	'cipherwiz_license_instance_id',
-	'cipherwiz_license_status',
-	'cipherwiz_license_expires',
-	'cipherwiz_license_activations',
-	'cipherwiz_license_activation_limit',
+	'enkypt_settings',
+	'enkypt_version',
+	'enkypt_first_installed',
+	'enkypt_license_tier',
+	'enkypt_license_key',
+	'enkypt_license_instance_id',
+	'enkypt_license_status',
+	'enkypt_license_expires',
+	'enkypt_license_activations',
+	'enkypt_license_activation_limit',
 );
 
 foreach ( $options as $option ) {
@@ -55,11 +55,11 @@ foreach ( $options as $option ) {
 
 // Delete all plugin transients.
 $wpdb->query(
-	"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%\_transient\_cipherwiz\_%' OR option_name LIKE '%\_transient\_timeout\_cipherwiz\_%'"
+	"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%\_transient\_enkypt\_%' OR option_name LIKE '%\_transient\_timeout\_enkypt\_%'"
 );
 
 // Remove quarantine directory.
-$quarantine_dir = WP_CONTENT_DIR . '/cipherwiz-quarantine/';
+$quarantine_dir = WP_CONTENT_DIR . '/enkypt-quarantine/';
 if ( is_dir( $quarantine_dir ) ) {
 	$files = glob( $quarantine_dir . '*' );
 	if ( is_array( $files ) ) {

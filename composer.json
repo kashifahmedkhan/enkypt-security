@@ -1,5 +1,5 @@
 {
-	"name": "cipherwiz/cipherwiz",
+	"name": "enkypt/enkypt-security",
 	"description": "Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
@@ -21,7 +21,7 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"CipherWiz\\Tests\\": "tests/phpunit/"
+			"Enkypt\\Tests\\": "tests/phpunit/"
 		}
 	},
 	"scripts": {

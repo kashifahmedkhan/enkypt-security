@@ -2,21 +2,21 @@
 /**
  * Logs REST API endpoint
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @subpackage API\Endpoints
  * @since 1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace CipherWiz\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
+namespace Enkypt\API\Endpoints; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Project namespace prefix.
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use CipherWiz\API\CipherWiz_API;
-use CipherWiz\Utils\CipherWiz_Logger;
+use Enkypt\API\Enkypt_API;
+use Enkypt\Utils\Enkypt_Logger;
 
 /**
  * Class Logs_Endpoint
@@ -34,7 +34,7 @@ class Logs_Endpoint {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/logs',
 			array(
 				'methods'             => 'GET',
@@ -80,7 +80,7 @@ class Logs_Endpoint {
 		);
 
 		register_rest_route(
-			CipherWiz_API::NAMESPACE,
+			Enkypt_API::NAMESPACE,
 			'/logs/clear',
 			array(
 				'methods'             => 'DELETE',
@@ -97,7 +97,7 @@ class Logs_Endpoint {
 	 * @return \WP_REST_Response Logs response.
 	 */
 	public function get_logs( \WP_REST_Request $request ): \WP_REST_Response {
-		$result = CipherWiz_Logger::get_logs(
+		$result = Enkypt_Logger::get_logs(
 			array(
 				'limit'      => (int) $request->get_param( 'limit' ),
 				'offset'     => (int) $request->get_param( 'offset' ),
@@ -128,19 +128,19 @@ class Logs_Endpoint {
 	 * @return \WP_REST_Response Clear response.
 	 */
 	public function clear_logs(): \WP_REST_Response {
-		$cleared = CipherWiz_Logger::clear_logs();
+		$cleared = Enkypt_Logger::clear_logs();
 
 		if ( ! $cleared ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Failed to clear logs.', 'cipherwiz' ),
+					'message' => __( 'Failed to clear logs.', 'enkypt-security' ),
 				),
 				500
 			);
 		}
 
-		CipherWiz_Logger::log(
+		Enkypt_Logger::log(
 			'logs_cleared',
 			'Activity logs manually cleared by admin.',
 			'info'

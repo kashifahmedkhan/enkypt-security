@@ -1,9 +1,9 @@
-# Copyright (C) 2026 CipherWiz
+# Copyright (C) 2026 Enkypt Security
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: CipherWiz 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cipherwiz\n"
+"Project-Id-Version: Enkypt Security 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/enkypt-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -12,114 +12,114 @@ msgstr ""
 "POT-Creation-Date: 2026-02-25T19:16:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
-"X-Domain: cipherwiz\n"
+"X-Domain: enkypt-security\n"
 
 #. Plugin Name of the plugin
 #. Author of the plugin
-#: cipherwiz.php
-msgid "CipherWiz"
+#: enkypt-security.php
+msgid "Enkypt Security"
 msgstr ""
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-#: cipherwiz.php
-msgid "https://cipherwiz.com"
+#: enkypt-security.php
+msgid "https://enkypt.com"
 msgstr ""
 
 #. Description of the plugin
-#: cipherwiz.php
+#: enkypt-security.php
 msgid "Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection."
 msgstr ""
 
 #. translators: 1: Required PHP version, 2: Current PHP version
-#: cipherwiz.php:112
-msgid "CipherWiz requires PHP %1$s or higher. You are running PHP %2$s."
+#: enkypt-security.php:112
+msgid "Enkypt Security requires PHP %1$s or higher. You are running PHP %2$s."
 msgstr ""
 
 #. translators: 1: Required WordPress version, 2: Current WordPress version
-#: cipherwiz.php:126
-msgid "CipherWiz requires WordPress %1$s or higher. You are running WordPress %2$s."
+#: enkypt-security.php:126
+msgid "Enkypt Security requires WordPress %1$s or higher. You are running WordPress %2$s."
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:113
-#: includes/admin/class-cipherwiz-admin.php:114
+#: includes/admin/class-enkypt-admin.php:113
+#: includes/admin/class-enkypt-admin.php:114
 msgid "Protection"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:122
-#: includes/admin/class-cipherwiz-admin.php:123
+#: includes/admin/class-enkypt-admin.php:122
+#: includes/admin/class-enkypt-admin.php:123
 msgid "Reports"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:131
-#: includes/admin/class-cipherwiz-admin.php:132
+#: includes/admin/class-enkypt-admin.php:131
+#: includes/admin/class-enkypt-admin.php:132
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:141
-#: includes/admin/class-cipherwiz-admin.php:142
+#: includes/admin/class-enkypt-admin.php:141
+#: includes/admin/class-enkypt-admin.php:142
 msgid "Multi-Site"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:152
-#: includes/admin/class-cipherwiz-admin.php:153
+#: includes/admin/class-enkypt-admin.php:152
+#: includes/admin/class-enkypt-admin.php:153
 msgid "Upgrade"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:275
+#: includes/admin/class-enkypt-admin.php:275
 msgid "Scan complete"
 msgstr ""
 
 #. translators: %d: number of threats detected
-#: includes/admin/class-cipherwiz-admin.php:277
+#: includes/admin/class-enkypt-admin.php:277
 msgid "Threats found: %d"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:278
+#: includes/admin/class-enkypt-admin.php:278
 msgid "No threats detected"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:279
+#: includes/admin/class-enkypt-admin.php:279
 msgid "Are you sure you want to delete?"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:280
+#: includes/admin/class-enkypt-admin.php:280
 msgid "An error occurred"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:281
+#: includes/admin/class-enkypt-admin.php:281
 msgid "Saving..."
 msgstr ""
 
-#: includes/admin/class-cipherwiz-admin.php:282
+#: includes/admin/class-enkypt-admin.php:282
 msgid "Settings saved"
 msgstr ""
 
-#: includes/admin/class-cipherwiz-dashboard.php:38
+#: includes/admin/class-enkypt-dashboard.php:38
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
 #. translators: 1: score, 2: grade
-#: includes/api/class-cipherwiz-api.php:167
+#: includes/api/class-enkypt-api.php:167
 msgid "Health score calculated: %1$d (%2$s)"
 msgstr ""
 
-#: includes/api/class-cipherwiz-api.php:193
-#: includes/api/class-cipherwiz-api.php:324
+#: includes/api/class-enkypt-api.php:193
+#: includes/api/class-enkypt-api.php:324
 msgid "Multisite is not enabled."
 msgstr ""
 
-#: includes/api/class-cipherwiz-api.php:212
-#: includes/api/class-cipherwiz-api.php:335
+#: includes/api/class-enkypt-api.php:212
+#: includes/api/class-enkypt-api.php:335
 msgid "Multi-site dashboard requires a Growth or Scale plan."
 msgstr ""
 
 #. translators: %d: subsite limit
-#: includes/api/class-cipherwiz-api.php:361
+#: includes/api/class-enkypt-api.php:361
 msgid "Your plan supports bulk scans for up to %d subsites at a time."
 msgstr ""
 
-#: includes/api/class-cipherwiz-api.php:373
+#: includes/api/class-enkypt-api.php:373
 msgid "No eligible subsites found for bulk scan."
 msgstr ""
 
@@ -151,464 +151,464 @@ msgstr ""
 msgid "One-click security hardening disabled."
 msgstr ""
 
-#: includes/class-cipherwiz-core.php:287
+#: includes/class-enkypt-core.php:287
 msgid "Once Weekly"
 msgstr ""
 
-#: includes/class-cipherwiz-license-manager.php:150
+#: includes/class-enkypt-license-manager.php:150
 msgid "Multi-site management requires a Growth or Scale plan."
 msgstr ""
 
 #. translators: 1: plan name, 2: site limit, 3: current subsite count
-#: includes/class-cipherwiz-license-manager.php:168
+#: includes/class-enkypt-license-manager.php:168
 msgid "Your %1$s plan supports up to %2$d subsites. You currently have %3$d subsites."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:158
+#: includes/modules/class-enkypt-2fa.php:158
 msgid "Security check failed. Please try again."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:178
+#: includes/modules/class-enkypt-2fa.php:178
 msgid "Invalid authentication code. Please try again."
 msgstr ""
 
 #. translators: %d: WordPress user ID
-#: includes/modules/class-cipherwiz-2fa.php:307
+#: includes/modules/class-enkypt-2fa.php:307
 msgid "2FA enabled for user #%d"
 msgstr ""
 
 #. translators: %d: WordPress user ID
-#: includes/modules/class-cipherwiz-2fa.php:341
+#: includes/modules/class-enkypt-2fa.php:341
 msgid "2FA disabled for user #%d"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:548
+#: includes/modules/class-enkypt-2fa.php:548
 msgid "Two-Factor Authentication"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:557
+#: includes/modules/class-enkypt-2fa.php:557
 msgid "Enter the 6-digit code from your authenticator app, or use a backup code."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:560
+#: includes/modules/class-enkypt-2fa.php:560
 msgid "Authentication Code"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:582
+#: includes/modules/class-enkypt-2fa.php:582
 msgid "Verify"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-2fa.php:588
+#: includes/modules/class-enkypt-2fa.php:588
 msgid "Back to login"
 msgstr ""
 
 #. translators: 1: country code, 2: IP address
-#: includes/modules/class-cipherwiz-country-blocker.php:378
+#: includes/modules/class-enkypt-country-blocker.php:378
 msgid "Request blocked from country %1$s (IP: %2$s)"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-country-blocker.php:392
+#: includes/modules/class-enkypt-country-blocker.php:392
 msgid "Access from your country is restricted."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-country-blocker.php:393
+#: includes/modules/class-enkypt-country-blocker.php:393
 msgid "Access Denied"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-hardening.php:122
+#: includes/modules/class-enkypt-hardening.php:122
 msgid "XML-RPC policy bypassed by advanced exception."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-hardening.php:135
+#: includes/modules/class-enkypt-hardening.php:135
 msgid "XML-RPC request blocked by hardening policy."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-hardening.php:204
+#: includes/modules/class-enkypt-hardening.php:204
 msgid "User-enumeration policy bypassed by advanced exception."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-hardening.php:242
+#: includes/modules/class-enkypt-hardening.php:242
 msgid "User-enumeration request blocked by hardening policy."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-hardening.php:277
+#: includes/modules/class-enkypt-hardening.php:277
 msgid "REST user-enumeration policy bypassed by advanced exception."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:124
+#: includes/modules/class-enkypt-health-score.php:124
 msgid "WordPress Version"
 msgstr ""
 
 #. translators: %s: WordPress version
-#: includes/modules/class-cipherwiz-health-score.php:131
+#: includes/modules/class-enkypt-health-score.php:131
 msgid "WordPress %s is up to date"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:134
+#: includes/modules/class-enkypt-health-score.php:134
 msgid "A WordPress update is available"
 msgstr ""
 
 #. translators: %s: PHP version
-#: includes/modules/class-cipherwiz-health-score.php:154
+#: includes/modules/class-enkypt-health-score.php:154
 msgid "PHP %s meets recommended version"
 msgstr ""
 
 #. translators: %s: PHP version
-#: includes/modules/class-cipherwiz-health-score.php:159
+#: includes/modules/class-enkypt-health-score.php:159
 msgid "PHP %s is supported but upgrading to 8.0+ is recommended"
 msgstr ""
 
 #. translators: %s: PHP version
-#: includes/modules/class-cipherwiz-health-score.php:164
+#: includes/modules/class-enkypt-health-score.php:164
 msgid "PHP %s is outdated and unsupported"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:168
+#: includes/modules/class-enkypt-health-score.php:168
 msgid "PHP Version"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:187
+#: includes/modules/class-enkypt-health-score.php:187
 msgid "SSL Certificate"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:192
+#: includes/modules/class-enkypt-health-score.php:192
 msgid "Site is using HTTPS"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:193
+#: includes/modules/class-enkypt-health-score.php:193
 msgid "Site is not using HTTPS — SSL certificate required"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:212
+#: includes/modules/class-enkypt-health-score.php:212
 msgid "All critical file permissions are secure"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:216
+#: includes/modules/class-enkypt-health-score.php:216
 msgid "1 file has insecure permissions"
 msgstr ""
 
 #. translators: %d: Number of files with issues
-#: includes/modules/class-cipherwiz-health-score.php:221
+#: includes/modules/class-enkypt-health-score.php:221
 msgid "%d files have insecure permissions"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:225
+#: includes/modules/class-enkypt-health-score.php:225
 msgid "File Permissions"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:246
+#: includes/modules/class-enkypt-health-score.php:246
 msgid "Database Prefix"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:251
+#: includes/modules/class-enkypt-health-score.php:251
 msgid "Custom database prefix is set"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:252
+#: includes/modules/class-enkypt-health-score.php:252
 msgid "Default database prefix \"wp_\" is in use"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:268
+#: includes/modules/class-enkypt-health-score.php:268
 msgid "Admin Username"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:273
+#: includes/modules/class-enkypt-health-score.php:273
 msgid "No administrator account uses the \"admin\" username"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:274
+#: includes/modules/class-enkypt-health-score.php:274
 msgid "An administrator account uses the default \"admin\" username"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:296
+#: includes/modules/class-enkypt-health-score.php:296
 msgid "All plugins are up to date"
 msgstr ""
 
 #. translators: %d: Number of plugin updates
-#: includes/modules/class-cipherwiz-health-score.php:301
+#: includes/modules/class-enkypt-health-score.php:301
 msgid "%d plugin update(s) available"
 msgstr ""
 
 #. translators: %d: Number of plugin updates
-#: includes/modules/class-cipherwiz-health-score.php:306
+#: includes/modules/class-enkypt-health-score.php:306
 msgid "%d plugin updates available — update immediately"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:310
+#: includes/modules/class-enkypt-health-score.php:310
 msgid "Plugin Updates"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:336
+#: includes/modules/class-enkypt-health-score.php:336
 msgid "All themes are up to date"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:340
+#: includes/modules/class-enkypt-health-score.php:340
 msgid "1 theme update available"
 msgstr ""
 
 #. translators: %d: Number of theme updates
-#: includes/modules/class-cipherwiz-health-score.php:345
+#: includes/modules/class-enkypt-health-score.php:345
 msgid "%d theme updates available"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:349
+#: includes/modules/class-enkypt-health-score.php:349
 msgid "Theme Updates"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:389
+#: includes/modules/class-enkypt-health-score.php:389
 msgid "Backup Solution"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:394
+#: includes/modules/class-enkypt-health-score.php:394
 msgid "A backup plugin is active"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:395
+#: includes/modules/class-enkypt-health-score.php:395
 msgid "No backup plugin detected — install a backup solution"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:411
-#: includes/modules/class-cipherwiz-health-score.php:468
+#: includes/modules/class-enkypt-health-score.php:411
+#: includes/modules/class-enkypt-health-score.php:468
 msgid "Malware Scan"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:415
+#: includes/modules/class-enkypt-health-score.php:415
 msgid "Upgrade to Growth tier for malware scanning"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:431
+#: includes/modules/class-enkypt-health-score.php:431
 msgid "No malware scan has been run yet"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:435
+#: includes/modules/class-enkypt-health-score.php:435
 msgid "Last malware scan failed — run a new scan"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:459
+#: includes/modules/class-enkypt-health-score.php:459
 msgid "Active threats detected — quarantine or remove them"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-health-score.php:463
+#: includes/modules/class-enkypt-health-score.php:463
 msgid "No malware detected in last scan"
 msgstr ""
 
 #. translators: %d: lock duration in minutes
-#: includes/modules/class-cipherwiz-login-protection.php:87
+#: includes/modules/class-enkypt-login-protection.php:87
 msgid "Too many failed login attempts. Your IP has been temporarily blocked for %d minutes."
 msgstr ""
 
 #. translators: 1: username, 2: attempt number, 3: max attempts
-#: includes/modules/class-cipherwiz-login-protection.php:124
+#: includes/modules/class-enkypt-login-protection.php:124
 msgid "Failed login for \"%1$s\" — attempt %2$d of %3$d"
 msgstr ""
 
 #. translators: 1: IP address, 2: attempt count, 3: lockout duration in minutes
-#: includes/modules/class-cipherwiz-login-protection.php:152
+#: includes/modules/class-enkypt-login-protection.php:152
 msgid "IP %1$s locked out after %2$d failed attempts (%3$d min lockout)"
 msgstr ""
 
 #. translators: %s: username
-#: includes/modules/class-cipherwiz-login-protection.php:182
+#: includes/modules/class-enkypt-login-protection.php:182
 msgid "Successful login for \"%s\""
 msgstr ""
 
 #. translators: %s: IP address
-#: includes/modules/class-cipherwiz-login-protection.php:228
+#: includes/modules/class-enkypt-login-protection.php:228
 msgid "IP %s manually unlocked."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:155
+#: includes/modules/class-enkypt-malware-scanner.php:155
 msgid "Malware scan started (type: %s, files: %d)"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:290
+#: includes/modules/class-enkypt-malware-scanner.php:290
 msgid "Malware scan complete — %d file(s) scanned, %d threat(s) found"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:616
+#: includes/modules/class-enkypt-malware-scanner.php:616
 msgid "File not found or path is invalid."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:635
+#: includes/modules/class-enkypt-malware-scanner.php:635
 msgid "Could not move file to quarantine."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:654
+#: includes/modules/class-enkypt-malware-scanner.php:654
 msgid "File quarantined: %s → %s"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:666
+#: includes/modules/class-enkypt-malware-scanner.php:666
 msgid "File quarantined successfully."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:701
+#: includes/modules/class-enkypt-malware-scanner.php:701
 msgid "Threat record deleted (ID %d, file: %s)"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:735
+#: includes/modules/class-enkypt-malware-scanner.php:735
 msgid "File whitelisted: %s (threat ID %d)"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:789
+#: includes/modules/class-enkypt-malware-scanner.php:789
 msgid "Cleared %d old malware threat row(s)."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:1148
+#: includes/modules/class-enkypt-malware-scanner.php:1148
 msgid "Failed to persist malware threat to database."
 msgstr ""
 
 #. translators: 1: site name, 2: threat count
-#: includes/modules/class-cipherwiz-malware-scanner.php:1270
-msgid "[%1$s] CipherWiz: %2$d malware threat(s) detected"
+#: includes/modules/class-enkypt-malware-scanner.php:1270
+msgid "[%1$s] Enkypt Security: %2$d malware threat(s) detected"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:1314
+#: includes/modules/class-enkypt-malware-scanner.php:1314
 msgid "Malware Threat Alert"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:1318
+#: includes/modules/class-enkypt-malware-scanner.php:1318
 msgid "File"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:1319
+#: includes/modules/class-enkypt-malware-scanner.php:1319
 msgid "Severity"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:1320
+#: includes/modules/class-enkypt-malware-scanner.php:1320
 msgid "Type"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-malware-scanner.php:1328
-msgid "Open CipherWiz Dashboard"
+#: includes/modules/class-enkypt-malware-scanner.php:1328
+msgid "Open Enkypt Security Dashboard"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:123
+#: includes/modules/class-enkypt-reports.php:123
 msgid "Security report generated"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:169
-#: includes/modules/class-cipherwiz-reports.php:653
-msgid "CipherWiz Report"
+#: includes/modules/class-enkypt-reports.php:169
+#: includes/modules/class-enkypt-reports.php:653
+msgid "Enkypt Security Report"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:173
+#: includes/modules/class-enkypt-reports.php:173
 msgid "Generated:"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:180
+#: includes/modules/class-enkypt-reports.php:180
 msgid "Site:"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:187
+#: includes/modules/class-enkypt-reports.php:187
 msgid "URL:"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:199
+#: includes/modules/class-enkypt-reports.php:199
 msgid "Executive Summary"
 msgstr ""
 
 #. translators: 1: numeric score, 2: letter grade
-#: includes/modules/class-cipherwiz-reports.php:205
+#: includes/modules/class-enkypt-reports.php:205
 msgid "Security Score: %1$d/100 (Grade %2$s)"
 msgstr ""
 
 #. translators: 1: threat count, 2: WAF block count, 3: vulnerability count
-#: includes/modules/class-cipherwiz-reports.php:214
+#: includes/modules/class-enkypt-reports.php:214
 msgid "Active Threats: %1$d | WAF Blocks (30d): %2$d | Open Vulnerabilities: %3$d"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:227
+#: includes/modules/class-enkypt-reports.php:227
 msgid "Health Checks"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:232
+#: includes/modules/class-enkypt-reports.php:232
 msgid "- No health checks available."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:255
+#: includes/modules/class-enkypt-reports.php:255
 msgid "Recent Activity (max 12)"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:260
+#: includes/modules/class-enkypt-reports.php:260
 msgid "- No activity records found."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:284
+#: includes/modules/class-enkypt-reports.php:284
 msgid "Report History"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:289
+#: includes/modules/class-enkypt-reports.php:289
 msgid "- No previous reports available."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:336
+#: includes/modules/class-enkypt-reports.php:336
 msgid "... Output truncated to keep the PDF on a single page."
 msgstr ""
 
 #. translators: 1: site name, 2: date
-#: includes/modules/class-cipherwiz-reports.php:413
+#: includes/modules/class-enkypt-reports.php:413
 msgid "[%1$s] Security Report — %2$s"
 msgstr ""
 
 #. translators: %s: email address
-#: includes/modules/class-cipherwiz-reports.php:431
+#: includes/modules/class-enkypt-reports.php:431
 msgid "Security report emailed to %s"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:662
+#: includes/modules/class-enkypt-reports.php:662
 msgid "Security Score"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:671
+#: includes/modules/class-enkypt-reports.php:671
 msgid "Active Threats"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:686
+#: includes/modules/class-enkypt-reports.php:686
 msgid "WAF Blocks (30d)"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:691
+#: includes/modules/class-enkypt-reports.php:691
 msgid "Open Vulnerabilities"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-reports.php:696
+#: includes/modules/class-enkypt-reports.php:696
 msgid "Quarantined Files"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-vulnerability-scanner.php:71
+#: includes/modules/class-enkypt-vulnerability-scanner.php:71
 msgid "WPScan API key is not configured. Add it in Settings."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-vulnerability-scanner.php:110
+#: includes/modules/class-enkypt-vulnerability-scanner.php:110
 msgid "Vulnerability scan complete — %d component(s) checked, %d vulnerability/ies found"
 msgstr ""
 
-#: includes/modules/class-cipherwiz-vulnerability-scanner.php:278
+#: includes/modules/class-enkypt-vulnerability-scanner.php:278
 msgid "Could not check plugin \"%s\"."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-vulnerability-scanner.php:332
+#: includes/modules/class-enkypt-vulnerability-scanner.php:332
 msgid "Could not check theme \"%s\"."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-vulnerability-scanner.php:382
+#: includes/modules/class-enkypt-vulnerability-scanner.php:382
 msgid "Could not check WordPress core."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-waf.php:132
+#: includes/modules/class-enkypt-waf.php:132
 msgid "IP is blacklisted."
 msgstr ""
 
-#: includes/modules/class-cipherwiz-waf.php:159
-msgid "Request blocked by CipherWiz WAF."
+#: includes/modules/class-enkypt-waf.php:159
+msgid "Request blocked by Enkypt Security WAF."
 msgstr ""
 
 #. translators: 1: IP address, 2: list type (whitelist/blacklist)
-#: includes/modules/class-cipherwiz-waf.php:336
+#: includes/modules/class-enkypt-waf.php:336
 msgid "IP %1$s added to WAF %2$s"
 msgstr ""
 
 #. translators: 1: IP address, 2: list type (whitelist/blacklist)
-#: includes/modules/class-cipherwiz-waf.php:378
+#: includes/modules/class-enkypt-waf.php:378
 msgid "IP %1$s removed from WAF %2$s"
 msgstr ""

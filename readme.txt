@@ -1,4 +1,4 @@
-=== CipherWiz ===
+=== Enkypt Security ===
 Contributors: kashifahmedkhan
 Tags: security, malware scanner, firewall, waf, vulnerability scanner
 Requires at least: 6.0
@@ -12,7 +12,7 @@ Advanced WordPress security platform with malware scanning, WAF, and vulnerabili
 
 == Description ==
 
-CipherWiz helps protect WordPress sites with a modern security dashboard and layered protection controls.
+Enkypt Security helps protect WordPress sites with a modern security dashboard and layered protection controls.
 
 Core capabilities include:
 
@@ -29,11 +29,11 @@ Core capabilities include:
 
 == Frequently Asked Questions ==
 
-= Does CipherWiz work on multisite? =
+= Does Enkypt Security work on multisite? =
 
-Yes. CipherWiz supports multisite-aware administration and reporting based on plan/tier features.
+Yes. Enkypt Security supports multisite-aware administration and reporting based on plan/tier features.
 
-= Does CipherWiz send data to third parties? =
+= Does Enkypt Security send data to third parties? =
 
 Only for explicitly enabled/used features:
 
@@ -53,7 +53,7 @@ Only for explicitly enabled/used features:
 
 1. Upload the plugin files to the `/wp-content/plugins/` directory, or install via the WordPress plugin screen.
 2. Activate the plugin through the `Plugins` screen in WordPress.
-3. Open `CipherWiz` in the admin menu and configure your security settings.
+3. Open `Enkypt Security` in the admin menu and configure your security settings.
 
 == Changelog ==
 

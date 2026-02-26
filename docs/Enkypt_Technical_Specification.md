@@ -1,4 +1,4 @@
-# CipherWiz - Technical Requirements Document (TRD)
+# Enkypt Security - Technical Requirements Document (TRD)
 ## WordPress Security Platform - Version 2.0
 
 **Document Type:** Technical Specification  
@@ -10,7 +10,7 @@
 
 ## Document Purpose
 
-This TRD is optimized for **Claude Code** (command-line coding agent) to build CipherWiz from scratch. Every section includes exact specifications, code examples, and implementation details.
+This TRD is optimized for **Claude Code** (command-line coding agent) to build Enkypt Security from scratch. Every section includes exact specifications, code examples, and implementation details.
 
 ---
 
@@ -18,12 +18,12 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build C
 
 | Attribute | Value |
 |-----------|-------|
-| **Plugin Name** | CipherWiz |
-| **Slug** | `cipherwiz` |
-| **Text Domain** | `cipherwiz` |
-| **Namespace** | `CipherWiz\` |
-| **Function Prefix** | `cipherwiz_` |
-| **Database Prefix** | `cipherwiz_` |
+| **Plugin Name** | Enkypt Security |
+| **Slug** | `enkypt-security` |
+| **Text Domain** | `enkypt-security` |
+| **Namespace** | `Enkypt Security\` |
+| **Function Prefix** | `enkypt_` |
+| **Database Prefix** | `enkypt_` |
 | **Min PHP Version** | 7.4 |
 | **Min WordPress Version** | 6.0 |
 | **License** | GPL v2 or later |
@@ -55,7 +55,7 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build C
 
 ### 1.1 Project Overview
 
-**CipherWiz** is a modern WordPress security platform targeting small-to-medium businesses and agencies. Built with React + TypeScript frontend and WordPress PHP backend.
+**Enkypt Security** is a modern WordPress security platform targeting small-to-medium businesses and agencies. Built with React + TypeScript frontend and WordPress PHP backend.
 
 **Timeline:** 16 weeks (4 months) to production launch
 
@@ -91,7 +91,7 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build C
 3. **Dated UI:** Most plugins use WordPress admin styling
 4. **Limited Transparency:** Users don't understand what's protected
 
-**CipherWiz Solution:**
+**Enkypt Security Solution:**
 - Visual security health score (A-F grade)
 - One-click scans
 - Modern dashboard
@@ -105,7 +105,7 @@ This TRD is optimized for **Claude Code** (command-line coding agent) to build C
 | **Sucuri** | $199 | CDN + WAF combo | Expensive, overkill for SMBs |
 | **Solid Security** | $99 | User-friendly | Limited features |
 | **All-In-One (Free)** | $0 | Completely free | Dated, no support |
-| **CipherWiz** | **$99** | **Modern UI, affordable, vulnerability scanner** | **New to market** |
+| **Enkypt Security** | **$99** | **Modern UI, affordable, vulnerability scanner** | **New to market** |
 
 ### 2.3 Target User Personas
 
@@ -294,7 +294,7 @@ Plugin unlocks features
  */
 public function validate_license( $license_key ) {
     // Check cache first (24-hour TTL)
-    $cached = get_transient( 'cipherwiz_license_' . md5( $license_key ) );
+    $cached = get_transient( 'enkypt_license_' . md5( $license_key ) );
     if ( false !== $cached ) {
         return $cached;
     }
@@ -317,7 +317,7 @@ public function validate_license( $license_key ) {
     if ( is_wp_error( $response ) ) {
         return new WP_Error(
             'api_error',
-            __( 'Could not connect to license server', 'cipherwiz' )
+            __( 'Could not connect to license server', 'enkypt-security' )
         );
     }
     
@@ -326,14 +326,14 @@ public function validate_license( $license_key ) {
     if ( ! isset( $data['valid'] ) || ! $data['valid'] ) {
         return new WP_Error(
             'invalid_license',
-            __( 'Invalid license key', 'cipherwiz' )
+            __( 'Invalid license key', 'enkypt-security' )
         );
     }
     
     if ( ! $data['activated'] ) {
         return new WP_Error(
             'not_activated',
-            __( 'License not activated for this site', 'cipherwiz' )
+            __( 'License not activated for this site', 'enkypt-security' )
         );
     }
     
@@ -347,7 +347,7 @@ public function validate_license( $license_key ) {
     
     // Cache for 24 hours
     set_transient(
-        'cipherwiz_license_' . md5( $license_key ),
+        'enkypt_license_' . md5( $license_key ),
         $license_data,
         DAY_IN_SECONDS
     );
@@ -384,7 +384,7 @@ public function activate_license( $license_key ) {
                 'activation_limit',
                 __(
                     'License activation limit reached. Please deactivate another site first.',
-                    'cipherwiz'
+                    'enkypt-security'
                 )
             );
         }
@@ -394,16 +394,16 @@ public function activate_license( $license_key ) {
     
     if ( $data['activated'] ) {
         // Store license locally
-        update_option( 'cipherwiz_license_key', $license_key );
-        update_option( 'cipherwiz_license_tier', $data['meta']['tier'] );
+        update_option( 'enkypt_license_key', $license_key );
+        update_option( 'enkypt_license_tier', $data['meta']['tier'] );
         
         // Clear cache
-        delete_transient( 'cipherwiz_license_' . md5( $license_key ) );
+        delete_transient( 'enkypt_license_' . md5( $license_key ) );
         
         return true;
     }
     
-    return new WP_Error( 'unknown_error', __( 'Activation failed', 'cipherwiz' ) );
+    return new WP_Error( 'unknown_error', __( 'Activation failed', 'enkypt-security' ) );
 }
 ```
 
@@ -413,10 +413,10 @@ public function activate_license( $license_key ) {
 /**
  * Deactivate license (runs on plugin deactivation)
  */
-register_deactivation_hook( __FILE__, 'cipherwiz_deactivate_license' );
+register_deactivation_hook( __FILE__, 'enkypt_deactivate_license' );
 
-function cipherwiz_deactivate_license() {
-    $license_key = get_option( 'cipherwiz_license_key' );
+function enkypt_deactivate_license() {
+    $license_key = get_option( 'enkypt_license_key' );
     
     if ( empty( $license_key ) ) {
         return;
@@ -434,9 +434,9 @@ function cipherwiz_deactivate_license() {
     );
     
     // Clear local data
-    delete_option( 'cipherwiz_license_key' );
-    delete_option( 'cipherwiz_license_tier' );
-    delete_transient( 'cipherwiz_license_' . md5( $license_key ) );
+    delete_option( 'enkypt_license_key' );
+    delete_option( 'enkypt_license_tier' );
+    delete_transient( 'enkypt_license_' . md5( $license_key ) );
 }
 ```
 
@@ -450,7 +450,7 @@ function cipherwiz_deactivate_license() {
  * @return bool True if available, false otherwise.
  */
 public function has_feature( $feature ) {
-    $license_key = get_option( 'cipherwiz_license_key' );
+    $license_key = get_option( 'enkypt_license_key' );
     
     // Free tier features
     $free_features = array(
@@ -511,7 +511,7 @@ public function has_feature( $feature ) {
 
 **LemonSqueezy Configuration:**
 
-1. Go to LemonSqueezy Dashboard → Products → CipherWiz
+1. Go to LemonSqueezy Dashboard → Products → Enkypt Security
 2. Set activation limits per tier:
    - Growth: 1 activation (OR 5 if multisite network)
    - Scale: 999 activations (effectively unlimited)
@@ -529,7 +529,7 @@ public function check_multisite_limit() {
         return true; // Single site, no limit
     }
     
-    $tier = get_option( 'cipherwiz_license_tier' );
+    $tier = get_option( 'enkypt_license_tier' );
     $subsite_count = get_blog_count();
     
     $limits = array(
@@ -546,7 +546,7 @@ public function check_multisite_limit() {
                 /* translators: %1$d: current sites, %2$d: limit */
                 __(
                     'Your %1$s plan supports up to %2$d subsites. You have %3$d subsites. Please upgrade to Scale or select which %2$d sites to protect.',
-                    'cipherwiz'
+                    'enkypt-security'
                 ),
                 ucfirst( $tier ),
                 $limit,
@@ -592,7 +592,7 @@ public function check_multisite_limit() {
 
 ```php
 // All settings stored as array in wp_options
-$cipherwiz_settings = array(
+$enkypt_settings = array(
     // General
     'plugin_version' => '2.0.0',
     'setup_complete' => false,
@@ -633,17 +633,17 @@ $cipherwiz_settings = array(
     
     // White-Label (Scale tier only)
     'white_label_enabled' => false,
-    'white_label_plugin_name' => 'CipherWiz',
+    'white_label_plugin_name' => 'Enkypt Security',
     'white_label_support_email' => '',
 );
 
-update_option( 'cipherwiz_settings', $cipherwiz_settings );
+update_option( 'enkypt_settings', $enkypt_settings );
 ```
 
 ### 6.2 Activity Logs Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}cipherwiz_logs (
+CREATE TABLE {$wpdb->prefix}enkypt_logs (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     event_type VARCHAR(50) NOT NULL,
     user_id BIGINT(20) UNSIGNED DEFAULT 0,
@@ -680,7 +680,7 @@ CREATE TABLE {$wpdb->prefix}cipherwiz_logs (
 ### 6.3 Malware Scan Results Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}cipherwiz_scan_results (
+CREATE TABLE {$wpdb->prefix}enkypt_scan_results (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     scan_id VARCHAR(32) NOT NULL,
     file_path VARCHAR(500) NOT NULL,
@@ -704,7 +704,7 @@ CREATE TABLE {$wpdb->prefix}cipherwiz_scan_results (
 ### 6.4 WAF Logs Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}cipherwiz_waf_logs (
+CREATE TABLE {$wpdb->prefix}enkypt_waf_logs (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     ip_address VARCHAR(45) NOT NULL,
     attack_type VARCHAR(50) NOT NULL,
@@ -725,7 +725,7 @@ CREATE TABLE {$wpdb->prefix}cipherwiz_waf_logs (
 ### 6.5 Two-Factor Authentication Table
 
 ```sql
-CREATE TABLE {$wpdb->prefix}cipherwiz_2fa (
+CREATE TABLE {$wpdb->prefix}enkypt_2fa (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id BIGINT(20) UNSIGNED NOT NULL,
     secret_key VARCHAR(64) NOT NULL,
@@ -741,7 +741,7 @@ CREATE TABLE {$wpdb->prefix}cipherwiz_2fa (
 ### 6.6 Vulnerability Scanner Results
 
 ```sql
-CREATE TABLE {$wpdb->prefix}cipherwiz_vulnerabilities (
+CREATE TABLE {$wpdb->prefix}enkypt_vulnerabilities (
     id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
     plugin_slug VARCHAR(255),
     plugin_version VARCHAR(50),
@@ -766,8 +766,8 @@ CREATE TABLE {$wpdb->prefix}cipherwiz_vulnerabilities (
 ## 7. File Structure
 
 ```
-cipherwiz/
-├── cipherwiz.php                          # Main plugin file
+enkypt-security/
+├── enkypt-security.php                          # Main plugin file
 ├── uninstall.php                          # Uninstall cleanup
 ├── README.md                              # Developer documentation
 ├── LICENSE.txt                            # GPL v2 license
@@ -785,27 +785,27 @@ cipherwiz/
 ├── postcss.config.js                      # PostCSS config
 │
 ├── includes/                              # PHP backend
-│   ├── class-cipherwiz-core.php          # Main plugin class
-│   ├── class-cipherwiz-activator.php     # Activation logic
-│   ├── class-cipherwiz-deactivator.php   # Deactivation logic
+│   ├── class-enkypt-core.php          # Main plugin class
+│   ├── class-enkypt-activator.php     # Activation logic
+│   ├── class-enkypt-deactivator.php   # Deactivation logic
 │   │
 │   ├── modules/                           # Feature modules
-│   │   ├── class-cipherwiz-malware-scanner.php
-│   │   ├── class-cipherwiz-waf.php
-│   │   ├── class-cipherwiz-vulnerability-scanner.php
-│   │   ├── class-cipherwiz-2fa.php
-│   │   ├── class-cipherwiz-country-blocker.php
-│   │   ├── class-cipherwiz-file-integrity.php
-│   │   ├── class-cipherwiz-auto-healing.php
-│   │   └── class-cipherwiz-login-protection.php
+│   │   ├── class-enkypt-malware-scanner.php
+│   │   ├── class-enkypt-waf.php
+│   │   ├── class-enkypt-vulnerability-scanner.php
+│   │   ├── class-enkypt-2fa.php
+│   │   ├── class-enkypt-country-blocker.php
+│   │   ├── class-enkypt-file-integrity.php
+│   │   ├── class-enkypt-auto-healing.php
+│   │   └── class-enkypt-login-protection.php
 │   │
 │   ├── admin/                             # Admin functionality
-│   │   ├── class-cipherwiz-admin.php
-│   │   ├── class-cipherwiz-settings.php
-│   │   └── class-cipherwiz-dashboard.php
+│   │   ├── class-enkypt-admin.php
+│   │   ├── class-enkypt-settings.php
+│   │   └── class-enkypt-dashboard.php
 │   │
 │   ├── api/                               # REST API
-│   │   ├── class-cipherwiz-api.php
+│   │   ├── class-enkypt-api.php
 │   │   └── endpoints/
 │   │       ├── class-scan-endpoint.php
 │   │       ├── class-threats-endpoint.php
@@ -814,13 +814,13 @@ cipherwiz/
 │   │       └── class-license-endpoint.php
 │   │
 │   ├── utils/                             # Utility classes
-│   │   ├── class-cipherwiz-logger.php
-│   │   ├── class-cipherwiz-file-handler.php
-│   │   ├── class-cipherwiz-crypto.php
-│   │   └── class-cipherwiz-validator.php
+│   │   ├── class-enkypt-logger.php
+│   │   ├── class-enkypt-file-handler.php
+│   │   ├── class-enkypt-crypto.php
+│   │   └── class-enkypt-validator.php
 │   │
 │   └── license/                           # License management
-│       └── class-cipherwiz-license-manager.php
+│       └── class-enkypt-license-manager.php
 │
 ├── admin/                                 # Admin assets
 │   ├── src/                               # React source (TypeScript)
@@ -902,9 +902,9 @@ cipherwiz/
 │   └── countries.json                     # Country list for blocking
 │
 ├── languages/                             # Translation files
-│   ├── cipherwiz.pot                      # Template
-│   ├── cipherwiz-en_US.po
-│   └── cipherwiz-en_US.mo
+│   ├── enkypt.pot                      # Template
+│   ├── enkypt-security-en_US.po
+│   └── enkypt-security-en_US.mo
 │
 └── tests/                                 # Test files
     ├── phpunit/                           # PHP unit tests
@@ -941,15 +941,15 @@ cipherwiz/
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules;
+namespace Enkypt Security\Modules;
 
 /**
  * Security Health Score Calculator
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since 2.0.0
  */
-class CipherWiz_Health_Score {
+class Enkypt Security_Health_Score {
     
     /**
      * Calculate security health score
@@ -1033,13 +1033,13 @@ class CipherWiz_Health_Score {
         $is_current = version_compare( $wp_version, get_bloginfo( 'version' ), '>=' );
         
         return array(
-            'name'        => __( 'WordPress Version', 'cipherwiz' ),
+            'name'        => __( 'WordPress Version', 'enkypt-security' ),
             'score'       => $is_current ? 15 : 0,
             'max_score'   => 15,
             'status'      => $is_current ? 'pass' : 'fail',
             'message'     => $is_current 
-                ? __( 'WordPress is up to date', 'cipherwiz' )
-                : __( 'WordPress update available', 'cipherwiz' ),
+                ? __( 'WordPress is up to date', 'enkypt-security' )
+                : __( 'WordPress update available', 'enkypt-security' ),
             'action_url'  => admin_url( 'update-core.php' ),
         );
     }
@@ -1053,13 +1053,13 @@ class CipherWiz_Health_Score {
         $is_ssl = is_ssl();
         
         return array(
-            'name'       => __( 'SSL Certificate', 'cipherwiz' ),
+            'name'       => __( 'SSL Certificate', 'enkypt-security' ),
             'score'      => $is_ssl ? 10 : 0,
             'max_score'  => 10,
             'status'     => $is_ssl ? 'pass' : 'fail',
             'message'    => $is_ssl
-                ? __( 'Site uses HTTPS', 'cipherwiz' )
-                : __( 'Site does not use HTTPS', 'cipherwiz' ),
+                ? __( 'Site uses HTTPS', 'enkypt-security' )
+                : __( 'Site does not use HTTPS', 'enkypt-security' ),
             'action_url' => null,
         );
     }
@@ -1181,15 +1181,15 @@ export const HealthScoreCard: React.FC<HealthScoreCardProps> = ({
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules;
+namespace Enkypt Security\Modules;
 
 /**
  * Malware Scanner
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since 2.0.0
  */
-class CipherWiz_Malware_Scanner {
+class Enkypt Security_Malware_Scanner {
     
     /**
      * Scan files for malware
@@ -1320,7 +1320,7 @@ class CipherWiz_Malware_Scanner {
  * @return bool|WP_Error True on success, WP_Error on failure.
  */
 public function quarantine_file( string $file_path ) {
-    $quarantine_dir = WP_CONTENT_DIR . '/cipherwiz-quarantine/';
+    $quarantine_dir = WP_CONTENT_DIR . '/enkypt-quarantine/';
     
     // Create quarantine directory if it doesn't exist
     if ( ! file_exists( $quarantine_dir ) ) {
@@ -1344,7 +1344,7 @@ public function quarantine_file( string $file_path ) {
         return true;
     }
     
-    return new WP_Error( 'quarantine_failed', __( 'Failed to quarantine file', 'cipherwiz' ) );
+    return new WP_Error( 'quarantine_failed', __( 'Failed to quarantine file', 'enkypt-security' ) );
 }
 ```
 
@@ -1398,15 +1398,15 @@ public function quarantine_file( string $file_path ) {
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules;
+namespace Enkypt Security\Modules;
 
 /**
  * Web Application Firewall
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since 2.0.0
  */
-class CipherWiz_WAF {
+class Enkypt Security_WAF {
     
     /**
      * Initialize WAF
@@ -1503,8 +1503,8 @@ class CipherWiz_WAF {
         if ( $rule['action'] === 'block' ) {
             status_header( 403 );
             wp_die(
-                esc_html__( 'Access Forbidden', 'cipherwiz' ),
-                esc_html__( 'Security Alert', 'cipherwiz' ),
+                esc_html__( 'Access Forbidden', 'enkypt-security' ),
+                esc_html__( 'Security Alert', 'enkypt-security' ),
                 array( 'response' => 403 )
             );
         }
@@ -1521,7 +1521,7 @@ class CipherWiz_WAF {
         global $wpdb;
         
         $wpdb->insert(
-            $wpdb->prefix . 'cipherwiz_waf_logs',
+            $wpdb->prefix . 'enkypt_waf_logs',
             array(
                 'ip_address'    => $request_data['ip'],
                 'attack_type'   => $rule['id'],
@@ -1554,15 +1554,15 @@ class CipherWiz_WAF {
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules;
+namespace Enkypt Security\Modules;
 
 /**
  * Vulnerability Scanner
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since 2.0.0
  */
-class CipherWiz_Vulnerability_Scanner {
+class Enkypt Security_Vulnerability_Scanner {
     
     /**
      * WPScan API endpoint
@@ -1612,7 +1612,7 @@ class CipherWiz_Vulnerability_Scanner {
      */
     private function check_plugin_vulnerabilities( string $slug, string $version ): array {
         // Check cache first
-        $cache_key = 'cipherwiz_vuln_' . md5( $slug . $version );
+        $cache_key = 'enkypt_vuln_' . md5( $slug . $version );
         $cached = get_transient( $cache_key );
         
         if ( false !== $cached ) {
@@ -1629,7 +1629,7 @@ class CipherWiz_Vulnerability_Scanner {
             $this->api_url . 'plugins/' . $slug,
             array(
                 'headers' => array(
-                    'Authorization' => 'Token ' . get_option( 'cipherwiz_wpscan_api_key', '' ),
+                    'Authorization' => 'Token ' . get_option( 'enkypt_wpscan_api_key', '' ),
                 ),
                 'timeout' => 10,
             )
@@ -1679,14 +1679,14 @@ class CipherWiz_Vulnerability_Scanner {
      */
     private function check_api_rate_limit(): bool {
         $today = date( 'Y-m-d' );
-        $count_key = 'cipherwiz_wpscan_count_' . $today;
+        $count_key = 'enkypt_wpscan_count_' . $today;
         $count = (int) get_transient( $count_key );
         
         // Free tier: 25 requests/day
         $limit = 25;
         
         if ( $count >= $limit ) {
-            error_log( 'CipherWiz: WPScan API rate limit reached for today' );
+            error_log( 'Enkypt Security: WPScan API rate limit reached for today' );
             return false;
         }
         
@@ -1700,7 +1700,7 @@ class CipherWiz_Vulnerability_Scanner {
      */
     private function increment_api_usage(): void {
         $today = date( 'Y-m-d' );
-        $count_key = 'cipherwiz_wpscan_count_' . $today;
+        $count_key = 'enkypt_wpscan_count_' . $today;
         $count = (int) get_transient( $count_key );
         
         set_transient( $count_key, $count + 1, DAY_IN_SECONDS );
@@ -1722,17 +1722,17 @@ class CipherWiz_Vulnerability_Scanner {
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\Modules;
+namespace Enkypt Security\Modules;
 
 use OTPHP\TOTP;
 
 /**
  * Two-Factor Authentication
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since 2.0.0
  */
-class CipherWiz_2FA {
+class Enkypt Security_2FA {
     
     /**
      * Generate 2FA secret for user
@@ -1750,7 +1750,7 @@ class CipherWiz_2FA {
         // Generate TOTP secret
         $totp = TOTP::create();
         $totp->setLabel( $user->user_email );
-        $totp->setIssuer( 'CipherWiz' );
+        $totp->setIssuer( 'Enkypt Security' );
         
         $secret = $totp->getSecret();
         
@@ -1785,7 +1785,7 @@ class CipherWiz_2FA {
         
         // Get user's secret
         $secret = $wpdb->get_var( $wpdb->prepare(
-            "SELECT secret_key FROM {$wpdb->prefix}cipherwiz_2fa WHERE user_id = %d",
+            "SELECT secret_key FROM {$wpdb->prefix}enkypt_2fa WHERE user_id = %d",
             $user_id
         ) );
         
@@ -1799,7 +1799,7 @@ class CipherWiz_2FA {
         if ( $totp->verify( $code, null, 2 ) ) { // Allow 2 time steps (±60 seconds)
             // Update last used timestamp
             $wpdb->update(
-                $wpdb->prefix . 'cipherwiz_2fa',
+                $wpdb->prefix . 'enkypt_2fa',
                 array( 'last_used' => current_time( 'mysql' ) ),
                 array( 'user_id' => $user_id ),
                 array( '%s' ),
@@ -1833,7 +1833,7 @@ class CipherWiz_2FA {
         global $wpdb;
         
         $backup_codes_json = $wpdb->get_var( $wpdb->prepare(
-            "SELECT recovery_codes FROM {$wpdb->prefix}cipherwiz_2fa WHERE user_id = %d",
+            "SELECT recovery_codes FROM {$wpdb->prefix}enkypt_2fa WHERE user_id = %d",
             $user_id
         ) );
         
@@ -1849,7 +1849,7 @@ class CipherWiz_2FA {
                 unset( $backup_codes[ $index ] );
                 
                 $wpdb->update(
-                    $wpdb->prefix . 'cipherwiz_2fa',
+                    $wpdb->prefix . 'enkypt_2fa',
                     array( 'recovery_codes' => wp_json_encode( array_values( $backup_codes ) ) ),
                     array( 'user_id' => $user_id ),
                     array( '%s' ),
@@ -1883,10 +1883,10 @@ public function authenticate_2fa( $user, $username, $password ) {
         
         if ( $is_2fa_enabled ) {
             // Store user ID in session for 2FA verification page
-            set_transient( 'cipherwiz_2fa_user_' . session_id(), $user->ID, 5 * MINUTE_IN_SECONDS );
+            set_transient( 'enkypt_2fa_user_' . session_id(), $user->ID, 5 * MINUTE_IN_SECONDS );
             
             // Redirect to 2FA verification page
-            wp_safe_redirect( admin_url( '?cipherwiz_2fa=verify' ) );
+            wp_safe_redirect( admin_url( '?enkypt_2fa=verify' ) );
             exit;
         }
     }
@@ -2023,8 +2023,8 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-export class CipherWizAPI {
-  private basePath = '/cipherwiz/v1';
+export class Enkypt SecurityAPI {
+  private basePath = '/enkypt/v1';
   
   /**
    * Trigger security scan
@@ -2086,7 +2086,7 @@ export class CipherWizAPI {
   }
 }
 
-export const api = new CipherWizAPI();
+export const api = new Enkypt SecurityAPI();
 ```
 
 ### 9.4 Key React Components
@@ -2167,7 +2167,7 @@ export const SecurityScoreCard: React.FC = () => {
 
 ### 10.1 API Structure
 
-**Base URL:** `/wp-json/cipherwiz/v1/`
+**Base URL:** `/wp-json/enkypt/v1/`
 
 **Authentication:** WordPress nonce + capability checks
 
@@ -2176,7 +2176,7 @@ export const SecurityScoreCard: React.FC = () => {
 #### **10.2.1 Health Score**
 
 ```
-GET /cipherwiz/v1/health-score
+GET /enkypt/v1/health-score
 ```
 
 **Response:**
@@ -2202,7 +2202,7 @@ GET /cipherwiz/v1/health-score
 #### **10.2.2 Trigger Scan**
 
 ```
-POST /cipherwiz/v1/scan
+POST /enkypt/v1/scan
 ```
 
 **Request Body:**
@@ -2228,7 +2228,7 @@ POST /cipherwiz/v1/scan
 #### **10.2.3 Get Scan Progress**
 
 ```
-GET /cipherwiz/v1/scan/{scan_id}/progress
+GET /enkypt/v1/scan/{scan_id}/progress
 ```
 
 **Response:**
@@ -2248,7 +2248,7 @@ GET /cipherwiz/v1/scan/{scan_id}/progress
 #### **10.2.4 Get Threats**
 
 ```
-GET /cipherwiz/v1/threats?limit=50&offset=0
+GET /enkypt/v1/threats?limit=50&offset=0
 ```
 
 **Response:**
@@ -2277,7 +2277,7 @@ GET /cipherwiz/v1/threats?limit=50&offset=0
 #### **10.2.5 Quarantine File**
 
 ```
-POST /cipherwiz/v1/quarantine
+POST /enkypt/v1/quarantine
 ```
 
 **Request Body:**
@@ -2293,7 +2293,7 @@ POST /cipherwiz/v1/quarantine
   "success": true,
   "data": {
     "quarantined": true,
-    "quarantine_path": "/wp-content/cipherwiz-quarantine/1708000000_malicious.php"
+    "quarantine_path": "/wp-content/enkypt-quarantine/1708000000_malicious.php"
   }
 }
 ```
@@ -2301,7 +2301,7 @@ POST /cipherwiz/v1/quarantine
 #### **10.2.6 Activate License**
 
 ```
-POST /cipherwiz/v1/license/activate
+POST /enkypt/v1/license/activate
 ```
 
 **Request Body:**
@@ -2330,15 +2330,15 @@ POST /cipherwiz/v1/license/activate
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\API;
+namespace Enkypt Security\API;
 
 /**
  * REST API Handler
  *
- * @package CipherWiz
+ * @package Enkypt Security
  * @since 2.0.0
  */
-class CipherWiz_API {
+class Enkypt Security_API {
     
     /**
      * Register REST API routes
@@ -2346,13 +2346,13 @@ class CipherWiz_API {
      * @return void
      */
     public function register_routes(): void {
-        register_rest_route( 'cipherwiz/v1', '/health-score', array(
+        register_rest_route( 'enkypt/v1', '/health-score', array(
             'methods'             => 'GET',
             'callback'            => array( $this, 'get_health_score' ),
             'permission_callback' => array( $this, 'check_permissions' ),
         ) );
         
-        register_rest_route( 'cipherwiz/v1', '/scan', array(
+        register_rest_route( 'enkypt/v1', '/scan', array(
             'methods'             => 'POST',
             'callback'            => array( $this, 'trigger_scan' ),
             'permission_callback' => array( $this, 'check_permissions' ),
@@ -2364,7 +2364,7 @@ class CipherWiz_API {
             ),
         ) );
         
-        register_rest_route( 'cipherwiz/v1', '/threats', array(
+        register_rest_route( 'enkypt/v1', '/threats', array(
             'methods'             => 'GET',
             'callback'            => array( $this, 'get_threats' ),
             'permission_callback' => array( $this, 'check_permissions' ),
@@ -2396,7 +2396,7 @@ class CipherWiz_API {
      * @return WP_REST_Response
      */
     public function get_health_score(): \WP_REST_Response {
-        $health_score = new \CipherWiz\Modules\CipherWiz_Health_Score();
+        $health_score = new \Enkypt Security\Modules\Enkypt Security_Health_Score();
         $result = $health_score->calculate_score();
         
         return new \WP_REST_Response( array(
@@ -2466,7 +2466,7 @@ export default defineConfig({
 
 ```json
 {
-  "name": "cipherwiz/cipherwiz",
+  "name": "enkypt/enkypt-security",
   "type": "wordpress-plugin",
   "require": {
     "php": ">=7.4",
@@ -2480,7 +2480,7 @@ export default defineConfig({
   },
   "autoload": {
     "psr-4": {
-      "CipherWiz\\": "includes/"
+      "Enkypt Security\\": "includes/"
     }
   },
   "scripts": {
@@ -2503,7 +2503,7 @@ export default defineConfig({
 <?php
 declare( strict_types=1 );
 
-namespace CipherWiz\Tests;
+namespace Enkypt Security\Tests;
 
 class Test_Malware_Scanner extends \WP_UnitTestCase {
     
@@ -2511,7 +2511,7 @@ class Test_Malware_Scanner extends \WP_UnitTestCase {
     
     public function setUp(): void {
         parent::setUp();
-        $this->scanner = new \CipherWiz\Modules\CipherWiz_Malware_Scanner();
+        $this->scanner = new \Enkypt Security\Modules\Enkypt Security_Malware_Scanner();
     }
     
     public function test_clean_file_passes_scan(): void {
@@ -2618,7 +2618,7 @@ npm run test
 
 **readme.txt:**
 ```
-=== CipherWiz ===
+=== Enkypt Security ===
 Contributors: yourusername
 Tags: security, malware, firewall, 2fa, vulnerability
 Requires at least: 6.0
@@ -2632,7 +2632,7 @@ Advanced WordPress security platform with malware scanning, WAF, and vulnerabili
 
 == Description ==
 
-CipherWiz provides enterprise-grade security for small-to-medium WordPress sites.
+Enkypt Security provides enterprise-grade security for small-to-medium WordPress sites.
 
 **Features:**
 * Security health score (A-F grading)
@@ -2647,9 +2647,9 @@ CipherWiz provides enterprise-grade security for small-to-medium WordPress sites
 
 == Installation ==
 
-1. Upload the plugin files to `/wp-content/plugins/cipherwiz/`
+1. Upload the plugin files to `/wp-content/plugins/enkypt-security/`
 2. Activate the plugin through the 'Plugins' screen
-3. Navigate to CipherWiz → Dashboard to configure
+3. Navigate to Enkypt Security → Dashboard to configure
 
 == Frequently Asked Questions ==
 
@@ -2669,24 +2669,24 @@ Growth tier is for single sites (with multisite support up to 5 subsites). Scale
 * Vulnerability scanner (Growth/Scale)
 ```
 
-**Plugin Header (cipherwiz.php):**
+**Plugin Header (enkypt-security.php):**
 ```php
 <?php
 /**
- * Plugin Name: CipherWiz
- * Plugin URI: https://cipherwiz.com
+ * Plugin Name: Enkypt Security
+ * Plugin URI: https://enkypt.com
  * Description: Advanced WordPress security platform with malware scanning, WAF, and vulnerability detection.
  * Version: 2.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Your Name
- * Author URI: https://cipherwiz.com
+ * Author URI: https://enkypt.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: cipherwiz
+ * Text Domain: enkypt-security
  * Domain Path: /languages
  *
- * @package CipherWiz
+ * @package Enkypt Security
  */
 
 declare( strict_types=1 );
@@ -2718,8 +2718,8 @@ npm run lint
 # 5. Create release
 version="2.0.0"
 mkdir -p releases
-zip -r releases/cipherwiz-$version.zip \
-  cipherwiz.php \
+zip -r releases/enkypt-security-$version.zip \
+  enkypt-security.php \
   uninstall.php \
   readme.txt \
   LICENSE.txt \
@@ -2760,11 +2760,11 @@ zip -r releases/cipherwiz-$version.zip \
 **Allowed (one only):**
 ```php
 add_submenu_page(
-    'cipherwiz',
-    __( 'Upgrade to Growth', 'cipherwiz' ),
-    '<span style="color:#00d1b2">' . __( 'Upgrade', 'cipherwiz' ) . '</span>',
+    'enkypt-security',
+    __( 'Upgrade to Growth', 'enkypt-security' ),
+    '<span style="color:#00d1b2">' . __( 'Upgrade', 'enkypt-security' ) . '</span>',
     'manage_options',
-    'cipherwiz-upgrade',
+    'enkypt-security-upgrade',
     array( $this, 'render_upgrade_page' )
 );
 ```
@@ -2780,7 +2780,7 @@ add_submenu_page(
 
 **User consent:**
 ```
-By activating a license, you agree to periodic checks with cipherwiz.com 
+By activating a license, you agree to periodic checks with enkypt.com 
 to verify your license status. This helps prevent unauthorized use.
 ```
 
