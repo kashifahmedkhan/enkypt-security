@@ -64,7 +64,6 @@ const features: PlanFeature[] = [
 		growth: false,
 		scale: true,
 	},
-	{ name: 'White-Label Branding', starter: false, growth: false, scale: true },
 ];
 
 interface PricingCardProps {

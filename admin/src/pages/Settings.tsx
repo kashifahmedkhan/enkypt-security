@@ -3,7 +3,6 @@ import {
 	Settings as SettingsIcon,
 	Key,
 	Wrench,
-	Palette,
 	CheckCircle,
 	AlertCircle,
 } from 'lucide-react';
@@ -19,7 +18,6 @@ import { useUserStore } from '@/stores/userStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { getSettings, updateSettings, clearLogs } from '@/api/client';
 import type { PluginSettings } from '@/api/types';
-import { WhiteLabelSettings } from '@/pages/Settings/WhiteLabelSettings';
 import { AdvancedSettings } from '@/pages/Settings/AdvancedSettings';
 
 // ---------------------------------------------------------------------------
@@ -33,11 +31,6 @@ const settingsTabs = [
 		icon: <SettingsIcon className="h-4 w-4" />,
 	},
 	{ id: 'license', label: 'License', icon: <Key className="h-4 w-4" /> },
-	{
-		id: 'white-label',
-		label: 'White Label',
-		icon: <Palette className="h-4 w-4" />,
-	},
 	{ id: 'advanced', label: 'Advanced', icon: <Wrench className="h-4 w-4" /> },
 ];
 
@@ -366,15 +359,6 @@ export const Settings: React.FC = () => {
 				/>
 			)}
 			{activeTab === 'license' && <LicenseSettings />}
-			{activeTab === 'white-label' && (
-				<WhiteLabelSettings
-					settings={settings}
-					onChange={handleChange}
-					onSave={handleSave}
-					saveStatus={saveStatus}
-					isUnlocked={licenseTier === 'scale'}
-				/>
-			)}
 			{activeTab === 'advanced' && (
 				<AdvancedSettings
 					settings={settings}

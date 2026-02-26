@@ -69,7 +69,6 @@ class Enkypt_License_Manager {
 			'scheduler',
 			'data_management',
 			'settings_export_import',
-			'white_label',
 			'multisite_support',
 			'multisite_dashboard',
 			'priority_support',

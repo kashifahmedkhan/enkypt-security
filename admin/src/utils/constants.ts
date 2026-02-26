@@ -66,7 +66,6 @@ export const GROWTH_FEATURES = [
 
 export const SCALE_FEATURES = [
 	...GROWTH_FEATURES,
-	'white_label',
 	'multisite_support',
 	'multisite_dashboard',
 ] as const;

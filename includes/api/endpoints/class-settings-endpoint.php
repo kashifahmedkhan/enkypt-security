@@ -274,7 +274,6 @@ class Settings_Endpoint {
 		$sanitized              = array();
 		$defaults               = $this->settings->get_defaults();
 		$license                = new Enkypt_License_Manager();
-		$can_white_label        = $license->has_feature( 'white_label' );
 		$can_advanced_hardening = $license->has_feature( 'hardening_advanced_policy' );
 		$is_scale_tier          = 'scale' === $license->get_tier();
 		$advanced_policy_keys   = array(
@@ -296,10 +295,6 @@ class Settings_Endpoint {
 				continue;
 			}
 
-			if ( in_array( $key, array( 'white_label_enabled', 'white_label_plugin_name', 'white_label_logo_url', 'white_label_support_email' ), true ) && ! $can_white_label ) {
-				continue;
-			}
-
 			if ( in_array( $key, $advanced_policy_keys, true ) && ! $can_advanced_hardening ) {
 				continue;
 			}
@@ -316,10 +311,8 @@ class Settings_Endpoint {
 				$sanitized[ $key ] = is_array( $value )
 					? array_map( 'sanitize_text_field', $value )
 					: array();
-			} elseif ( in_array( $key, array( 'reports_email', 'white_label_support_email' ), true ) ) {
+			} elseif ( 'reports_email' === $key ) {
 				$sanitized[ $key ] = sanitize_email( (string) $value );
-			} elseif ( 'white_label_logo_url' === $key ) {
-				$sanitized[ $key ] = esc_url_raw( (string) $value );
 			} elseif ( 'hardening_profile' === $key ) {
 				$profile           = sanitize_key( (string) $value );
 				$sanitized[ $key ] = in_array( $profile, array( 'baseline' ), true ) ? $profile : 'baseline';
