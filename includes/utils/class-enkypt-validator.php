@@ -94,7 +94,6 @@ class Enkypt_Validator {
 			'login_2fa_enabled',
 			'activity_log_enabled',
 			'reports_enabled',
-			'white_label_enabled',
 			'debug_mode',
 			'hardening_enabled',
 			'hardening_disable_xmlrpc',
@@ -113,7 +112,6 @@ class Enkypt_Validator {
 
 		$email_keys = array(
 			'reports_email',
-			'white_label_support_email',
 		);
 
 		$array_keys = array(
@@ -134,10 +132,6 @@ class Enkypt_Validator {
 
 		if ( in_array( $key, $email_keys, true ) ) {
 			return sanitize_email( (string) $value );
-		}
-
-		if ( 'white_label_logo_url' === $key ) {
-			return esc_url_raw( (string) $value );
 		}
 
 		if ( in_array( $key, array( 'malware_scan_schedule', 'file_check_schedule', 'reports_schedule', 'log_cleanup_schedule' ), true ) ) {

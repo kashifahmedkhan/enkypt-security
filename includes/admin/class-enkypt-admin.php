@@ -290,27 +290,11 @@ class Enkypt_Admin {
 	 * @return array{enabled: bool, plugin_name: string, logo_url: string, support_email: string}
 	 */
 	private function get_branding_data(): array {
-		$scope           = is_network_admin() ? 'network' : 'site';
-		$settings        = $this->settings->get_all( $scope );
-		$license_manager = new Enkypt_License_Manager();
-		$can_white_label = $license_manager->has_feature( 'white_label' );
-		$enabled         = ! empty( $settings['white_label_enabled'] ) && $can_white_label;
-		$plugin_name     = 'Enkypt Security';
-		$logo_url        = '';
-		$support_email   = '';
-
-		if ( $enabled ) {
-			$configured_name = sanitize_text_field( (string) ( $settings['white_label_plugin_name'] ?? '' ) );
-			$plugin_name     = '' !== $configured_name ? $configured_name : $plugin_name;
-			$logo_url        = esc_url_raw( (string) ( $settings['white_label_logo_url'] ?? '' ) );
-			$support_email   = sanitize_email( (string) ( $settings['white_label_support_email'] ?? '' ) );
-		}
-
 		return array(
-			'enabled'       => $enabled,
-			'plugin_name'   => $plugin_name,
-			'logo_url'      => $logo_url,
-			'support_email' => $support_email,
+			'enabled'       => false,
+			'plugin_name'   => 'Enkypt Security',
+			'logo_url'      => '',
+			'support_email' => '',
 		);
 	}
 }

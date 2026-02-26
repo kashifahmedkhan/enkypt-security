@@ -124,10 +124,6 @@ export interface PluginSettings {
 	reports_enabled: boolean;
 	reports_schedule: string;
 	reports_email: string;
-	white_label_enabled: boolean;
-	white_label_plugin_name: string;
-	white_label_logo_url: string;
-	white_label_support_email: string;
 }
 
 export interface WafLog {

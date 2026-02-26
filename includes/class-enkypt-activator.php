@@ -285,12 +285,6 @@ class Enkypt_Activator {
 			'reports_enabled'                      => false,
 			'reports_schedule'                     => 'weekly',
 			'reports_email'                        => '',
-
-			// White-Label (Scale tier only).
-			'white_label_enabled'                  => false,
-			'white_label_plugin_name'              => 'Enkypt Security',
-			'white_label_logo_url'                 => '',
-			'white_label_support_email'            => '',
 		);
 	}
 
