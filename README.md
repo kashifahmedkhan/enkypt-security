@@ -40,8 +40,9 @@ Everything in Growth, plus:
 Licensing and account management are powered by Freemius.
 
 1. Install and activate Enkypt Security.
-2. Open `Enkypt Security > Settings > License`.
+2. Open `Enkypt Security > Account`.
 3. Connect your account and activate/manage your paid plan.
+4. Use `Enkypt Security > Pricing` to upgrade plans.
 
 ## External Services
 

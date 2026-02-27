@@ -42,7 +42,7 @@ Licensing and account management are handled through Freemius from inside the Wo
 
 = How do I activate my paid plan? =
 
-Go to `Enkypt Security > Settings > License`, connect your account, and activate/manage your license from there.
+Go to `Enkypt Security > Account` to connect/manage your license and account. Use `Enkypt Security > Pricing` to upgrade plans.
 
 = Does Enkypt Security work on multisite? =
 
@@ -66,7 +66,7 @@ Data sent: installed WordPress/plugin/theme version metadata needed to check kno
 2. One-Click Security Hardening.
 3. File Integrity Monitoring.
 4. Protection modules and upgrade prompts.
-5. License/account management in settings.
+5. License/account management via Freemius Account and Pricing pages.
 6. Multi-site overview (Scale plan).
 
 == Installation ==
@@ -75,7 +75,7 @@ Data sent: installed WordPress/plugin/theme version metadata needed to check kno
 2. Activate the plugin through the `Plugins` screen in WordPress.
 3. Open `Enkypt Security` in wp-admin.
 4. Configure Starter features from Dashboard, Protection, Reports, and Settings.
-5. To unlock paid features, open `Settings > License` and connect/activate your paid plan.
+5. To unlock paid features, open `Enkypt Security > Account` to connect/activate your paid plan.
 
 == Changelog ==
 

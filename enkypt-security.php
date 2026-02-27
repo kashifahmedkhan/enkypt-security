@@ -147,18 +147,39 @@ if ( file_exists( ENKYPT_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
 if ( function_exists( 'enkypt_security_fs' ) ) {
 	enkypt_security_fs()->set_basename( true, __FILE__ );
 } else {
-	if ( ! function_exists( 'enkypt_security_fs' ) ) {
-		function enkypt_security_fs() {
-			global $enkypt_security_fs;
+	/**
+	 * Get the Freemius SDK instance for Enkypt Security.
+	 *
+	 * @return \Freemius
+	 */
+	function enkypt_security_fs() {
+		global $enkypt_security_fs;
 
-			if ( ! isset( $enkypt_security_fs ) ) {
-				if ( ! defined( 'WP_FS__PRODUCT_24995_MULTISITE' ) ) {
-					define( 'WP_FS__PRODUCT_24995_MULTISITE', true );
+		if ( ! isset( $enkypt_security_fs ) ) {
+			if ( ! defined( 'WP_FS__PRODUCT_24995_MULTISITE' ) ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Freemius SDK constant format is fixed.
+				define( 'WP_FS__PRODUCT_24995_MULTISITE', true );
+			}
+
+			// Preload Freemius entity classes used in serialized options to avoid
+			// __PHP_Incomplete_Class warnings during SDK bootstrap.
+			$fs_entities = array(
+				'/vendor/freemius/includes/entities/class-fs-entity.php',
+				'/vendor/freemius/includes/entities/class-fs-scope-entity.php',
+				'/vendor/freemius/includes/entities/class-fs-plugin-info.php',
+				'/vendor/freemius/includes/entities/class-fs-plugin.php',
+			);
+			foreach ( $fs_entities as $fs_entity_relative_path ) {
+				$fs_entity_file = __DIR__ . $fs_entity_relative_path;
+				if ( file_exists( $fs_entity_file ) ) {
+					require_once $fs_entity_file;
 				}
+			}
 
-				require_once dirname( __FILE__ ) . '/vendor/freemius/start.php';
+			require_once __DIR__ . '/vendor/freemius/start.php';
 
-				$enkypt_security_fs = fs_dynamic_init( array(
+			$enkypt_security_fs = fs_dynamic_init(
+				array(
 					'id'                  => '24995',
 					'slug'                => 'enkypt-security',
 					'premium_slug'        => 'enkypt-security-premium',
@@ -181,16 +202,16 @@ if ( function_exists( 'enkypt_security_fs' ) ) {
 						'contact'    => true,
 						'pricing'    => true,
 					),
-				) );
-			}
-
-			return $enkypt_security_fs;
+				)
+			);
 		}
 
-		enkypt_security_fs();
-
-		do_action( 'enkypt_security_fs_loaded' );
+		return $enkypt_security_fs;
 	}
+
+	enkypt_security_fs();
+
+	do_action( 'enkypt_security_fs_loaded' );
 }
 
 /**

@@ -3,6 +3,10 @@ import { Check, Zap, Building2, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useUserStore } from '@/stores/userStore';
+import {
+	openFreemiusUpgrade,
+	resolveFreemiusUpgradeUrl,
+} from '@/utils/freemius';
 
 interface PlanFeature {
 	name: string;
@@ -80,6 +84,7 @@ interface PricingCardProps {
 	currentTier: 'starter' | 'growth' | 'scale';
 	upgradeUrl: string;
 	upgradeLabel: string;
+	onUpgradeClick: (url: string) => void;
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({
@@ -96,6 +101,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
 	currentTier,
 	upgradeUrl,
 	upgradeLabel,
+	onUpgradeClick,
 }) => {
 	const canUpgrade = TIER_RANK[tierKey] > TIER_RANK[currentTier];
 
@@ -138,16 +144,15 @@ const PricingCard: React.FC<PricingCardProps> = ({
 				<Button variant="secondary" className="w-full mb-6" disabled>
 					Current Plan
 				</Button>
-			) : canUpgrade ? (
-				<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
+				) : canUpgrade ? (
 					<Button
 						variant={isPopular ? 'primary' : 'secondary'}
 						className="w-full mb-6"
+						onClick={() => onUpgradeClick(upgradeUrl)}
 					>
 						{upgradeLabel}
 					</Button>
-				</a>
-			) : (
+				) : (
 				<Button variant="ghost" className="w-full mb-6" disabled>
 					Included
 				</Button>
@@ -188,15 +193,11 @@ export const Upgrade: React.FC = () => {
 	const { licenseTier } = useUserStore();
 	const freemius = window.enkyptData?.freemius;
 	const isConnected = Boolean(freemius?.isConnected);
-	const upgradeUrl = isConnected
-		? (freemius?.upgradeUrl ??
-			window.enkyptData?.upgradeUrl ??
-			'https://enkypt.com')
-		: (freemius?.connectUrl ??
-			freemius?.upgradeUrl ??
-			window.enkyptData?.upgradeUrl ??
-			'https://enkypt.com');
+	const upgradeUrl = resolveFreemiusUpgradeUrl(isConnected);
 	const upgradeLabel = isConnected ? 'Upgrade' : 'Connect & Upgrade';
+	const handleUpgradeClick = (url: string) => {
+		openFreemiusUpgrade(url);
+	};
 
 	return (
 		<div className="space-y-8">
@@ -217,10 +218,11 @@ export const Upgrade: React.FC = () => {
 					isCurrent={licenseTier === 'starter'}
 					features={features}
 					tierKey="starter"
-					currentTier={licenseTier}
-					upgradeUrl={upgradeUrl}
-					upgradeLabel={upgradeLabel}
-				/>
+						currentTier={licenseTier}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
+						onUpgradeClick={handleUpgradeClick}
+					/>
 
 				<PricingCard
 					name="Growth"
@@ -233,10 +235,11 @@ export const Upgrade: React.FC = () => {
 					isPopular
 					features={features}
 					tierKey="growth"
-					currentTier={licenseTier}
-					upgradeUrl={upgradeUrl}
-					upgradeLabel={upgradeLabel}
-				/>
+						currentTier={licenseTier}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
+						onUpgradeClick={handleUpgradeClick}
+					/>
 
 				<PricingCard
 					name="Scale"
@@ -248,10 +251,11 @@ export const Upgrade: React.FC = () => {
 					isCurrent={licenseTier === 'scale'}
 					features={features}
 					tierKey="scale"
-					currentTier={licenseTier}
-					upgradeUrl={upgradeUrl}
-					upgradeLabel={upgradeLabel}
-				/>
+						currentTier={licenseTier}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
+						onUpgradeClick={handleUpgradeClick}
+					/>
 			</div>
 
 			<div className="text-center text-sm text-slate-500">

@@ -438,18 +438,22 @@ class Enkypt_Admin {
 	 * @return array<string, bool|string>
 	 */
 	private function get_freemius_data(): array {
+		$fallback_upgrade_url = is_network_admin()
+			? network_admin_url( 'admin.php?page=enkypt-security-pricing' )
+			: admin_url( 'admin.php?page=enkypt-security-pricing' );
+
 		$data = array(
-			'available'             => false,
-			'isRegistered'          => false,
-			'isAnonymous'           => false,
-			'isConnected'           => false,
-			'isActivationMode'      => false,
-			'isNetworkRegistered'   => false,
-			'isTrial'               => false,
-			'connectUrl'            => '',
-			'upgradeUrl'            => 'https://enkypt.com',
-			'accountUrl'            => '',
-			'licenseActivationUrl'  => '',
+			'available'            => false,
+			'isRegistered'         => false,
+			'isAnonymous'          => false,
+			'isConnected'          => false,
+			'isActivationMode'     => false,
+			'isNetworkRegistered'  => false,
+			'isTrial'              => false,
+			'connectUrl'           => '',
+			'upgradeUrl'           => $fallback_upgrade_url,
+			'accountUrl'           => '',
+			'licenseActivationUrl' => '',
 		);
 
 		if ( ! function_exists( '\enkypt_security_fs' ) ) {
@@ -464,19 +468,32 @@ class Enkypt_Admin {
 			$is_network_registered  = is_multisite() && (bool) $fs->is_network_registered();
 			$account_url            = $is_registered ? (string) $fs->get_account_url() : '';
 			$license_activation_url = $is_registered ? (string) $fs->get_account_url( false, array( 'activate_license' => 'true' ) ) : '';
+			$connect_url            = $fs->get_activation_url();
+			$upgrade_url            = $fs->get_upgrade_url();
+
+			$connect_url = is_string( $connect_url ) ? trim( $connect_url ) : '';
+			$upgrade_url = is_string( $upgrade_url ) ? trim( $upgrade_url ) : '';
+
+			if ( '' === $upgrade_url ) {
+				$upgrade_url = $fallback_upgrade_url;
+			}
+
+			if ( '' === $connect_url ) {
+				$connect_url = $upgrade_url;
+			}
 
 			$data = array(
-				'available'             => true,
-				'isRegistered'          => $is_registered,
-				'isAnonymous'           => $is_anonymous,
-				'isConnected'           => $is_connected,
-				'isActivationMode'      => (bool) $fs->is_activation_mode( false ),
-				'isNetworkRegistered'   => $is_network_registered,
-				'isTrial'               => (bool) $fs->is_trial(),
-				'connectUrl'            => (string) $fs->get_activation_url(),
-				'upgradeUrl'            => (string) $fs->get_upgrade_url(),
-				'accountUrl'            => $account_url,
-				'licenseActivationUrl'  => $license_activation_url,
+				'available'            => true,
+				'isRegistered'         => $is_registered,
+				'isAnonymous'          => $is_anonymous,
+				'isConnected'          => $is_connected,
+				'isActivationMode'     => (bool) $fs->is_activation_mode( false ),
+				'isNetworkRegistered'  => $is_network_registered,
+				'isTrial'              => (bool) $fs->is_trial(),
+				'connectUrl'           => $connect_url,
+				'upgradeUrl'           => $upgrade_url,
+				'accountUrl'           => $account_url,
+				'licenseActivationUrl' => $license_activation_url,
 			);
 		} catch ( \Throwable $exception ) {
 			unset( $exception );
