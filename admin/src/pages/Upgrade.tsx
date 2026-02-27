@@ -78,6 +78,8 @@ interface PricingCardProps {
 	features: PlanFeature[];
 	tierKey: 'starter' | 'growth' | 'scale';
 	currentTier: 'starter' | 'growth' | 'scale';
+	upgradeUrl: string;
+	upgradeLabel: string;
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({
@@ -92,107 +94,114 @@ const PricingCard: React.FC<PricingCardProps> = ({
 	features: allFeatures,
 	tierKey,
 	currentTier,
-	}) => {
+	upgradeUrl,
+	upgradeLabel,
+}) => {
 	const canUpgrade = TIER_RANK[tierKey] > TIER_RANK[currentTier];
 
 	return (
-	<div
-		className={`relative rounded-xl border p-6 ${
-			isPopular
-				? 'border-blue-500/50 bg-blue-500/5'
-				: 'border-slate-700/50 bg-slate-800'
-		}`}
-	>
-		{isPopular && (
-			<div className="absolute -top-3 left-1/2 -translate-x-1/2">
-				<Badge
-					variant="info"
-					size="md"
-					className="bg-blue-600 text-white ring-blue-600/40 shadow-sm"
-				>
-					Most Popular
-				</Badge>
-			</div>
-		)}
+		<div
+			className={`relative rounded-xl border p-6 ${
+				isPopular
+					? 'border-blue-500/50 bg-blue-500/5'
+					: 'border-slate-700/50 bg-slate-800'
+			}`}
+		>
+			{isPopular && (
+				<div className="absolute -top-3 left-1/2 -translate-x-1/2">
+					<Badge
+						variant="info"
+						size="md"
+						className="bg-blue-600 text-white ring-blue-600/40 shadow-sm"
+					>
+						Most Popular
+					</Badge>
+				</div>
+			)}
 
-		<div className="text-center mb-6">
-			<div className="inline-flex p-3 rounded-xl bg-slate-700/30 mb-3">
-				{icon}
-			</div>
-			<h3 className="text-xl font-bold text-white">{name}</h3>
-			<p className="text-sm text-slate-400 mt-1">{description}</p>
+			<div className="text-center mb-6">
+				<div className="inline-flex p-3 rounded-xl bg-slate-700/30 mb-3">
+					{icon}
+				</div>
+				<h3 className="text-xl font-bold text-white">{name}</h3>
+				<p className="text-sm text-slate-400 mt-1">{description}</p>
 				<div className="mt-4">
 					<span className="text-3xl font-bold text-white">{price}</span>
-					{period && (
-						<span className="text-sm text-slate-400">/{period}</span>
-					)}
+					{period && <span className="text-sm text-slate-400">/{period}</span>}
 					{annualPrice && (
-						<p className="mt-1 text-xs text-slate-500">
-							or {annualPrice}/year
-						</p>
+						<p className="mt-1 text-xs text-slate-500">or {annualPrice}/year</p>
 					)}
 				</div>
 			</div>
 
-		{isCurrent ? (
-			<Button variant="secondary" className="w-full mb-6" disabled>
-				Current Plan
-			</Button>
+			{isCurrent ? (
+				<Button variant="secondary" className="w-full mb-6" disabled>
+					Current Plan
+				</Button>
 			) : canUpgrade ? (
-				<a href="https://enkypt.com" target="_blank" rel="noopener noreferrer">
+				<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
 					<Button
 						variant={isPopular ? 'primary' : 'secondary'}
 						className="w-full mb-6"
 					>
-						Upgrade
+						{upgradeLabel}
 					</Button>
 				</a>
-		) : (
-			<Button variant="ghost" className="w-full mb-6" disabled>
-				Included
-			</Button>
-		)}
+			) : (
+				<Button variant="ghost" className="w-full mb-6" disabled>
+					Included
+				</Button>
+			)}
 
-		<div className="space-y-2.5">
-			{allFeatures
-				.filter((feature) => feature[tierKey])
-				.map((feature) => {
-					const isInheritanceFeature =
-						feature.name === 'Everything in Free' ||
-						feature.name === 'Everything in Growth';
+			<div className="space-y-2.5">
+				{allFeatures
+					.filter((feature) => feature[tierKey])
+					.map((feature) => {
+						const isInheritanceFeature =
+							feature.name === 'Everything in Free' ||
+							feature.name === 'Everything in Growth';
 
-					return (
-						<div
-							key={feature.name}
-							className="flex items-center gap-2.5 text-sm"
-						>
-							<Check className="h-4 w-4 shrink-0 text-green-400" />
-							<span
-								className={
-									isInheritanceFeature
-										? 'font-semibold text-slate-100'
-										: 'text-slate-300'
-								}
+						return (
+							<div
+								key={feature.name}
+								className="flex items-center gap-2.5 text-sm"
 							>
-								{feature.name}
-							</span>
-						</div>
-					);
-				})}
+								<Check className="h-4 w-4 shrink-0 text-green-400" />
+								<span
+									className={
+										isInheritanceFeature
+											? 'font-semibold text-slate-100'
+											: 'text-slate-300'
+									}
+								>
+									{feature.name}
+								</span>
+							</div>
+						);
+					})}
+			</div>
 		</div>
-	</div>
 	);
 };
 
 export const Upgrade: React.FC = () => {
 	const { licenseTier } = useUserStore();
+	const freemius = window.enkyptData?.freemius;
+	const isConnected = Boolean(freemius?.isConnected);
+	const upgradeUrl = isConnected
+		? (freemius?.upgradeUrl ??
+			window.enkyptData?.upgradeUrl ??
+			'https://enkypt.com')
+		: (freemius?.connectUrl ??
+			freemius?.upgradeUrl ??
+			window.enkyptData?.upgradeUrl ??
+			'https://enkypt.com');
+	const upgradeLabel = isConnected ? 'Upgrade' : 'Connect & Upgrade';
 
 	return (
 		<div className="space-y-8">
 			<div className="text-center">
-				<h1 className="text-2xl font-bold text-white">
-					Choose Your Plan
-				</h1>
+				<h1 className="text-2xl font-bold text-white">Choose Your Plan</h1>
 				<p className="text-slate-400 mt-1">
 					Unlock advanced security features for your WordPress site
 				</p>
@@ -209,6 +218,8 @@ export const Upgrade: React.FC = () => {
 					features={features}
 					tierKey="starter"
 					currentTier={licenseTier}
+					upgradeUrl={upgradeUrl}
+					upgradeLabel={upgradeLabel}
 				/>
 
 				<PricingCard
@@ -223,6 +234,8 @@ export const Upgrade: React.FC = () => {
 					features={features}
 					tierKey="growth"
 					currentTier={licenseTier}
+					upgradeUrl={upgradeUrl}
+					upgradeLabel={upgradeLabel}
 				/>
 
 				<PricingCard
@@ -236,13 +249,14 @@ export const Upgrade: React.FC = () => {
 					features={features}
 					tierKey="scale"
 					currentTier={licenseTier}
+					upgradeUrl={upgradeUrl}
+					upgradeLabel={upgradeLabel}
 				/>
 			</div>
 
 			<div className="text-center text-sm text-slate-500">
 				<p>
-					Annual plans: Growth $199/year, Scale $499/year. All prices
-					in USD.
+					Annual plans: Growth $199/year, Scale $499/year. All prices in USD.
 				</p>
 			</div>
 		</div>

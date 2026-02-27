@@ -108,6 +108,16 @@ class Enkypt_Admin {
 			65
 		);
 
+		// Ensure top-level menu clicks always resolve to the dashboard route.
+		add_submenu_page(
+			'enkypt-security',
+			__( 'Dashboard', 'enkypt-security' ),
+			__( 'Dashboard', 'enkypt-security' ),
+			$capability,
+			'enkypt-security',
+			array( $this->dashboard, 'render' )
+		);
+
 		add_submenu_page(
 			null,
 			__( 'Protection', 'enkypt-security' ),
@@ -145,20 +155,6 @@ class Enkypt_Admin {
 				array( $this->dashboard, 'render' )
 			);
 		}
-
-		if ( 'scale' !== $license_tier ) {
-			add_submenu_page(
-				'enkypt-security',
-				__( 'Upgrade', 'enkypt-security' ),
-				'<span style="color:#00d1b2">' . esc_html__( 'Upgrade', 'enkypt-security' ) . '</span>',
-				$capability,
-				'enkypt-security-upgrade',
-				array( $this->dashboard, 'render' )
-			);
-		}
-
-		// Hide the default duplicate Dashboard submenu entry while keeping the top-level menu.
-		remove_submenu_page( 'enkypt-security', 'enkypt-security' );
 	}
 
 	/**
@@ -168,6 +164,8 @@ class Enkypt_Admin {
 	 * @return void
 	 */
 	public function enqueue_assets( string $hook_suffix ): void {
+		$this->enqueue_notice_styles();
+
 		if ( ! $this->is_plugin_page( $hook_suffix ) ) {
 			return;
 		}
@@ -206,6 +204,162 @@ class Enkypt_Admin {
 	}
 
 	/**
+	 * Enqueue Freemius notice overrides globally in wp-admin.
+	 *
+	 * @return void
+	 */
+	private function enqueue_notice_styles(): void {
+		$handle = 'enkypt-security-admin-notice-overrides';
+
+		if ( wp_style_is( $handle, 'enqueued' ) ) {
+			return;
+		}
+
+		wp_register_style( $handle, false, array(), ENKYPT_VERSION );
+		wp_enqueue_style( $handle );
+		wp_add_inline_style( $handle, $this->get_admin_notice_styles() );
+	}
+
+	/**
+	 * Styles for Freemius notices and pages in white-theme admin context.
+	 *
+	 * @return string
+	 */
+	private function get_admin_notice_styles(): string {
+		return "
+		.fs-notice.updated.success.fs-slug-enkypt-security,
+		.fs-notice.fs-slug-enkypt-security {
+			border: 1px solid rgba(148, 163, 184, 0.35) !important;
+			border-left: 4px solid #22c55e !important;
+			border-radius: 12px !important;
+			background: #ffffff !important;
+			color: #0f172a !important;
+			padding: 12px 14px !important;
+		}
+		.fs-notice.updated.success.fs-slug-enkypt-security .fs-plugin-title,
+		.fs-notice.fs-slug-enkypt-security .fs-plugin-title,
+		.fs-notice.updated.success.fs-slug-enkypt-security .fs-notice-body strong,
+		.fs-notice.fs-slug-enkypt-security .fs-notice-body strong {
+			color: #0f172a !important;
+		}
+		.fs-notice.updated.success.fs-slug-enkypt-security .fs-plugin-title,
+		.fs-notice.fs-slug-enkypt-security .fs-plugin-title {
+			background: transparent !important;
+			border: 0 !important;
+			border-radius: 0 !important;
+			padding: 0 !important;
+			margin: 0 0 6px 0 !important;
+			font-size: 13px !important;
+			font-weight: 600 !important;
+			letter-spacing: -0.01em;
+		}
+		.fs-notice.updated.success.fs-slug-enkypt-security .fs-notice-body,
+		.fs-notice.fs-slug-enkypt-security .fs-notice-body {
+			color: #334155 !important;
+			font-size: 13px;
+			line-height: 1.6;
+		}
+		.fs-notice.updated.success.fs-slug-enkypt-security a,
+		.fs-notice.fs-slug-enkypt-security a {
+			color: #1d4ed8 !important;
+		}
+		.fs-notice.updated.success.fs-slug-enkypt-security .fs-close,
+		.fs-notice.fs-slug-enkypt-security .fs-close {
+			color: #64748b !important;
+		}
+		.fs-notice.updated.success.fs-slug-enkypt-security .fs-close:hover,
+		.fs-notice.fs-slug-enkypt-security .fs-close:hover {
+			color: #0f172a !important;
+		}
+
+		/* Freemius account / pricing / contact screens */
+		body[class*='enkypt-security-account'] .fs-section,
+		body[class*='enkypt-security-pricing'] .fs-section,
+		body[class*='enkypt-security-contact'] .fs-section {
+			background: #ffffff !important;
+		}
+		body[class*='enkypt-security-account'] .fs-section,
+		body[class*='enkypt-security-pricing'] .fs-section,
+		body[class*='enkypt-security-contact'] .fs-section,
+		body[class*='enkypt-security-account'] .fs-section *,
+		body[class*='enkypt-security-pricing'] .fs-section *,
+		body[class*='enkypt-security-contact'] .fs-section * {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		}
+		body[class*='enkypt-security-account'] .fs-section h1,
+		body[class*='enkypt-security-account'] .fs-section h2,
+		body[class*='enkypt-security-account'] .fs-section h3,
+		body[class*='enkypt-security-pricing'] .fs-section h1,
+		body[class*='enkypt-security-pricing'] .fs-section h2,
+		body[class*='enkypt-security-pricing'] .fs-section h3,
+		body[class*='enkypt-security-contact'] .fs-section h1,
+		body[class*='enkypt-security-contact'] .fs-section h2,
+		body[class*='enkypt-security-contact'] .fs-section h3 {
+			color: #0f172a !important;
+			font-weight: 600 !important;
+			letter-spacing: -0.01em;
+		}
+		body[class*='enkypt-security-account'] .fs-section p,
+		body[class*='enkypt-security-account'] .fs-section label,
+		body[class*='enkypt-security-account'] .fs-section td,
+		body[class*='enkypt-security-account'] .fs-section th,
+		body[class*='enkypt-security-pricing'] .fs-section p,
+		body[class*='enkypt-security-pricing'] .fs-section label,
+		body[class*='enkypt-security-pricing'] .fs-section td,
+		body[class*='enkypt-security-pricing'] .fs-section th,
+		body[class*='enkypt-security-contact'] .fs-section p,
+		body[class*='enkypt-security-contact'] .fs-section label,
+		body[class*='enkypt-security-contact'] .fs-section td,
+		body[class*='enkypt-security-contact'] .fs-section th {
+			color: #334155 !important;
+			font-size: 13px;
+			line-height: 1.6;
+		}
+		body[class*='enkypt-security-account'] .fs-section .button,
+		body[class*='enkypt-security-account'] .fs-section .button-primary,
+		body[class*='enkypt-security-account'] .fs-section .button-secondary,
+		body[class*='enkypt-security-account'] .fs-section .nav-tab,
+		body[class*='enkypt-security-account'] .fs-section .fs-key-value-table,
+		body[class*='enkypt-security-account'] .fs-section table.wp-list-table,
+		body[class*='enkypt-security-account'] .fs-section .fs-scrollable-table,
+		body[class*='enkypt-security-account'] .fs-section input[type='text'],
+		body[class*='enkypt-security-account'] .fs-section input[type='email'],
+		body[class*='enkypt-security-account'] .fs-section input[type='search'],
+		body[class*='enkypt-security-account'] .fs-section input[type='password'],
+		body[class*='enkypt-security-account'] .fs-section textarea,
+		body[class*='enkypt-security-account'] .fs-section select,
+		body[class*='enkypt-security-pricing'] .fs-section .button,
+		body[class*='enkypt-security-pricing'] .fs-section .button-primary,
+		body[class*='enkypt-security-pricing'] .fs-section .button-secondary,
+		body[class*='enkypt-security-pricing'] .fs-section .nav-tab,
+		body[class*='enkypt-security-pricing'] .fs-section .fs-key-value-table,
+		body[class*='enkypt-security-pricing'] .fs-section table.wp-list-table,
+		body[class*='enkypt-security-pricing'] .fs-section .fs-scrollable-table,
+		body[class*='enkypt-security-pricing'] .fs-section input[type='text'],
+		body[class*='enkypt-security-pricing'] .fs-section input[type='email'],
+		body[class*='enkypt-security-pricing'] .fs-section input[type='search'],
+		body[class*='enkypt-security-pricing'] .fs-section input[type='password'],
+		body[class*='enkypt-security-pricing'] .fs-section textarea,
+		body[class*='enkypt-security-pricing'] .fs-section select,
+		body[class*='enkypt-security-contact'] .fs-section .button,
+		body[class*='enkypt-security-contact'] .fs-section .button-primary,
+		body[class*='enkypt-security-contact'] .fs-section .button-secondary,
+		body[class*='enkypt-security-contact'] .fs-section .nav-tab,
+		body[class*='enkypt-security-contact'] .fs-section .fs-key-value-table,
+		body[class*='enkypt-security-contact'] .fs-section table.wp-list-table,
+		body[class*='enkypt-security-contact'] .fs-section .fs-scrollable-table,
+		body[class*='enkypt-security-contact'] .fs-section input[type='text'],
+		body[class*='enkypt-security-contact'] .fs-section input[type='email'],
+		body[class*='enkypt-security-contact'] .fs-section input[type='search'],
+		body[class*='enkypt-security-contact'] .fs-section input[type='password'],
+		body[class*='enkypt-security-contact'] .fs-section textarea,
+		body[class*='enkypt-security-contact'] .fs-section select {
+			border-radius: 10px !important;
+		}
+		";
+	}
+
+	/**
 	 * Check if the current page belongs to this plugin.
 	 *
 	 * @param string $hook_suffix The current admin page hook suffix.
@@ -218,23 +372,12 @@ class Enkypt_Admin {
 			'admin_page_enkypt-security-reports',
 			'admin_page_enkypt-security-settings',
 			'enkypt-security_page_enkypt-security-multisite',
-			'enkypt-security_page_enkypt-security-upgrade',
 		);
 
 		if ( in_array( $hook_suffix, $plugin_pages, true ) ) {
 			return true;
 		}
-
-		if ( 0 === strpos( $hook_suffix, 'toplevel_page_enkypt-security' )
-			|| false !== strpos( $hook_suffix, 'enkypt-security_page_enkypt-security-' )
-			|| false !== strpos( $hook_suffix, 'admin_page_enkypt-security-' )
-		) {
-			return true;
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page slug check for asset enqueue.
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		return 0 === strpos( $page, 'enkypt-security' );
+		return false;
 	}
 
 	/**
@@ -247,6 +390,7 @@ class Enkypt_Admin {
 		$license_tier = ( new Enkypt_License_Manager() )->get_tier();
 		$admin_url    = is_network_admin() ? network_admin_url() : admin_url();
 		$branding     = $this->get_branding_data();
+		$freemius     = $this->get_freemius_data();
 
 		return array(
 			'restRoot'    => rest_url(),
@@ -256,6 +400,10 @@ class Enkypt_Admin {
 			'version'     => ENKYPT_VERSION,
 			'adminUrl'    => $admin_url,
 			'licenseTier' => $license_tier,
+			'upgradeUrl'  => $freemius['upgradeUrl'],
+			'isTrial'     => $freemius['isTrial'],
+			'accountUrl'  => $freemius['accountUrl'],
+			'freemius'    => $freemius,
 			'isMultisite' => is_multisite(),
 			'isNetwork'   => is_network_admin(),
 			'branding'    => array(
@@ -282,6 +430,59 @@ class Enkypt_Admin {
 				'saved'         => __( 'Settings saved', 'enkypt-security' ),
 			),
 		);
+	}
+
+	/**
+	 * Resolve Freemius URLs and state for the admin UI.
+	 *
+	 * @return array<string, bool|string>
+	 */
+	private function get_freemius_data(): array {
+		$data = array(
+			'available'             => false,
+			'isRegistered'          => false,
+			'isAnonymous'           => false,
+			'isConnected'           => false,
+			'isActivationMode'      => false,
+			'isNetworkRegistered'   => false,
+			'isTrial'               => false,
+			'connectUrl'            => '',
+			'upgradeUrl'            => 'https://enkypt.com',
+			'accountUrl'            => '',
+			'licenseActivationUrl'  => '',
+		);
+
+		if ( ! function_exists( '\enkypt_security_fs' ) ) {
+			return $data;
+		}
+
+		try {
+			$fs                     = \enkypt_security_fs();
+			$is_registered          = (bool) $fs->is_registered();
+			$is_anonymous           = (bool) $fs->is_anonymous();
+			$is_connected           = $is_registered && ! $is_anonymous;
+			$is_network_registered  = is_multisite() && (bool) $fs->is_network_registered();
+			$account_url            = $is_registered ? (string) $fs->get_account_url() : '';
+			$license_activation_url = $is_registered ? (string) $fs->get_account_url( false, array( 'activate_license' => 'true' ) ) : '';
+
+			$data = array(
+				'available'             => true,
+				'isRegistered'          => $is_registered,
+				'isAnonymous'           => $is_anonymous,
+				'isConnected'           => $is_connected,
+				'isActivationMode'      => (bool) $fs->is_activation_mode( false ),
+				'isNetworkRegistered'   => $is_network_registered,
+				'isTrial'               => (bool) $fs->is_trial(),
+				'connectUrl'            => (string) $fs->get_activation_url(),
+				'upgradeUrl'            => (string) $fs->get_upgrade_url(),
+				'accountUrl'            => $account_url,
+				'licenseActivationUrl'  => $license_activation_url,
+			);
+		} catch ( \Throwable $exception ) {
+			unset( $exception );
+		}
+
+		return $data;
 	}
 
 	/**

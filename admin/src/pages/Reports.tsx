@@ -36,6 +36,19 @@ const ScoreColor = (score: number) =>
 export const Reports: React.FC = () => {
 	const { licenseTier } = useUserStore();
 	const isFreeTier = licenseTier === 'starter';
+	const freemius = window.enkyptData?.freemius;
+	const isFreemiusConnected = Boolean(freemius?.isConnected);
+	const upgradeUrl = isFreemiusConnected
+		? (freemius?.upgradeUrl ??
+			window.enkyptData?.upgradeUrl ??
+			'https://enkypt.com')
+		: (freemius?.connectUrl ??
+			freemius?.upgradeUrl ??
+			window.enkyptData?.upgradeUrl ??
+			'https://enkypt.com');
+	const upgradeLabel = isFreemiusConnected
+		? 'Upgrade to Growth'
+		: 'Connect & Upgrade';
 
 	const [report, setReport] = useState<SecurityReport | null>(null);
 	const [history, setHistory] = useState<ReportSummary[]>([]);
@@ -149,14 +162,10 @@ export const Reports: React.FC = () => {
 								<Lock className="h-4 w-4 text-yellow-400" />
 								<Badge variant="warning">Growth Tier Required</Badge>
 							</div>
-								<a
-									href="https://enkypt.com"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
+							<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
 								<Button variant="primary" size="sm">
 									<Rocket className="h-4 w-4" />
-									Upgrade to Growth
+									{upgradeLabel}
 								</Button>
 							</a>
 						</div>

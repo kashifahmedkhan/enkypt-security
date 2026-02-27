@@ -359,6 +359,22 @@ export interface EnkyptData {
 	version: string;
 	adminUrl: string;
 	licenseTier: string;
+	upgradeUrl: string;
+	isTrial: boolean;
+	accountUrl: string;
+	freemius: {
+		available: boolean;
+		isRegistered: boolean;
+		isAnonymous: boolean;
+		isConnected: boolean;
+		isActivationMode: boolean;
+		isNetworkRegistered: boolean;
+		isTrial: boolean;
+		connectUrl: string;
+		upgradeUrl: string;
+		accountUrl: string;
+		licenseActivationUrl: string;
+	};
 	isMultisite: boolean;
 	isNetwork: boolean;
 	branding: {

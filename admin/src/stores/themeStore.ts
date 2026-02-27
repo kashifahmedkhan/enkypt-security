@@ -73,6 +73,16 @@ const applyThemeContrast = (theme: Theme): void => {
 	);
 };
 
+const getBrowserTheme = (): Theme => {
+	if (typeof window === 'undefined' || !window.matchMedia) {
+		return 'light';
+	}
+
+	return window.matchMedia('(prefers-color-scheme: dark)').matches
+		? 'dark'
+		: 'light';
+};
+
 const getStoredTheme = (): Theme | null => {
 	if (typeof window === 'undefined') {
 		return null;
@@ -96,11 +106,11 @@ const persistTheme = (theme: Theme): void => {
 	try {
 		window.localStorage.setItem(THEME_STORAGE_KEY, theme);
 	} catch {
-		// Ignore localStorage failures (private mode / blocked storage).
+		// Ignore storage failures.
 	}
 };
 
-const initialTheme: Theme = getStoredTheme() ?? 'dark';
+const initialTheme: Theme = getStoredTheme() ?? getBrowserTheme();
 
 if (typeof document !== 'undefined') {
 	applyThemeContrast(initialTheme);
@@ -109,7 +119,7 @@ if (typeof document !== 'undefined') {
 interface ThemeState {
 	theme: Theme;
 	toggleTheme: () => void;
-	setTheme: (theme: Theme) => void;
+	setTheme: (theme: Theme, persistPreference?: boolean) => void;
 }
 
 export const useThemeStore = create<ThemeState>((set) => ({
@@ -123,9 +133,36 @@ export const useThemeStore = create<ThemeState>((set) => ({
 			return { theme: newTheme };
 		}),
 
-	setTheme: (theme) => {
+	setTheme: (theme, persistPreference = true) => {
 		applyThemeContrast(theme);
-		persistTheme(theme);
+
+		if (persistPreference) {
+			persistTheme(theme);
+		}
+
 		set({ theme });
 	},
 }));
+
+if (typeof window !== 'undefined' && window.matchMedia) {
+	const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+	const syncBrowserTheme = (matches: boolean): void => {
+		if (getStoredTheme()) {
+			return;
+		}
+
+		const nextTheme: Theme = matches ? 'dark' : 'light';
+		useThemeStore.getState().setTheme(nextTheme, false);
+	};
+
+	const handleMediaChange = (event: MediaQueryListEvent): void => {
+		syncBrowserTheme(event.matches);
+	};
+
+	if (typeof mediaQuery.addEventListener === 'function') {
+		mediaQuery.addEventListener('change', handleMediaChange);
+	} else if (typeof mediaQuery.addListener === 'function') {
+		mediaQuery.addListener(handleMediaChange);
+	}
+}

@@ -158,6 +158,17 @@ class Settings_Endpoint {
 		$scope            = $this->resolve_scope( $request );
 		$current_settings = $this->settings->get_all( $scope );
 		$sanitized        = $this->sanitize_settings( $params );
+		$validation_error = $this->validate_settings( $params, $sanitized, $current_settings );
+		if ( is_wp_error( $validation_error ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => $validation_error->get_error_message(),
+				),
+				400
+			);
+		}
+
 		$sanitized        = $this->apply_one_click_hardening_profile( $sanitized, $current_settings );
 		$this->settings->update_many( $sanitized, $scope );
 		$updated_settings = $this->settings->get_all( $scope );
@@ -312,7 +323,7 @@ class Settings_Endpoint {
 					? array_map( 'sanitize_text_field', $value )
 					: array();
 			} elseif ( 'reports_email' === $key ) {
-				$sanitized[ $key ] = sanitize_email( (string) $value );
+				$sanitized[ $key ] = sanitize_email( trim( (string) $value ) );
 			} elseif ( 'hardening_profile' === $key ) {
 				$profile           = sanitize_key( (string) $value );
 				$sanitized[ $key ] = in_array( $profile, array( 'baseline' ), true ) ? $profile : 'baseline';
@@ -338,6 +349,44 @@ class Settings_Endpoint {
 		}
 
 		return $sanitized;
+	}
+
+	/**
+	 * Validate security-sensitive notification settings.
+	 *
+	 * @param array<string, mixed> $raw_params Raw request params.
+	 * @param array<string, mixed> $sanitized  Sanitized params.
+	 * @param array<string, mixed> $current    Current persisted settings.
+	 * @return \WP_Error|null Validation error, or null when valid.
+	 */
+	private function validate_settings( array $raw_params, array $sanitized, array $current ): ?\WP_Error {
+		$raw_email = array_key_exists( 'reports_email', $raw_params )
+			? trim( (string) $raw_params['reports_email'] )
+			: trim( (string) ( $current['reports_email'] ?? '' ) );
+
+		$reports_enabled = array_key_exists( 'reports_enabled', $sanitized )
+			? (bool) $sanitized['reports_enabled']
+			: ! empty( $current['reports_enabled'] );
+
+		if ( $reports_enabled && '' === $raw_email ) {
+			return new \WP_Error(
+				'enkypt_reports_email_required',
+				__( 'A valid notification email is required when email alerts are enabled.', 'enkypt-security' )
+			);
+		}
+
+		if ( '' === $raw_email ) {
+			return null;
+		}
+
+		if ( strlen( $raw_email ) > 254 || preg_match( '/[\r\n]/', $raw_email ) || ! is_email( $raw_email ) ) {
+			return new \WP_Error(
+				'enkypt_reports_email_invalid',
+				__( 'Please enter a valid notification email address.', 'enkypt-security' )
+			);
+		}
+
+		return null;
 	}
 
 	/**
