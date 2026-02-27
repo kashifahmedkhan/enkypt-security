@@ -25,6 +25,10 @@ import {
 	downloadLatestReportPdf,
 } from '@/api/client';
 import type { SecurityReport, ReportSummary } from '@/api/types';
+import {
+	openFreemiusUpgrade,
+	resolveFreemiusUpgradeUrl,
+} from '@/utils/freemius';
 
 const ScoreColor = (score: number) =>
 	score >= 80
@@ -38,17 +42,13 @@ export const Reports: React.FC = () => {
 	const isFreeTier = licenseTier === 'starter';
 	const freemius = window.enkyptData?.freemius;
 	const isFreemiusConnected = Boolean(freemius?.isConnected);
-	const upgradeUrl = isFreemiusConnected
-		? (freemius?.upgradeUrl ??
-			window.enkyptData?.upgradeUrl ??
-			'https://enkypt.com')
-		: (freemius?.connectUrl ??
-			freemius?.upgradeUrl ??
-			window.enkyptData?.upgradeUrl ??
-			'https://enkypt.com');
+	const upgradeUrl = resolveFreemiusUpgradeUrl(isFreemiusConnected);
 	const upgradeLabel = isFreemiusConnected
 		? 'Upgrade to Growth'
 		: 'Connect & Upgrade';
+	const handleUpgradeClick = () => {
+		openFreemiusUpgrade(upgradeUrl);
+	};
 
 	const [report, setReport] = useState<SecurityReport | null>(null);
 	const [history, setHistory] = useState<ReportSummary[]>([]);
@@ -162,12 +162,10 @@ export const Reports: React.FC = () => {
 								<Lock className="h-4 w-4 text-yellow-400" />
 								<Badge variant="warning">Growth Tier Required</Badge>
 							</div>
-							<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
-								<Button variant="primary" size="sm">
-									<Rocket className="h-4 w-4" />
-									{upgradeLabel}
-								</Button>
-							</a>
+							<Button variant="primary" size="sm" onClick={handleUpgradeClick}>
+								<Rocket className="h-4 w-4" />
+								{upgradeLabel}
+							</Button>
 						</div>
 					</div>
 				</Card>

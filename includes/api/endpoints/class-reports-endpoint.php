@@ -222,8 +222,8 @@ class Reports_Endpoint {
 			__( '[%s] Enkypt Security Test Email', 'enkypt-security' ),
 			$site_name
 		);
-		$message   = __( 'This is a test email from Enkypt Security. If you received it, your WordPress email setup is working.', 'enkypt-security' );
-		$sent      = wp_mail( $to, $subject, $message );
+		$message = __( 'This is a test email from Enkypt Security. If you received it, your WordPress email setup is working.', 'enkypt-security' );
+		$sent    = wp_mail( $to, $subject, $message );
 
 		if ( ! $sent ) {
 			return new \WP_REST_Response(

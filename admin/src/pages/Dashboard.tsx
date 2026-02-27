@@ -6,17 +6,14 @@ import {
 	AlertTriangle,
 	Clock,
 	TrendingUp,
-	Key,
 } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { SecurityScoreCard } from '@/components/SecurityScoreCard';
 import { HealthCheckList } from '@/components/HealthCheckList';
 import { ActivityLogTable } from '@/components/ActivityLogTable';
 import { useSecurityStore } from '@/stores/securityStore';
-import { useUserStore } from '@/stores/userStore';
 import {
 	getHealthScore,
 	getThreats,
@@ -53,7 +50,6 @@ const StatCard: React.FC<StatCardProps> = ({
 );
 
 export const Dashboard: React.FC = () => {
-	const { licenseTier } = useUserStore();
 	const {
 		healthScore,
 		grade,
@@ -70,18 +66,6 @@ export const Dashboard: React.FC = () => {
 	const [activeThreatsCount, setActiveThreatsCount] = useState(0);
 	const [blockedAttacksCount, setBlockedAttacksCount] = useState(0);
 	const adminUrl = window.enkyptData?.adminUrl ?? '';
-	const freemius = window.enkyptData?.freemius;
-	const isFreemiusAvailable = Boolean(freemius?.available);
-	const isConnected = Boolean(freemius?.isConnected);
-	const isTrial = Boolean(freemius?.isTrial ?? window.enkyptData?.isTrial);
-	const connectUrl = freemius?.connectUrl ?? '';
-	const accountUrl =
-		freemius?.accountUrl ?? window.enkyptData?.accountUrl ?? '';
-	const licenseActivationUrl = freemius?.licenseActivationUrl ?? accountUrl;
-	const primaryUrl = isConnected ? licenseActivationUrl : connectUrl;
-	const primaryLabel = isConnected
-		? 'Activate / Manage License'
-		: 'Connect Account';
 
 	const fetchHealthScore = useCallback(async () => {
 		setLoadingHealthScore(true);
@@ -224,34 +208,7 @@ export const Dashboard: React.FC = () => {
 						</div>
 					</Card>
 
-					<Card title="License" description="Your current Enkypt Security plan">
-						<div className="space-y-4">
-							<div className="flex items-center gap-2">
-								<Badge variant="neutral" size="md">
-									{licenseTier.charAt(0).toUpperCase() + licenseTier.slice(1)}
-								</Badge>
-								{isTrial && (
-									<Badge variant="info" size="md">
-										Trial
-									</Badge>
-								)}
-							</div>
-
-							{isFreemiusAvailable && primaryUrl ? (
-								<a href={primaryUrl}>
-									<Button variant="primary" className="w-full justify-start">
-										<Key className="h-4 w-4" />
-										{primaryLabel}
-									</Button>
-								</a>
-							) : (
-								<p className="text-sm text-slate-400">
-									License management is not available right now.
-								</p>
-							)}
-						</div>
-					</Card>
-					</div>
+				</div>
 			</div>
 
 			{/* Health Checks List */}

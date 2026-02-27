@@ -169,7 +169,7 @@ class Settings_Endpoint {
 			);
 		}
 
-		$sanitized        = $this->apply_one_click_hardening_profile( $sanitized, $current_settings );
+		$sanitized = $this->apply_one_click_hardening_profile( $sanitized, $current_settings );
 		$this->settings->update_many( $sanitized, $scope );
 		$updated_settings = $this->settings->get_all( $scope );
 		$this->log_hardening_toggle( $current_settings, $updated_settings, $scope );

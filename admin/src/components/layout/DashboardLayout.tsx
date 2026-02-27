@@ -84,13 +84,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 		? [...navItems, multisiteItem]
 		: navItems;
 
-	const freemiusNavItems: NavItem[] = [
-		{
+	const freemiusNavItems: NavItem[] = [];
+	if (licenseTier !== 'starter') {
+		freemiusNavItems.push({
 			id: 'account',
 			label: 'Account',
 			icon: <Key className="h-5 w-5" />,
 			href: `${adminUrl}admin.php?page=enkypt-security-account`,
-		},
+		});
+	}
+	freemiusNavItems.push(
 		{
 			id: 'pricing',
 			label: 'Pricing',
@@ -103,7 +106,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 			icon: <MessageSquare className="h-5 w-5" />,
 			href: `${adminUrl}admin.php?page=enkypt-security-contact`,
 		},
-	];
+	);
 
 	const allNavItems = [...navWithMultisite, ...freemiusNavItems];
 
