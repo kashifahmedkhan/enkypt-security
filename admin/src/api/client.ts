@@ -490,6 +490,16 @@ export async function emailReport(
 	});
 }
 
+export async function sendTestEmail(
+	to: string,
+): Promise<ApiResponse<{ sent: boolean }>> {
+	return apiFetch<ApiResponse<{ sent: boolean }>>({
+		path: `${BASE_PATH}/reports/test-email`,
+		method: 'POST',
+		data: { to },
+	});
+}
+
 export async function downloadLatestReportPdf(): Promise<Blob> {
 	const res = await apiFetch<
 		ApiResponse<{ filename: string; pdf_base64: string }>

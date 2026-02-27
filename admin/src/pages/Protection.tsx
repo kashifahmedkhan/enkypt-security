@@ -61,6 +61,8 @@ interface FeaturePlaceholderProps {
 	title: string;
 	description: string;
 	isLocked: boolean;
+	upgradeUrl: string;
+	upgradeLabel: string;
 }
 
 const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
@@ -68,9 +70,9 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 	title,
 	description,
 	isLocked,
+	upgradeUrl,
+	upgradeLabel,
 }) => {
-	const upgradeUrl = 'https://enkypt.com';
-
 	return (
 		<Card>
 			<div className="flex flex-col items-center justify-center py-12 text-center">
@@ -86,7 +88,7 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 						<a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
 							<Button variant="primary" size="sm">
 								<Rocket className="h-4 w-4" />
-								Upgrade to Growth
+								{upgradeLabel}
 							</Button>
 						</a>
 					</div>
@@ -99,10 +101,7 @@ const FeaturePlaceholder: React.FC<FeaturePlaceholderProps> = ({
 };
 
 export const Protection: React.FC = () => {
-	const allowedTabs = useMemo(
-		() => protectionTabs.map((tab) => tab.id),
-		[],
-	);
+	const allowedTabs = useMemo(() => protectionTabs.map((tab) => tab.id), []);
 
 	const getInitialTab = () => {
 		const params = new URLSearchParams(window.location.search);
@@ -123,6 +122,19 @@ export const Protection: React.FC = () => {
 	const [activeTab, setActiveTab] = useState(getInitialTab);
 	const { licenseTier } = useUserStore();
 	const isFreeTier = licenseTier === 'starter';
+	const freemius = window.enkyptData?.freemius;
+	const isFreemiusConnected = Boolean(freemius?.isConnected);
+	const upgradeUrl = isFreemiusConnected
+		? (freemius?.upgradeUrl ??
+			window.enkyptData?.upgradeUrl ??
+			'https://enkypt.com')
+		: (freemius?.connectUrl ??
+			freemius?.upgradeUrl ??
+			window.enkyptData?.upgradeUrl ??
+			'https://enkypt.com');
+	const upgradeLabel = isFreemiusConnected
+		? 'Upgrade to Growth'
+		: 'Connect & Upgrade';
 
 	useEffect(() => {
 		const url = new URL(window.location.href);
@@ -163,6 +175,8 @@ export const Protection: React.FC = () => {
 						title="Malware Scanner"
 						description="Scan your WordPress files for malicious code, backdoors, and known malware signatures."
 						isLocked={true}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
 					/>
 				) : (
 					<MalwareScanner />
@@ -175,6 +189,8 @@ export const Protection: React.FC = () => {
 						title="Web Application Firewall"
 						description="Block malicious requests before they reach your site with intelligent rule-based filtering."
 						isLocked={true}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
 					/>
 				) : (
 					<Firewall />
@@ -187,6 +203,8 @@ export const Protection: React.FC = () => {
 						title="Vulnerability Scanner"
 						description="Detect known vulnerabilities in your WordPress core, plugins, and themes."
 						isLocked={true}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
 					/>
 				) : (
 					<VulnerabilityScanner />
@@ -199,6 +217,8 @@ export const Protection: React.FC = () => {
 						title="Country Blocking"
 						description="Block or restrict traffic based on visitor geographic location using GeoIP detection."
 						isLocked={true}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
 					/>
 				) : (
 					<CountryBlocking />
@@ -211,6 +231,8 @@ export const Protection: React.FC = () => {
 						title="Two-Factor Authentication"
 						description="Add an extra layer of login security by requiring a second verification step."
 						isLocked={true}
+						upgradeUrl={upgradeUrl}
+						upgradeLabel={upgradeLabel}
 					/>
 				) : (
 					<TwoFactorAuth />

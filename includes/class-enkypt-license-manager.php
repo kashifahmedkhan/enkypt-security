@@ -2,8 +2,8 @@
 /**
  * License Manager
  *
- * Handles tier-based feature gating. License activation/deactivation
- * will be handled by Keygen in a future release.
+ * Handles tier-based feature gating. Queries Freemius SDK when available,
+ * falls back to the enkypt_license_tier WP option for CLI/cron/tests.
  *
  * @package Enkypt Security
  */
@@ -83,7 +83,7 @@ class Enkypt_License_Manager {
 	private const MULTISITE_LIMITS = array(
 		'starter' => 0,
 		'growth'  => 0,
-		'scale'   => 0,
+		'scale'   => 5,
 	);
 
 	// =========================================================================
@@ -115,17 +115,43 @@ class Enkypt_License_Manager {
 	}
 
 	/**
+	 * Check whether premium code paths should run for the current site context.
+	 *
+	 * @return bool True for trial/paying installs, false for free plan installs.
+	 */
+	public function can_use_premium_code(): bool {
+		if ( function_exists( '\enkypt_security_fs' ) ) {
+			return (bool) \enkypt_security_fs()->can_use_premium_code();
+		}
+
+		return 'starter' !== $this->get_tier();
+	}
+
+	/**
 	 * Get the current resolved license tier.
 	 *
 	 * @return string 'starter' | 'growth' | 'scale'
 	 */
 	public function get_tier(): string {
-		$tier = (string) get_option( 'enkypt_license_tier', 'starter' );
-		if ( ! in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ) {
+		if ( function_exists( '\enkypt_security_fs' ) ) {
+			$fs = \enkypt_security_fs();
+			if ( $fs->is_trial() ) {
+				return 'growth';
+			}
+			if ( $fs->is_free_plan() ) {
+				return 'starter';
+			}
+			if ( $fs->is_plan( 'scale' ) ) {
+				return 'scale';
+			}
+			if ( $fs->is_plan( 'growth' ) || $fs->is_paying() ) {
+				return 'growth';
+			}
 			return 'starter';
 		}
-
-		return $tier;
+		// Fallback for CLI, cron, tests.
+		$tier = (string) get_option( 'enkypt_license_tier', 'starter' );
+		return in_array( $tier, array( 'starter', 'growth', 'scale' ), true ) ? $tier : 'starter';
 	}
 
 	/**
@@ -153,6 +179,30 @@ class Enkypt_License_Manager {
 				'enkypt_multisite_not_available',
 				__( 'Multi-site management requires a Scale plan.', 'enkypt-security' )
 			);
+		}
+
+		$site_limit = $this->get_multisite_limit();
+		if ( $site_limit > 0 ) {
+			$network_site_count = count(
+				get_sites(
+					array(
+						'fields' => 'ids',
+						'number' => 0,
+					)
+				)
+			);
+
+			if ( $network_site_count > $site_limit ) {
+				return new \WP_Error(
+					'enkypt_multisite_limit_exceeded',
+					sprintf(
+						/* translators: 1: subsite limit, 2: current subsite count */
+						__( 'Your plan supports up to %1$d multisite sites. Current network has %2$d sites.', 'enkypt-security' ),
+						$site_limit,
+						$network_site_count
+					)
+				);
+			}
 		}
 
 		return true;

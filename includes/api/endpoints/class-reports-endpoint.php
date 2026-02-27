@@ -26,6 +26,7 @@ use Enkypt\Modules\Enkypt_Reports;
  *   GET  /reports/history   — list of past report summaries
  *   POST /reports/generate  — generate a new report now
  *   POST /reports/email     — send the latest report via email
+ *   POST /reports/test-email — send a plain test email to validate delivery
  *
  * @since 1.0.0
  */
@@ -95,6 +96,23 @@ class Reports_Endpoint {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'download' ),
 				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// POST /reports/test-email.
+		register_rest_route(
+			Enkypt_API::NAMESPACE,
+			'/reports/test-email',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'send_test_email' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'to' => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_email',
+					),
+				),
 			)
 		);
 	}
@@ -179,6 +197,56 @@ class Reports_Endpoint {
 	}
 
 	/**
+	 * Send a plain test email to validate WordPress mail delivery.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response Send result.
+	 */
+	public function send_test_email( \WP_REST_Request $request ): \WP_REST_Response {
+		$to = trim( (string) $request->get_param( 'to' ) );
+		$to = sanitize_email( $to );
+
+		if ( '' === $to || strlen( $to ) > 254 || preg_match( '/[\r\n]/', $to ) || ! is_email( $to ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Please provide a valid email address for the test message.', 'enkypt-security' ),
+				),
+				400
+			);
+		}
+
+		$site_name = (string) get_bloginfo( 'name' );
+		$subject   = sprintf(
+			/* translators: %s: site name */
+			__( '[%s] Enkypt Security Test Email', 'enkypt-security' ),
+			$site_name
+		);
+		$message   = __( 'This is a test email from Enkypt Security. If you received it, your WordPress email setup is working.', 'enkypt-security' );
+		$sent      = wp_mail( $to, $subject, $message );
+
+		if ( ! $sent ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'data'    => array( 'sent' => false ),
+					'message' => __( 'Test email could not be sent. Please verify your WordPress email configuration.', 'enkypt-security' ),
+				),
+				500
+			);
+		}
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => array( 'sent' => true ),
+				'message' => __( 'Test email sent successfully.', 'enkypt-security' ),
+			),
+			200
+		);
+	}
+
+	/**
 	 * Download the latest report as a PDF document.
 	 *
 	 * @return \WP_REST_Response JSON response with base64-encoded PDF data.
@@ -209,6 +277,6 @@ class Reports_Endpoint {
 	 * @return bool True if user has manage_options capability.
 	 */
 	public function check_permissions(): bool {
-		return current_user_can( 'manage_options' );
+		return current_user_can( 'manage_options' ) || current_user_can( 'manage_network_options' );
 	}
 }

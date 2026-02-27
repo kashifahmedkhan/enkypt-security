@@ -22,7 +22,19 @@ final class LicenseManagerTest extends Enkypt_Test_Case {
 		$this->assertWpError( $result, 'enkypt_multisite_not_available' );
 	}
 
-	public function test_check_multisite_limit_passes_for_scale_tier(): void {
+	public function test_check_multisite_limit_passes_for_scale_tier_within_limit(): void {
+		update_option( 'enkypt_license_tier', 'scale' );
+
+		$GLOBALS['enkypt_test_is_multisite'] = true;
+		$GLOBALS['enkypt_test_sites']        = array( 1, 2, 3, 4, 5 );
+
+		$manager = new Enkypt_License_Manager();
+		$result  = $manager->check_multisite_limit();
+
+		$this->assertTrue( $result );
+	}
+
+	public function test_check_multisite_limit_fails_for_scale_tier_when_exceeding_limit(): void {
 		update_option( 'enkypt_license_tier', 'scale' );
 
 		$GLOBALS['enkypt_test_is_multisite'] = true;
@@ -31,7 +43,7 @@ final class LicenseManagerTest extends Enkypt_Test_Case {
 		$manager = new Enkypt_License_Manager();
 		$result  = $manager->check_multisite_limit();
 
-		$this->assertTrue( $result );
+		$this->assertWpError( $result, 'enkypt_multisite_limit_exceeded' );
 	}
 
 	public function test_advanced_hardening_policy_feature_is_growth_and_scale_only(): void {

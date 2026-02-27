@@ -7,7 +7,6 @@ import { Settings } from '@/pages/Settings';
 import { MultiSite } from '@/pages/MultiSite';
 import { Upgrade } from '@/pages/Upgrade';
 import { useUserStore } from '@/stores/userStore';
-import { useThemeStore } from '@/stores/themeStore';
 import { ROUTES } from '@/utils/constants';
 
 const pageComponents: Record<string, React.FC> = {
@@ -22,7 +21,7 @@ const pageComponents: Record<string, React.FC> = {
 export const App: React.FC = () => {
 	const setUser = useUserStore((state) => state.setUser);
 	const setLicenseTier = useUserStore((state) => state.setLicenseTier);
-	const setTheme = useThemeStore((state) => state.setTheme);
+	const setIsTrial = useUserStore((state) => state.setIsTrial);
 
 	useEffect(() => {
 		const data = window.enkyptData;
@@ -35,10 +34,39 @@ export const App: React.FC = () => {
 
 			const tier = data.licenseTier as 'starter' | 'growth' | 'scale';
 			setLicenseTier(tier);
+			setIsTrial(Boolean(data.isTrial));
+		}
+	}, [setUser, setLicenseTier, setIsTrial]);
+
+	useEffect(() => {
+		const root = document.getElementById('enkypt-root');
+		const wrap = root?.parentElement;
+
+		if (!root || !wrap) {
+			return;
 		}
 
-		setTheme(useThemeStore.getState().theme);
-	}, [setUser, setLicenseTier, setTheme]);
+		const moveFreemiusNotices = () => {
+			const notices = document.querySelectorAll(
+				'.fs-notice.fs-slug-enkypt-security',
+			);
+
+			notices.forEach((notice) => {
+				if (notice.parentElement !== wrap) {
+					wrap.insertBefore(notice, root);
+				}
+			});
+		};
+
+		moveFreemiusNotices();
+
+		const observer = new MutationObserver(() => {
+			moveFreemiusNotices();
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+
+		return () => observer.disconnect();
+	}, []);
 
 	const currentPage = window.enkyptData?.currentPage ?? ROUTES.DASHBOARD;
 	const PageComponent = pageComponents[currentPage] ?? Dashboard;

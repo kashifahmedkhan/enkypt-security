@@ -7,7 +7,9 @@ import {
 	Shield,
 	FileText,
 	Settings,
-	ArrowUpCircle,
+	Key,
+	CreditCard,
+	MessageSquare,
 	Moon,
 	Sun,
 } from 'lucide-react';
@@ -20,8 +22,8 @@ interface NavItem {
 	id: string;
 	label: string;
 	icon: React.ReactNode;
-	page: string;
-	isUpgrade?: boolean;
+	page?: string;
+	href?: string;
 }
 
 const navItems: NavItem[] = [
@@ -50,14 +52,6 @@ const navItems: NavItem[] = [
 		page: ROUTES.SETTINGS,
 	},
 ];
-
-const upgradeItem: NavItem = {
-	id: 'upgrade',
-	label: 'Upgrade',
-	icon: <ArrowUpCircle className="h-5 w-5" />,
-	page: ROUTES.UPGRADE,
-	isUpgrade: true,
-};
 
 const multisiteItem: NavItem = {
 	id: 'multisite',
@@ -90,10 +84,28 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 		? [...navItems, multisiteItem]
 		: navItems;
 
-	const allNavItems =
-		licenseTier === 'scale'
-			? navWithMultisite
-			: [...navWithMultisite, upgradeItem];
+	const freemiusNavItems: NavItem[] = [
+		{
+			id: 'account',
+			label: 'Account',
+			icon: <Key className="h-5 w-5" />,
+			href: `${adminUrl}admin.php?page=enkypt-security-account`,
+		},
+		{
+			id: 'pricing',
+			label: 'Pricing',
+			icon: <CreditCard className="h-5 w-5" />,
+			href: `${adminUrl}admin.php?page=enkypt-security-pricing`,
+		},
+		{
+			id: 'contact',
+			label: 'Contact Us',
+			icon: <MessageSquare className="h-5 w-5" />,
+			href: `${adminUrl}admin.php?page=enkypt-security-contact`,
+		},
+	];
+
+	const allNavItems = [...navWithMultisite, ...freemiusNavItems];
 
 	return (
 		<div className="min-h-screen bg-bg-primary text-text-primary -ml-5 -mt-2">
@@ -151,8 +163,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 				<aside className="w-56 shrink-0 border-r border-slate-700/50 bg-slate-900/40 flex flex-col">
 					<nav className="flex flex-col gap-1 p-3 pt-4">
 						{allNavItems.map((item) => {
-							const isActive = currentPage === item.page;
-							const href = `${adminUrl}admin.php?page=${item.page}`;
+							const isActive = Boolean(item.page && currentPage === item.page);
+							const href = item.href ?? `${adminUrl}admin.php?page=${item.page}`;
 
 							return (
 								<motion.a
@@ -166,9 +178,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 										isActive
 											? 'bg-blue-600/10 text-blue-400 border-l-2 border-blue-500 -ml-px'
 											: 'text-slate-400 hover:text-text-primary hover:bg-slate-700/50',
-										item.isUpgrade &&
-											!isActive &&
-											'text-emerald-400 hover:text-emerald-300',
 									)}
 								>
 									{item.icon}

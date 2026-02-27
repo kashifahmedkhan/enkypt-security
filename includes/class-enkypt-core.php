@@ -78,8 +78,6 @@ class Enkypt_Core {
 	 * @return void
 	 */
 	private function load_modules(): void {
-		$settings = $this->get_settings();
-
 		// Login Protection — always active (free tier feature).
 		$login_protection = new \Enkypt\Modules\Enkypt_Login_Protection();
 		$login_protection->init();
@@ -87,6 +85,11 @@ class Enkypt_Core {
 		// Security Hardening — one-click baseline hardening controls.
 		$hardening = new \Enkypt\Modules\Enkypt_Hardening();
 		$hardening->init();
+
+		// Premium modules run only for trial/paying customers.
+		if ( ! ( new Enkypt_License_Manager() )->can_use_premium_code() ) {
+			return;
+		}
 
 		// Malware Scanner — Growth tier feature; module registers its cron hook.
 		new \Enkypt\Modules\Enkypt_Malware_Scanner();

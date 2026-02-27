@@ -1301,6 +1301,13 @@ if ( ! function_exists( 'is_email' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sanitize_email' ) ) {
+	function sanitize_email( string $email ): string {
+		$email = trim( $email );
+		return is_email( $email ) ? $email : '';
+	}
+}
+
 if ( ! function_exists( 'wp_mail' ) ) {
 	function wp_mail( string $to, string $subject, string $message ): bool {
 		$GLOBALS['enkypt_test_mail'][] = array(
