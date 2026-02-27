@@ -197,6 +197,7 @@ if ( function_exists( 'enkypt_security_fs' ) ) {
 					'menu'                => array(
 						'slug'       => 'enkypt-security',
 						'first-path' => 'admin.php?page=enkypt-security',
+						'network'    => true,
 						'support'    => false,
 						'account'    => true,
 						'contact'    => true,
