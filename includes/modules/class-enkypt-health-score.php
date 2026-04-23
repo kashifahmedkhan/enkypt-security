@@ -399,24 +399,11 @@ class Enkypt_Health_Score {
 
 	/**
 	 * Check 10: Malware scan status.
-	 * Worth 10 points. Free tier gets full credit (not penalized).
+	 * Worth 10 points.
 	 *
 	 * @return array Check result.
 	 */
 	private function check_malware_status(): array {
-		$license_tier = ( new Enkypt_License_Manager() )->get_tier();
-
-		if ( 'starter' === $license_tier ) {
-			return array(
-				'name'       => __( 'Malware Scan', 'enkypt-security' ),
-				'score'      => 10,
-				'max_score'  => 10,
-				'status'     => 'skipped',
-				'message'    => __( 'Upgrade to Growth tier for malware scanning', 'enkypt-security' ),
-				'action_url' => null,
-			);
-		}
-
 		global $wpdb;
 
 		$table        = $wpdb->prefix . ENKYPT_DB_PREFIX . 'scan_results';

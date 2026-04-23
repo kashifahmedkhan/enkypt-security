@@ -308,12 +308,6 @@ export interface MultisiteSiteOverview {
 
 export interface MultisiteOverview {
 	generated_at: string;
-	license: {
-		tier: 'starter' | 'growth' | 'scale';
-		site_limit: number;
-		within_limit: boolean;
-		message: string;
-	};
 	totals: {
 		sites: number;
 		average_health_score: number;
@@ -358,23 +352,6 @@ export interface EnkyptData {
 	pluginUrl: string;
 	version: string;
 	adminUrl: string;
-	licenseTier: string;
-	upgradeUrl: string;
-	isTrial: boolean;
-	accountUrl: string;
-	freemius: {
-		available: boolean;
-		isRegistered: boolean;
-		isAnonymous: boolean;
-		isConnected: boolean;
-		isActivationMode: boolean;
-		isNetworkRegistered: boolean;
-		isTrial: boolean;
-		connectUrl: string;
-		upgradeUrl: string;
-		accountUrl: string;
-		licenseActivationUrl: string;
-	};
 	isMultisite: boolean;
 	isNetwork: boolean;
 	branding: {

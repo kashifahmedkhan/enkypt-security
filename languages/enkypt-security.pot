@@ -109,16 +109,6 @@ msgstr ""
 msgid "Multisite is not enabled."
 msgstr ""
 
-#: includes/api/class-enkypt-api.php:212
-#: includes/api/class-enkypt-api.php:335
-msgid "Multi-site dashboard requires a Growth or Scale plan."
-msgstr ""
-
-#. translators: %d: subsite limit
-#: includes/api/class-enkypt-api.php:361
-msgid "Your plan supports bulk scans for up to %d subsites at a time."
-msgstr ""
-
 #: includes/api/class-enkypt-api.php:373
 msgid "No eligible subsites found for bulk scan."
 msgstr ""
@@ -153,15 +143,6 @@ msgstr ""
 
 #: includes/class-enkypt-core.php:287
 msgid "Once Weekly"
-msgstr ""
-
-#: includes/class-enkypt-license-manager.php:150
-msgid "Multi-site management requires a Growth or Scale plan."
-msgstr ""
-
-#. translators: 1: plan name, 2: site limit, 3: current subsite count
-#: includes/class-enkypt-license-manager.php:168
-msgid "Your %1$s plan supports up to %2$d subsites. You currently have %3$d subsites."
 msgstr ""
 
 #: includes/modules/class-enkypt-2fa.php:158

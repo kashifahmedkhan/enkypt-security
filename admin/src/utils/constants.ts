@@ -4,7 +4,6 @@ export const ROUTES = {
 	REPORTS: 'enkypt-security-reports',
 	SETTINGS: 'enkypt-security-settings',
 	MULTISITE: 'enkypt-security-multisite',
-	UPGRADE: 'enkypt-security-upgrade',
 } as const;
 
 export const SEVERITY_COLORS = {
@@ -40,32 +39,3 @@ export const GRADE_COLORS = {
 	'D-': 'from-orange-500 to-orange-600',
 	F: 'from-red-500 to-red-600',
 } as const;
-
-export const FREE_FEATURES = [
-	'health_score',
-	'basic_login_protection',
-	'activity_log',
-	'file_integrity',
-] as const;
-
-export const GROWTH_FEATURES = [
-	...FREE_FEATURES,
-	'hardening_advanced_policy',
-	'malware_scanner',
-	'waf',
-	'vulnerability_scanner',
-	'country_blocking',
-	'2fa',
-	'reports',
-	'notifications',
-	'scheduler',
-	'data_management',
-	'settings_export_import',
-	'priority_support',
-] as const;
-
-export const SCALE_FEATURES = [
-	...GROWTH_FEATURES,
-	'multisite_support',
-	'multisite_dashboard',
-] as const;
