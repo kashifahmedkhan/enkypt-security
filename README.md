@@ -7,53 +7,30 @@ Enkypt Security is a WordPress security plugin with a modern admin dashboard and
 - WordPress 6.0+
 - PHP 7.4+
 
-## Plans
-
-### Starter (Free)
+## Features
 
 - Security health score
 - Login protection and lockout controls
-- One-click hardening baseline
+- One-click hardening baseline with advanced policy controls
 - File integrity monitoring
 - Activity logging
-
-### Growth
-
-Everything in Starter, plus:
-
 - Malware scanner
 - Web Application Firewall (WAF)
 - Vulnerability scanner
 - Country blocking
 - Two-factor authentication (2FA)
-- Security reports and premium operations tools
-
-### Scale
-
-Everything in Growth, plus:
-
-- Multi-site support
-- Multi-site dashboard and network visibility
-
-## Licensing & Activation
-
-Licensing and account management are powered by Freemius.
-
-1. Install and activate Enkypt Security.
-2. Open `Enkypt Security > Account`.
-3. Connect your account and activate/manage your paid plan.
-4. Use `Enkypt Security > Pricing` to upgrade plans.
+- Security reports and operations tools
+- Multi-site support and network visibility
 
 ## External Services
 
 Enkypt Security uses external services only for specific features:
 
-- Freemius (`https://freemius.com`) for licensing, account management, and checkout.
 - WPScan (`https://wpscan.com`) for vulnerability intelligence when vulnerability scanning is used.
 
 ## Multi-Site
 
-Multi-site features are available on the Scale plan only.
+Multi-site features are available in WordPress multisite network admin.
 
 ## License
 

@@ -29,7 +29,6 @@ use Enkypt\Modules\Enkypt_Health_Score;
 use Enkypt\Modules\Enkypt_Malware_Scanner;
 use Enkypt\Modules\Enkypt_Vulnerability_Scanner;
 use Enkypt\Modules\Enkypt_WAF;
-use Enkypt\Enkypt_License_Manager;
 use Enkypt\Utils\Enkypt_Logger;
 
 /**
@@ -204,29 +203,8 @@ class Enkypt_API {
 		);
 		$site_ids = array_map( 'intval', $site_ids );
 
-		$license_manager = new Enkypt_License_Manager();
-		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
-			return new \WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'enkypt-security' ),
-				),
-				403
-			);
-		}
-
-		$tier        = $license_manager->get_tier();
-		$site_limit  = $license_manager->get_multisite_limit();
-		$limit_check = $license_manager->check_multisite_limit();
-
 		$overview = array(
 			'generated_at' => current_time( 'mysql' ),
-			'license'      => array(
-				'tier'         => $tier,
-				'site_limit'   => $site_limit >= PHP_INT_MAX ? 0 : $site_limit,
-				'within_limit' => ! is_wp_error( $limit_check ),
-				'message'      => is_wp_error( $limit_check ) ? $limit_check->get_error_message() : '',
-			),
 			'totals'       => array(
 				'sites'                => 0,
 				'average_health_score' => 0,
@@ -327,17 +305,6 @@ class Enkypt_API {
 			);
 		}
 
-		$license_manager = new Enkypt_License_Manager();
-		if ( ! $license_manager->has_feature( 'multisite_dashboard' ) ) {
-			return new \WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Multi-site dashboard requires a Growth or Scale plan.', 'enkypt-security' ),
-				),
-				403
-			);
-		}
-
 		$requested_site_ids = $this->sanitize_site_ids( $request->get_param( 'site_ids' ) );
 		$all_site_ids       = get_sites(
 			array(
@@ -350,21 +317,6 @@ class Enkypt_API {
 		$target_site_ids = empty( $requested_site_ids )
 			? $all_site_ids
 			: array_values( array_intersect( $all_site_ids, $requested_site_ids ) );
-
-		$site_limit = $license_manager->get_multisite_limit();
-		if ( $site_limit > 0 && count( $target_site_ids ) > $site_limit ) {
-			return new \WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => sprintf(
-						/* translators: %d: subsite limit */
-						__( 'Your plan supports bulk scans for up to %d subsites at a time.', 'enkypt-security' ),
-						$site_limit
-					),
-				),
-				403
-			);
-		}
 
 		if ( empty( $target_site_ids ) ) {
 			return new \WP_REST_Response(

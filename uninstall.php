@@ -40,13 +40,6 @@ $options = array(
 	'enkypt_settings',
 	'enkypt_version',
 	'enkypt_first_installed',
-	'enkypt_license_tier',
-	'enkypt_license_key',
-	'enkypt_license_instance_id',
-	'enkypt_license_status',
-	'enkypt_license_expires',
-	'enkypt_license_activations',
-	'enkypt_license_activation_limit',
 );
 
 foreach ( $options as $option ) {

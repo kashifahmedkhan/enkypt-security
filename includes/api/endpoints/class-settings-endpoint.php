@@ -282,11 +282,8 @@ class Settings_Endpoint {
 	 * @return array<string, mixed> Sanitized settings.
 	 */
 	private function sanitize_settings( array $params ): array {
-		$sanitized              = array();
-		$defaults               = $this->settings->get_defaults();
-		$license                = new Enkypt_License_Manager();
-		$can_advanced_hardening = $license->has_feature( 'hardening_advanced_policy' );
-		$is_scale_tier          = 'scale' === $license->get_tier();
+		$sanitized            = array();
+		$defaults             = $this->settings->get_defaults();
 		$advanced_policy_keys   = array(
 			'hardening_xmlrpc_policy',
 			'hardening_enum_block_query_param',
@@ -297,20 +294,8 @@ class Settings_Endpoint {
 			'hardening_exception_plugin_allowlist',
 			'hardening_exception_bypass_until',
 		);
-		$scale_only_keys        = array(
-			'hardening_advanced_override',
-		);
-
 		foreach ( $params as $key => $value ) {
 			if ( ! array_key_exists( $key, $defaults ) ) {
-				continue;
-			}
-
-			if ( in_array( $key, $advanced_policy_keys, true ) && ! $can_advanced_hardening ) {
-				continue;
-			}
-
-			if ( in_array( $key, $scale_only_keys, true ) && ! $is_scale_tier ) {
 				continue;
 			}
 

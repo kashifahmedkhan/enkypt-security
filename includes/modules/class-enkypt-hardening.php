@@ -502,12 +502,9 @@ class Enkypt_Hardening {
 			$effective_settings[ $baseline_key ] = ! empty( $site_settings[ $baseline_key ] ) || ! empty( $network_settings[ $baseline_key ] );
 		}
 
-		$license_manager = new \Enkypt\Enkypt_License_Manager();
-		$can_advanced    = $license_manager->has_feature( 'hardening_advanced_policy' );
-		$is_scale        = 'scale' === $license_manager->get_tier();
-		$site_override   = $is_scale && ! empty( $site_settings[ self::SETTING_ADVANCED_OVERRIDE ] );
+		$site_override = ! empty( $site_settings[ self::SETTING_ADVANCED_OVERRIDE ] );
 
-		if ( $can_advanced && ! $site_override ) {
+		if ( ! $site_override ) {
 			foreach ( $this->get_advanced_setting_keys() as $setting_key ) {
 				if ( array_key_exists( $setting_key, $network_settings ) ) {
 					$effective_settings[ $setting_key ] = $network_settings[ $setting_key ];
@@ -547,8 +544,7 @@ class Enkypt_Hardening {
 	 * @return bool True when current tier includes advanced policy controls.
 	 */
 	private function has_advanced_policy_feature(): bool {
-		$license_manager = new \Enkypt\Enkypt_License_Manager();
-		return $license_manager->has_feature( 'hardening_advanced_policy' );
+		return true;
 	}
 
 	/**

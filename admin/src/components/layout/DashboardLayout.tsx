@@ -7,9 +7,6 @@ import {
 	Shield,
 	FileText,
 	Settings,
-	Key,
-	CreditCard,
-	MessageSquare,
 	Moon,
 	Sun,
 } from 'lucide-react';
@@ -70,45 +67,18 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 	children,
 }) => {
 	const { theme, toggleTheme } = useThemeStore();
-	const { displayName, licenseTier } = useUserStore();
+	const { displayName } = useUserStore();
 	const adminUrl = window.enkyptData?.adminUrl ?? '';
 	const branding = window.enkyptData?.branding;
 	const pluginName = branding?.pluginName || 'Enkypt Security';
 	const logoUrl = branding?.logoUrl || '';
 	const showMultisite =
 		window.enkyptData?.isMultisite &&
-		window.enkyptData?.isNetwork &&
-		licenseTier === 'scale';
+		window.enkyptData?.isNetwork;
 
 	const navWithMultisite = showMultisite
 		? [...navItems, multisiteItem]
 		: navItems;
-
-	const freemiusNavItems: NavItem[] = [];
-	if (licenseTier !== 'starter') {
-		freemiusNavItems.push({
-			id: 'account',
-			label: 'Account',
-			icon: <Key className="h-5 w-5" />,
-			href: `${adminUrl}admin.php?page=enkypt-security-account`,
-		});
-	}
-	freemiusNavItems.push(
-		{
-			id: 'pricing',
-			label: 'Pricing',
-			icon: <CreditCard className="h-5 w-5" />,
-			href: `${adminUrl}admin.php?page=enkypt-security-pricing`,
-		},
-		{
-			id: 'contact',
-			label: 'Contact Us',
-			icon: <MessageSquare className="h-5 w-5" />,
-			href: `${adminUrl}admin.php?page=enkypt-security-contact`,
-		},
-	);
-
-	const allNavItems = [...navWithMultisite, ...freemiusNavItems];
 
 	return (
 		<div className="min-h-screen bg-bg-primary text-text-primary -ml-5 -mt-2">
@@ -165,7 +135,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 				{/* Sidebar */}
 				<aside className="w-56 shrink-0 border-r border-slate-700/50 bg-slate-900/40 flex flex-col">
 					<nav className="flex flex-col gap-1 p-3 pt-4">
-						{allNavItems.map((item) => {
+						{navWithMultisite.map((item) => {
 							const isActive = Boolean(item.page && currentPage === item.page);
 							const href = item.href ?? `${adminUrl}admin.php?page=${item.page}`;
 
@@ -190,15 +160,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 						})}
 					</nav>
 
-					{/* Tier indicator */}
-					<div className="mt-auto p-4 mx-3 mb-3 rounded-lg bg-slate-800/50 border border-slate-700/50">
-						<p className="text-xs text-slate-500 uppercase tracking-wider mb-1">
-							Current Plan
-						</p>
-						<p className="text-sm font-semibold text-text-primary capitalize">
-							{licenseTier} Tier
-						</p>
-					</div>
 				</aside>
 
 				{/* Content Area */}

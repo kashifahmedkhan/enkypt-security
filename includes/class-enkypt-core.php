@@ -78,7 +78,7 @@ class Enkypt_Core {
 	 * @return void
 	 */
 	private function load_modules(): void {
-		// Login Protection — always active (free tier feature).
+		// Login Protection — always active.
 		$login_protection = new \Enkypt\Modules\Enkypt_Login_Protection();
 		$login_protection->init();
 
@@ -86,30 +86,25 @@ class Enkypt_Core {
 		$hardening = new \Enkypt\Modules\Enkypt_Hardening();
 		$hardening->init();
 
-		// Premium modules run only for trial/paying customers.
-		if ( ! ( new Enkypt_License_Manager() )->can_use_premium_code() ) {
-			return;
-		}
-
-		// Malware Scanner — Growth tier feature; module registers its cron hook.
+		// Malware Scanner — module registers its cron hook.
 		new \Enkypt\Modules\Enkypt_Malware_Scanner();
 
-		// Web Application Firewall — Growth tier feature.
+		// Web Application Firewall.
 		$waf = new \Enkypt\Modules\Enkypt_WAF();
 		$waf->init();
 
-		// Two-Factor Authentication — Growth tier feature.
+		// Two-Factor Authentication.
 		$twofa = new \Enkypt\Modules\Enkypt_2FA();
 		$twofa->init();
 
-		// Vulnerability Scanner — Growth tier feature (no hooks, API-driven).
+		// Vulnerability Scanner (no hooks, API-driven).
 		new \Enkypt\Modules\Enkypt_Vulnerability_Scanner();
 
-		// Country Blocker — Growth tier feature.
+		// Country Blocker.
 		$country_blocker = new \Enkypt\Modules\Enkypt_Country_Blocker();
 		$country_blocker->init();
 
-		// Security Reports — Growth tier feature; registers cron hook.
+		// Security Reports; registers cron hook.
 		$reports = new \Enkypt\Modules\Enkypt_Reports();
 		$reports->init();
 	}
@@ -311,11 +306,6 @@ class Enkypt_Core {
 	 * @return void
 	 */
 	public function run_scheduled_malware_scan(): void {
-		$license_manager = new Enkypt_License_Manager();
-		if ( ! $license_manager->has_feature( 'malware_scanner' ) ) {
-			return;
-		}
-
 		$settings = $this->get_settings();
 		if ( empty( $settings['malware_scan_enabled'] ) ) {
 			return;

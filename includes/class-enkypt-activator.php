@@ -237,9 +237,6 @@ class Enkypt_Activator {
 			'plugin_version'                       => ENKYPT_VERSION,
 			'setup_complete'                       => false,
 
-			// License.
-			'license_tier'                         => 'starter',
-
 			// Security Features.
 			'malware_scan_enabled'                 => true,
 			'malware_scan_schedule'                => 'daily',
